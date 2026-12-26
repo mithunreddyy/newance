@@ -15,7 +15,7 @@ vec3 spin(vec3 v, vec4 q) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w *
 void main() {
   front = normal.z > .5 ? 1. : 0.;
   vec3 p = spin(corner * size * .5, turn) + at;
-  if (art.z > 0. && front < .5) p = at; // a rounded board is a single sheet
+  if (art.z > 0. && abs(normal.z) < .5) p = at; // a rounded board has a face and a back, and no sides
   N = spin(normal, turn); W = p; C = fill; A = art; S = size.xy * .5; P = corner.xy * S;
   T = crop.xy + (corner.xy * vec2(.5, -.5) + .5) * crop.zw; L = light * vec4(p, 1.);
   gl_Position = (shadow ? light : view) * vec4(p, 1.);
@@ -153,7 +153,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
     for (let i = 0; i < MAX; i++) {
       const o = i * V, used = i < n, b: Board = f.boards[i % n], s = (EYE - b.z) / EYE; // nearer boards are smaller, so from the eye every edge meets
       to.set([((b.x + b.w / 2 - f.w / 2) / 10) * s, ((f.h / 2 - b.y - b.h / 2) / 10) * s, used ? b.z : b.z - 2, used ? (b.w / 10) * s : 0, used ? (b.h / 10) * s : 0, b.lean?.[1] ?? 0, b.lean?.[0] ?? 0], o);
-      wants[i] = used ? prints[i] : blank; fillTo.set(rgb(b.fill), i * 3); wait[i] = now ? 0 : i * 0.022;
+      wants[i] = used ? prints[i] : blank; if (used) fillTo.set(rgb(b.fill), i * 3); wait[i] = now ? 0 : i * 0.022;
       if (now) { pos.set(to.subarray(o, o + V), o); vel.fill(0, o, o + V); fill.set(fillTo.subarray(i * 3, i * 3 + 3), i * 3); has[i] = wants[i]; ink[i] = used ? 1 : 0; }
       else if (first) { pos.set(to.subarray(o, o + V), o); pos[o + 2] += 26 + i * 5; pos[o + 1] -= 8; fill.set(fillTo.subarray(i * 3, i * 3 + 3), i * 3); has[i] = wants[i]; ink[i] = used ? 1 : 0; }
       else if (!pos[o + 3] && used) { pos.set(to.subarray(o, o + 3), o); pos[o + 2] -= 6; fill.set(fillTo.subarray(i * 3, i * 3 + 3), i * 3); }
@@ -241,6 +241,16 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
       if (opts.calm) return;
       if (x < 5 && mouse.x < 5) { speed[0] += Math.max(-0.12, Math.min(0.12, (x - mouse.x) * 1.5)); speed[1] += Math.max(-0.06, Math.min(0.06, (mouse.y - y) * 0.7)); }
       mouse.x = x; mouse.y = y; wake(0.8);
+    },
+    /** Which board is under this spot on the canvas, in pixels. -1 if none. */
+    pick: (px: number, py: number) => {
+      const X = (px / size.w) * 2 - 1, Y = 1 - (py / size.h) * 2; let found = -1, near = -1e9;
+      const flat = (x: number, y: number, z: number) => { const [a, b, , w] = [0, 1, 2, 3].map((r) => view[r] * x + view[4 + r] * y + view[8 + r] * z + view[12 + r]); return [a / w, b / w]; };
+      formOf(form).boards.forEach((_, i) => {
+        const [x, y, z, w, h] = pos.subarray(i * V, i * V + 5), [l, b] = flat(x - w / 2, y - h / 2, z), [r, t] = flat(x + w / 2, y + h / 2, z);
+        if (X > l && X < r && Y > b && Y < t && z > near) { near = z; found = i; }
+      });
+      return found;
     },
     /** Light the room for this hour, or for the real time again with null. */
     hour: (h: number | null) => { hour = h; wake(0.2); },

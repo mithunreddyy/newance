@@ -1,33 +1,27 @@
 import Link from 'next/link';
 import { Big, Scene } from '@/stage/Scene';
+import { Notice } from './Notice';
 import css from './page.module.css';
 
-export const metadata = { title: 'Studio' };
+export const metadata = { title: 'Studio', description: 'Notice what others miss. How Newance works, and where the name comes from.' };
 
 const deck = [['n', 'Films'], ['e', 'Apps'], ['w', 'Brands'], ['a', 'Websites'], ['n', 'Decks'], ['c', 'Agents'], ['e', 'Systems']];
-const ways = [
-  ['Routine work runs itself', 'Software can tell when an order was paid short.'],
-  ['The odd case comes to you', 'Only you know whether you agreed to a refund.'],
-  ['You can see why', 'Every working sample here lets you open the rules behind it.'],
-];
+const ways = ['Question the obvious.', 'Explore the overlooked.', 'Refine the smallest details.', 'Create meaningful differences.'];
+const news = ['thinking.', 'perspectives.', 'experiences.', 'possibilities.'];
 
 export default function Studio() {
   return (
     <>
-      <Scene form="studio" first>
-        <Big as="h1" lines={['The odd', 'case is', 'yours']} />
-        <p>Newance is new and nuance. The nuance is the one case software shouldn’t decide alone. We build so everything else is done, and that one reaches&nbsp;you.</p>
-        <Link className="btn decide" href="/start">Start a project</Link>
-      </Scene>
+      <Notice />
       <div className="sheet" data-solid>
-        <ol className={css.ways}>
-          {ways.map(([title, text]) => <li key={title}><h2>{title}</h2><p>{text}</p></li>)}
-        </ol>
+        <h2 className="sr">How we work</h2>
+        <ul className={css.ways}>{ways.map((w) => <li key={w}>{w}</li>)}</ul>
+        <ul className={css.news}>{news.map((n) => <li key={n}><b>new</b> {n}</li>)}<li><b>new</b>ance.</li></ul>
         <section className={css.judge}>
           <h2>Judge the work&nbsp;itself</h2>
           <div>
             <p>We have no public client reviews yet. So the samples on this site are real software you can use, and you can open the rules behind&nbsp;them.</p>
-            <Link className="btn decide" href="/services/automations">Try one</Link>
+            <Link className="btn decide" href="/services/automations#sample">Try one</Link>
           </div>
         </section>
       </div>

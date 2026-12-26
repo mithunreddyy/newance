@@ -1,3 +1,5 @@
+'use client';
+import type { CSSProperties } from 'react';
 import { CARD, LIFT, WIDTH, cards } from './cards';
 import css from './Mark.module.css';
 
@@ -17,13 +19,15 @@ export function Wordmark({ className = '', up }: { className?: string; up: numbe
   );
 }
 
-/** The bar: seven small tiles in their own colours. Phones show the first one alone. */
+const Card = ({ c }: { c: (typeof cards)[number] }) => <><rect x="3" y="1" width={c.w - 6} height={CARD - 2} rx="26" fill={c.fill} stroke="#18211d" strokeOpacity="0.14" strokeWidth="2" /><path d={c.d} fill={c.ink} transform={`translate(${c.w / 2} 53) scale(0.8) translate(${-c.w / 2} -54)`} /></>;
+const replay = (el: Element) => { const all = el.getAnimations({ subtree: true }); if (all.every((a) => a.playState !== 'running')) all.forEach((a) => { a.currentTime = 0; a.play(); }); };
+
+/** The bar: seven small cards. They read new, then newance, once. Point at them to see it again. Phones show the first card alone. */
 export const Mark = () => (
   <>
-    {[cards, cards.slice(0, 1)].map((hand) => (
-      <svg key={hand.length} className={css.mark} viewBox={`0 0 ${hand.length > 1 ? WIDTH : hand[0].w} ${CARD}`} aria-hidden="true">
-        {hand.map((c, i) => <g key={i} transform={`translate(${c.x})`}><rect x="3" y="1" width={c.w - 6} height={CARD - 2} rx="26" fill={c.fill} stroke="#18211d" strokeOpacity="0.14" strokeWidth="2" /><path d={c.d} fill={c.ink} transform={`translate(${c.w / 2} 53) scale(0.8) translate(${-c.w / 2} -54)`} /></g>)}
-      </svg>
-    ))}
+    <svg className={css.mark} viewBox={`0 0 ${WIDTH} ${CARD}`} aria-hidden="true" onPointerEnter={(e) => { if (e.pointerType === 'mouse') replay(e.currentTarget); }}>
+      {cards.map((c, i) => <g key={i} className={i > 2 ? css.joins : undefined} style={{ '--x': `${c.x}px`, '--i': i - 3 } as CSSProperties}><Card c={c} /></g>)}
+    </svg>
+    <svg className={css.mark} viewBox={`0 0 ${cards[0].w} ${CARD}`} aria-hidden="true"><Card c={cards[0]} /></svg>
   </>
 );

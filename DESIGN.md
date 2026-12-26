@@ -46,11 +46,11 @@ What the owner’s favourites had in common: heavy, flat, upright letters you ca
 | Where | Form |
 | --- | --- |
 | Stage | The name as seven boards, some pulled up. `mark` in `forms.ts`. |
-| Studio page, first | `studio`: routine work passed along a line, and one flame board asking you. It opens with what the studio believes, “The odd case is yours”. |
+| Studio page, first | `notice-0` to `notice-5`: twenty-five cards say n and one is an n turned over. Find it and it flips, orange side out, into `name-new` and then `name-newance`. “Show me” does the same by keyboard. With reduced motion it goes straight to the name. |
 | Studio page, last | `card-1` to `card-7`. Pick a letter and that card slides up. The others stay where they are. |
 | Last screen and Start | `turn`: the c card alone, up to its speech bubble. |
 | Footer | On Stone, so the pale cards show. Full colour, as wide as the screen at every size, standing on the bottom edge. One card, the flame c, stands up at rest. Point at another and it comes up instead. |
-| Header | Seven small rounded tiles in their own colours. On a phone, the n tile alone. |
+| Header | Seven small rounded tiles in their own colours. They read new, then newance, once. Point at them to see it again. On a phone, the n tile alone. |
 | Icon | A flame tile with an ink n, so it is easy to find in a row of tabs. |
 
 | Card | Colour | Letter | Picture | Stands for |
@@ -104,7 +104,7 @@ Bricolage Grotesque, one variable file kept in the project (weight 200 to 800, w
 
 ## Layout
 
-- **Home, first screen:** the headline, “Software that knows when to ask.”, is painted across twelve boards, so it only reads from one place. Between the words is one shop: a lamp, its orders, a customer’s question, and the order that needs a person. Phones have their own version, `home-tall`. The real headline stays in the page for screen readers and shows until the boards are up.
+- **Home, first screen:** the headline, “A little different changes everything.”, is painted across the boards, so it only reads from one place. One letter, the second e in “different”, is the only orange tile and sits out of line. Phones have their own arrangement, `home-tall`. After One line, the tour names the six groups, one picture each.
 - **Home, five words:** Agents, Automations, Websites, Apps and Brands dock under each other as you scroll. The one you are looking at is heavy, the rest are light. On phones nothing is pinned.
 - **All services:** the first three (AI agents, automations, websites) are large, with a line each. The other nine are a plain list under them. `LEAD` in `services.ts` sets how many lead.
 - **Animation sample:** one film drawn live in three shapes, wide, square and phone. You time its first line, the rest cuts itself, and it stops where the line doesn’t fit the phone. No video file.

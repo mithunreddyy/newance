@@ -11,3 +11,9 @@
   .cards .card:hover { --up: 1 !important; }
 }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+
+/* new, then newance. The last four cards slide out from behind the w. */
+.mark g { transform: translateX(var(--x)); }
+.joins { animation: joins 700ms var(--ease) calc(1100ms + var(--i, 0) * 70ms) both; }
+@keyframes joins { from { transform: translateX(calc(var(--x) - 90px)); opacity: 0; } to { transform: translateX(var(--x)); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .joins { animation: none; } }

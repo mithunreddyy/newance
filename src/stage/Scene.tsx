@@ -2,11 +2,11 @@ import type { CSSProperties, ReactNode } from 'react';
 import { formOf } from './forms';
 import css from './Scene.module.css';
 
-/** A full screen of the stage with words beside the form. `long` keeps it on screen for longer while you scroll. */
-export function Scene({ form, long, first, children }: { form: string; long?: boolean; first?: boolean; children: ReactNode }) {
+/** A full screen of the stage with words beside the form. `long` keeps it on screen for longer while you scroll. `solid` means a press is for the picture, so it doesn’t walk you round. */
+export function Scene({ form, long, first, solid, children }: { form: string; long?: boolean; first?: boolean; solid?: boolean; children: ReactNode }) {
   const f = formOf(form);
   return (
-    <section className={css.scene} data-form={form} data-long={long || undefined} data-first={first || undefined} data-active={first ? '' : undefined} data-tone={f.dark ? 'dark' : 'light'} style={{ '--here': f.ground } as CSSProperties}>
+    <section className={css.scene} data-form={form} data-long={long || undefined} data-first={first || undefined} data-solid={solid || undefined} data-active={first ? '' : undefined} data-tone={f.dark ? 'dark' : 'light'} style={{ '--here': f.ground } as CSSProperties}>
       <div className={css.hold}><div className={css.spot} data-spot /><div className={css.words}>{children}</div></div>
     </section>
   );
