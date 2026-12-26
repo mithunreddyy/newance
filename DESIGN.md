@@ -134,3 +134,9 @@ A paper bar that floats 14px from the top, as wide as the page content. Logo, th
 ## Real or absent
 
 Working samples are real software. No client logos, numbers or reviews until there are some.
+
+## Studio light
+The stage is lit for the hour where the visitor is: window light by day, one lamp at night (`src/stage/light.ts`). Page text sits on that wall, so keep the light pale. Measure text contrast on rendered pixels at 3:00, 8:00, 12:30 and 18:30 after any change to it.
+
+## One line
+A full screen after the home page headline (`src/app/OneLine.tsx`, line maths in `src/stage/line.ts`). An empty sheet takes one line and turns it into a site, a poster, an app icon, a film, a card and a pattern. Our own line draws first, so nobody has to draw to see it. The sheet only takes touches after “Draw your own”; at every other time a swipe scrolls the page. A cancelled touch is dropped. Lines are drawn in the browser and never sent.

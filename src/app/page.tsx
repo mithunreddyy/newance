@@ -4,6 +4,7 @@ import { Index } from '@/components/Index';
 import SupportAgent from '@/scenes/support-agent';
 import { Walk } from '@/stage/Walk';
 import { Big, Scene } from '@/stage/Scene';
+import { OneLine } from './OneLine';
 import css from './page.module.css';
 
 const chapters = [
@@ -24,6 +25,7 @@ export default function Home() {
           <div><Walk /><Link className="btn decide" href="/services">See what we make</Link></div>
         </div>
       </section>
+      <OneLine />
       <div className={css.tour}>
         {chapters.map((c, i) => (
           <Fragment key={c.form}>
