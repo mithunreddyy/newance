@@ -48,7 +48,7 @@ What the owner’s favourites had in common: heavy, flat, upright letters you ca
 | Stage | The name as seven boards, some pulled up. `mark` in `forms.ts`. |
 | Studio page, last | `card-1` to `card-7`. Pick a letter and that card slides up. The others stay where they are. |
 | Last screen and Start | `turn`: the c card alone, up to its speech bubble. |
-| Footer | On Stone, so the pale cards show. Full colour, as wide as the screen at every size, standing on the bottom edge. One card, the flame c, stands up at rest. Point at another and it comes up instead. |
+| Footer | The logo is the footer. Seven full-height cards, as wide as the screen, always level. Words at the top of each card, the letter at its foot, and five of the cards are links. Point at one and the letter makes way for its picture inside its own card. Nothing stands up out of the row: the owner read that as a bug. Under 1000px the cards become tiles with the name beneath them. |
 | Header | Seven cards hanging from the top edge. They read new, then newance, once. As you scroll, the last four slide back behind the w. Point at them to see it again. On a phone, the n alone. |
 | Icon | A flame tile with an ink n, so it is easy to find in a row of tabs. |
 
@@ -105,7 +105,7 @@ Bricolage Grotesque, one variable file kept in the project (weight 200 to 800, w
 
 - **Home, first screen:** the headline, “A little different changes everything.”, is painted across the boards, so it only reads from one place. One letter, the e in “different”, is the only orange tile and sits out of line. Phones have their own arrangement, `home-tall`. After One line, the tour names the six groups, one picture each.
 - **Home, six groups:** the names dock under each other as you scroll. The one you are looking at is heavy, the rest are light. On phones nothing is pinned.
-- **All services:** six groups in the owner’s words, with their services and starting prices under them.
+- **All services:** a drawer of six folders, one per group, each in the colour of the logo card that stands for it. The tabs step across, so every name shows. One folder opens at a time and its services come out as prints: name, starting price and the stage picture drawn flat (`flatten` in `forms.ts`). Growth and Evolution hold one print and a way to write to us. `/services#growth` arrives with that folder open.
 - **Studio page:** one ordinary shop page, `better-0` to `better-4`. Each of the owner’s four lines makes one change you can see: the headline, the facts, the grid, then the light. Every version has the same eight boards in the same order, so they move and are never swapped. At the end you can go back to the first page.
 - **Start:** a sheet of ruled paper. Pick a group, then a service, and the picture follows. Three short questions, and any one answer is enough.
 - **AI agents sample:** a made-up shop. Change the stock and ask what you like. It answers from the list and leaves anything else for a person. Plain rules, no AI model, and it says so.

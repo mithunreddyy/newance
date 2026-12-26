@@ -7,10 +7,11 @@ Next.js App Router, React, strict TypeScript, CSS Modules. No UI library, icon s
 
 ```
 src/app/                    pages, globals.css (tokens and shared classes)
+src/app/services/           the drawer of six folders
 src/app/services/[slug]/    one page for all twelve services
 src/app/OneLine.tsx         draw one line on the home page, and it becomes six pieces
 src/stage/                  the 3D stage: forms (the pictures, painted on boards), engine (WebGL), Stage, Scene and Big, Walk (see it from the side)
-src/components/             Header, Chrome (footer), cards and Mark (logo), Index (all twelve), Price, DemoFrame, useStay (keeps keyboard focus)
+src/components/             Header, Chrome (footer), cards and Mark (logo), Price, DemoFrame, useStay (keeps keyboard focus)
 src/app/your-page/          bring a picture of your page, mark it, and it stands on the stage
 src/scenes/                 working samples for the website, animation and AI agents services
 src/data/services.ts        services, prices, copy

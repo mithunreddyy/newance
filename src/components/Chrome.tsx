@@ -1,16 +1,21 @@
 import Link from 'next/link';
-import { Wordmark } from './Mark';
+import { CARD, cards } from './cards';
 import css from './Chrome.module.css';
 
+const words = [
+  <p key="what" className={css.what}>Independent design and technology studio.</p>,
+  ...[['/services', 'Services'], ['/pricing', 'Pricing'], ['/about', 'Studio'], ['/your-page', 'Your page'], ['/start', 'Start a project']].map(([href, name]) => <Link key={href} href={href}>{name}</Link>),
+  <p key="note" className={css.note}>The businesses, names and numbers in our samples are made up. The working parts are&nbsp;real.</p>,
+];
+
+/** The logo is the footer. Seven cards stand level across the page, and five of them are the way back in. */
 export function Footer() {
   return (
     <footer className={css.footer} data-solid>
-      <div>
-        <nav aria-label="Footer"><Link href="/services">Services</Link><Link href="/pricing">Pricing</Link><Link href="/about">Studio</Link><Link href="/start">Start a project</Link></nav>
-        <p className={css.what}>Independent design and technology&nbsp;studio.</p>
-        <p className="small">The businesses, names and numbers in our samples are made up. The working parts are real.</p>
+      <nav aria-label="Footer">{words}</nav>
+      <div className={css.name} aria-hidden="true">
+        {cards.map((c, i) => <svg key={i} viewBox={`0 0 ${c.w} ${CARD}`} style={{ background: c.fill, color: c.ink }}><path d={c.d} fill="currentColor" /><path d={c.art} fill="currentColor" /></svg>)}
       </div>
-      <Wordmark className={css.name} up={[0, 0, 0, 0, 0, 1, 0]} />
     </footer>
   );
 }
