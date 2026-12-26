@@ -43,7 +43,7 @@ export default async function ServicePage({ params }: Props) {
             ))}
           </section>
           {sample && (
-            <section id="sample" className={css.sample} aria-label="Working sample">
+            <section className={css.sample} aria-label="Working sample">
               {sample.title && <><h2>{sample.title}</h2><p>{sample.text}</p></>}
               <sample.Demo />
               <div className={css.built}><Built slug={s.sample!} /></div>

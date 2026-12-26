@@ -1,19 +1,13 @@
-.word { display: block; overflow: visible; fill: currentColor; }
-.glyph { transform: translateX(calc(var(--to) * 1px)); }
-.leaves { opacity: 0; }
-.eye { fill: var(--lit); }
-.tile { display: none; width: 2.75rem; height: 2.75rem; fill: var(--ink); }
-.tile g { fill: var(--bone); }
-
-/* nuance. new. newance. */
-.word[data-play] .glyph { animation: 2.6s cubic-bezier(0.5, 0, 0.1, 1) both; }
-.word[data-play] .leaves { animation-name: leaves; }
-.word[data-play] .arrives { animation-name: arrives; }
-.word[data-play] .returns { animation-name: returns; }
-.word[data-play] .moves { animation-name: moves; }
-@keyframes leaves { 0%, 28% { transform: translateX(calc(var(--from) * 1px)); opacity: 1; } 42%, 100% { transform: translate(calc(var(--from) * 1px), 26px); opacity: 0; } }
-@keyframes arrives { 0%, 30% { transform: translate(calc(var(--mid) * 1px), -26px); opacity: 0; } 46%, 100% { transform: translateX(calc(var(--to) * 1px)); opacity: 1; } }
-@keyframes returns { 0%, 26% { transform: translateX(calc(var(--from) * 1px)); opacity: 1; } 36% { transform: translateX(calc(var(--from) * 1px)); opacity: 0; } 37%, 66% { transform: translateX(calc(var(--mid) * 1px - 40px)); opacity: 0; } 86%, 100% { transform: translateX(calc(var(--to) * 1px)); opacity: 1; } }
-@keyframes moves { 0%, 28% { transform: translateX(calc(var(--from) * 1px)); } 46%, 64% { transform: translateX(calc(var(--mid) * 1px)); } 86%, 100% { transform: translateX(calc(var(--to) * 1px)); } }
-@media (max-width: 760px) { .tile { display: block; } }
-@media (prefers-reduced-motion: reduce) { .word[data-play] .glyph { animation: none; } }
+.mark { display: block; height: 2.375rem; width: auto; }
+.mark + .mark { display: none; }
+@media (max-width: 760px) {
+  .mark { display: none; }
+  .mark + .mark { display: block; }
+}
+.cards { display: block; }
+.card { transform: translateY(calc(var(--up) * -100px)); transition: transform 420ms cubic-bezier(0.2, 0, 0, 1); }
+@media (hover: hover) {
+  .cards:hover .card { --up: 0 !important; }
+  .cards .card:hover { --up: 1 !important; }
+}
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }

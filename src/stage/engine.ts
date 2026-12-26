@@ -49,7 +49,7 @@ void main() {
   if (wall) { float s = lit(), far = length((W.xy - vec2(-40., 50.)) / vec2(300., 210.)); o = vec4(pow(lin(ground) * room(W) * mix(.58, 1., s) * mix(1.03, .92, smoothstep(.1, 1., far)), vec3(1. / 2.2)) + (grain(gl_FragCoord.yx + 41.) - .5) / 255., 1.); return; }
   vec3 n = normalize(N), a = lin(C);
   if (front > .5) a = mix(a, lin(texture(pics, vec3(T, A.x)).rgb), A.y);
-  else a = mix(a * .8, lin(vec3(.827, .961, .18)), A.w);
+  else a = mix(a * .8, lin(vec3(.93, .376, .22)), A.w);
   float key = pow(max(dot(n, sun), 0.) / sun.z, 1.5), sky = n.y * .5 + .5;
   o = vec4(pow(a * room(W) * (mix(.3, .46, sky) + .6 * key * mix(.45, 1., lit())), vec3(1. / 2.2)), cover);
 }`;

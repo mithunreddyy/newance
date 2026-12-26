@@ -1,20 +1,24 @@
+import Link from 'next/link';
 import { Index } from '@/components/Index';
-import { groups } from '@/data/services';
+import { services } from '@/data/services';
+import { Big } from '@/stage/Scene';
 import css from './page.module.css';
 
-export const metadata = { title: 'Services', description: 'Identity, experience, technology, intelligence, growth and evolution.' };
+export const metadata = { title: 'Services', description: 'AI agents, automations and websites first. Then brand, animation, design systems and software.' };
 
 export default function Services() {
   return (
     <>
-      <section className={css.stage} data-form={groups[0].form} data-first>
+      <section className={css.stage} data-form="ai-agents">
         <div data-spot className={css.spot} />
-        <h1>Services</h1>
+        <div className={css.title}><Big as="h1" lines={['Services']} /></div>
         <ul>
-          {groups.map((g) => <li key={g.id}><a href={`#${g.id}`} data-row data-form={g.form}>{g.name}</a></li>)}
+          {services.map((s) => (
+            <li key={s.slug}><Link href={`/services/${s.slug}`} data-row data-form={s.slug}>{s.name}</Link></li>
+          ))}
         </ul>
       </section>
-      <div className="sheet" data-solid><Index /></div>
+      <div className={`sheet ${css.list}`}><Index /></div>
     </>
   );
 }

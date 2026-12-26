@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { booking } from '@/data/booking';
-import { groups, services } from '@/data/services';
+import { services } from '@/data/services';
 import { look } from '@/stage/Stage';
 import { Big } from '@/stage/Scene';
 import css from './page.module.css';
@@ -12,7 +12,7 @@ export default function Brief({ service = unsure }: { service?: string }) {
   const [error, setError] = useState(false);
   const [done, setDone] = useState<'' | 'saved' | 'stuck'>('');
   const [chosen, setChosen] = useState(service);
-  const form = services.find((s) => s.name === chosen)?.slug ?? groups.find((g) => g.name === chosen)?.form ?? 'turn';
+  const form = services.find((s) => s.name === chosen)?.slug ?? 'turn';
   useEffect(look, [form]);
   const field = useRef<HTMLTextAreaElement>(null);
   // Notes from the pricing page, once.
@@ -63,7 +63,6 @@ export default function Brief({ service = unsure }: { service?: string }) {
         <select id="service" name="service" value={chosen} onChange={(e) => setChosen(e.target.value)}>
           <option>{unsure}</option>
           {services.map((s) => <option key={s.slug}>{s.name}</option>)}
-          {groups.filter((g) => !g.slugs.length).map((g) => <option key={g.id}>{g.name}</option>)}
         </select>
       </div>
       <div className={css.end}>

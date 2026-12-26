@@ -1,13 +1,17 @@
 :root {
-  --ink: #1d1c19;
-  --bone: #f6f2e7;
-  --coal: #3a3832; --lit: #d3f52e; --stone: #d9d4c6; --haze: #e6e3d9;
-  --sheet: #fffdf6;
-  --wash: #e9e4d6;
-  --soft: #5c584f;
-  --edge: #827c70;
-  --line: #dbd5c6;
-  /* --lit is a fill with ink on it, or a mark on charcoal. On ivory it is too pale for text, lines and dots. */
+  --ink: #18211d;
+  --bone: #f3f1ea;
+  --pine: #21392f; --flame: #ee6038; --sage: #ccd5cf; --honey: #d9cdbd; --haze: #d1d9d5;
+  --sheet: #fdfcf6;
+  --wash: #e6e4dc;
+  --soft: #55605a;
+  --edge: #7b857e;
+  --line: #d6d4ca;
+  --quiet: #d3d5c4;
+  --quiet-deep: #aab2a6;
+  /* One orange, in the logo and wherever a person is needed. */
+  --mark: #c2410c;
+  --tint: #f4b9a4; --tint-deep: #c2410c;
   --press: var(--ink); --on-press: var(--bone);
   --radius: 16px;
   --radius-s: 12px;
@@ -42,7 +46,6 @@ button { cursor: pointer; }
 a, button, summary { -webkit-tap-highlight-color: transparent; }
 table { border-collapse: collapse; width: 100%; }
 th { text-align: start; font-weight: 400; }
-::selection { background: var(--lit); color: var(--ink); }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
 /* A solid sheet that slides up over the stage. */
@@ -64,7 +67,7 @@ th { text-align: start; font-weight: 400; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .waits { font-weight: 500; }
-.waits::before { content: ''; display: inline-block; width: 0.5em; height: 0.5em; margin-inline-end: 0.55em; border-radius: 50%; corner-shape: round; background: var(--ink); vertical-align: 0.1em; }
+.waits::before { content: ''; display: inline-block; width: 0.5em; height: 0.5em; margin-inline-end: 0.55em; border-radius: 50%; corner-shape: round; background: var(--mark); vertical-align: 0.1em; }
 
 summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 56px; border-top: 1px solid var(--line); list-style: none; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }

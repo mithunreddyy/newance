@@ -11,7 +11,7 @@
 .checks li { display: flex; align-items: center; gap: 0.75rem; min-height: 52px; padding-block: 0.5rem; border-top: 1px solid var(--line); line-height: 1.5; }
 .checks svg { color: var(--edge); }
 .checks [data-state] svg { color: var(--ink); }
-.checks [data-state='fail'] svg { color: var(--ink); }
+.checks [data-state='fail'] svg { color: var(--mark); }
 .checks li span { margin-inline-start: auto; color: var(--soft); font-size: 0.875rem; }
 .code { max-height: 60vh; margin: 0; padding: 1.25rem 0; overflow: auto; overscroll-behavior: contain; border-block: 1px solid var(--line); font: 0.8125rem/1.7 ui-monospace, 'SF Mono', Menlo, monospace; tab-size: 2; }
 .code span { display: block; }
