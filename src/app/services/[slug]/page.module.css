@@ -1,0 +1,8 @@
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem clamp(1.5rem, 5vw, 5rem); }
+.lists h2 { margin-bottom: 0.9rem; font-size: clamp(2.25rem, 1.6rem + 2vw, 3.5rem); }
+.lists li { padding-block: 0.75rem; border-top: 1.5px solid var(--ink); font-size: clamp(1.25rem, 1rem + 1vw, 1.875rem); font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; }
+.sample { margin-top: clamp(3rem, 6vw, 6rem); }
+.sample > h2 + p { margin: 0.75rem 0 clamp(1.25rem, 2.5vw, 2.25rem); font-size: 1.25rem; }
+.built { margin-top: 1.5rem; }
+@media (max-width: 760px) { .lists { grid-template-columns: minmax(0, 1fr); } }

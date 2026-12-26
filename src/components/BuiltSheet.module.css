@@ -1,0 +1,22 @@
+.sheet { width: min(100%, 46rem); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; background: var(--sheet); color: var(--ink); overscroll-behavior: contain; }
+.sheet::backdrop { background: rgb(17 18 20 / 0.32); }
+.inside { display: grid; gap: 4rem; padding: clamp(1.5rem, 5vw, 3.5rem); }
+.inside > * { min-width: 0; }
+.inside > header, .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; }
+.bar { margin-bottom: 1rem; }
+.bar h3 { font-weight: 500; }
+.close { display: grid; place-items: center; width: 44px; height: 44px; margin-inline-end: -12px; padding: 0; border: 0; background: none; }
+.close svg, .checks svg { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.checks { margin-bottom: 1rem; }
+.checks li { display: flex; align-items: center; gap: 0.75rem; min-height: 52px; padding-block: 0.5rem; border-top: 1px solid var(--line); line-height: 1.5; }
+.checks svg { color: var(--edge); }
+.checks [data-state] svg { color: var(--ink); }
+.checks [data-state='fail'] svg { color: var(--mark); }
+.checks li span { margin-inline-start: auto; color: var(--soft); font-size: 0.875rem; }
+.code { max-height: 60vh; margin: 0; padding: 1.25rem 0; overflow: auto; overscroll-behavior: contain; border-block: 1px solid var(--line); font: 0.8125rem/1.7 ui-monospace, 'SF Mono', Menlo, monospace; tab-size: 2; }
+.code span { display: block; }
+.code [data-note] { color: var(--soft); }
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] { animation: slide 320ms var(--ease); }
+  @keyframes slide { from { transform: translateX(3rem); opacity: 0; } }
+}

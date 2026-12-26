@@ -1,0 +1,133 @@
+# Newance: design
+
+One point of view. A few thin boards hang at different depths. From one spot they line up into a finished piece of work. From anywhere else you see the parts it is made of.
+
+Reading this as: a design and software studio site that has to prove what it can do by doing it, with Apple’s interaction principles. ENERGY 3, RHYTHM 3, MOTION 3.
+
+**Asked for by the owner:** astonishing, animated, and a logo that is minimal, easy to see and creative enough for a studio. Then: keep the 3D, lose the cartoon. Subtle, studio level, about the work we sell. A 3D stage is deliberate. Bright full-screen colour, chunky blocks and toy shapes were turned down.
+
+## The stage (`src/stage/`)
+
+**The idea:** the name comes from nuance, the case that depends on where you stand. So the picture does too. The eye rests at the one spot where the boards line up. Move the pointer, scroll, or press “See it from the side”, and the picture comes apart into its pieces.
+
+1. **One canvas, behind every page.** It never restarts between pages. The picture and the ground change together.
+2. **It is read from the page, never told.** Put `data-form="website"` on an element. When it reaches the middle of the screen, that picture is hung. A `data-row` element also calls its picture on hover and keyboard focus.
+3. **The picture is real work.** `forms.ts` paints each one: a payout list, a clinic conversation, a type sheet. You should know the service with the words covered. Every service has its own.
+4. **One orange thing in each picture.** It marks where to look. In the working examples that is usually the case that needs a person. Never two.
+5. **Matte and thin.** Paper, not plastic. Squircle corners on every board (`corner` in `forms.ts`), one soft light from the front, soft shadows. No gloss, bevels, gradients on boards, or thick sides.
+6. **Few boards.** Three to about twenty. If a picture needs more, draw more on each board.
+7. **Springs, not timelines.** Boards start from where they are and keep their speed. A board goes blank before it takes a new picture, so nothing is swapped in front of you. Scrolling is never taken over.
+8. **It stops.** Nothing loops. When the boards settle, drawing stops.
+9. **The page works without it.** The words are real HTML and come first. With reduced motion, pictures appear lined up. Without WebGL, they are flat drawings.
+10. The 404 page is the one picture that never lines up.
+
+To add one: write a form in `forms.ts`, give it a ground, set each board’s depth, and check it from the front at 1440px and 390px. Text on a board must not be cut by the board in front of it.
+
+## Logo: the studio approach
+
+**The logo is a rule, not a badge.** One simple rule draws the whole name. The same rule then makes the poster, the page opening, the sign and the icon, so nothing extra has to be designed around it. The site already works this way: one set of boards becomes anything.
+
+A logo passes when all of these are true:
+
+1. You can say its rule in one sentence.
+2. It reads as “newance” at a glance, standing still, at 120px wide.
+3. It works in one colour, on a light ground and on a dark one.
+4. Its small form is clear at 16px.
+5. It uses the whole name. A lone symbol or a small tweak to a normal letter is not enough.
+6. It moves because something happened: the page opened, the space changed, you pointed at it. Then it settles. With reduced motion it is simply there, finished.
+7. It can be hung as boards on the stage.
+
+What the owner’s favourites had in common: heavy, flat, upright letters you can read at once. Two of the four are built from tiles. Three of the four hold real things inside the name. Colour is welcome. Objects beside the name, bends and shadow effects were passed over. Start new ideas from there.
+
+### Seven cards: the logo
+
+**The rule:** each letter is a coloured card. Pull one up and it shows you something. Chosen by the owner. The letters, colours and pictures live once, in `src/components/cards.ts`. The header, the footer and the stage all read that file.
+
+| Where | Form |
+| --- | --- |
+| Stage | The name as seven boards, some pulled up. `mark` in `forms.ts`. |
+| Studio page | `card-1` to `card-7`. Pick a letter and that card slides up. The others stay where they are. |
+| Last screen and Start | `turn`: the c card alone, up to its speech bubble. |
+| Footer | On Stone, so the pale cards show. Full colour, as wide as the screen at every size, standing on the bottom edge. One card, the flame c, stands up at rest. Point at another and it comes up instead. |
+| Header | Seven small rounded tiles in their own colours. On a phone, the n tile alone. |
+| Icon | A flame tile with an ink n, so it is easy to find in a row of tabs. |
+
+| Card | Colour | Letter | Picture | Stands for |
+| --- | --- | --- | --- | --- |
+| n | pine `#21392f` | white | play | films |
+| e | white `#fbfaf6` | ink | phone | apps |
+| w | mist `#ccd5cf` | ink | dot | brands |
+| a | ink `#18211d` | white | page | websites |
+| n | sand `#d9cdbd` | ink | chart | decks |
+| c | flame `#ee6038` | ink | speech | agents |
+| e | paper `#efece2` | ink | tile | systems |
+
+1. Colour cards go on bone, white or chalk. On any other ground use the one-colour version.
+2. Cards stay in order, upright and touching. They move up and down, never sideways, and never tilt.
+3. Cards stand on a straight line. The bottom edge is always flat.
+4. Full name down to 120px wide. Below that, use the n card. Smallest icon 16px.
+5. Do not outline, stretch or recolour a card, and do not retype the name in live text.
+
+Files in `public/`: `newance.svg`, `newance-open.svg`, `newance-one-colour.svg`, `newance-on-dark.svg`, `newance-mark.svg`, `newance-mark-on-dark.svg`, `newance-mark-mono.svg`.
+
+Kept aside, not in use: Quarter turn, Living letter and Make room, in `review/logo-shortlist/`. Later ideas are in `review/logo-tiles/`.
+
+## Colour
+
+Quiet stone grounds, ink and pine for weight, one orange. The boards carry the contrast, so the ground can stay calm. Each picture owns its ground, in `forms.ts`.
+
+| Ground | Value | Text |
+| --- | --- | --- |
+| Chalk | `#e6e4dc` | ink |
+| Stone | `#d9d7cd` | ink |
+| Clay | `#dcd2c5` | ink |
+| Fog | `#d1d9d5` | ink |
+| Deep | `#1d2925` | bone |
+
+| Board and page colour | Value |
+| --- | --- |
+| Ink | `#18211d` |
+| Bone | `#f3f1ea` |
+| Pine | `#21392f` |
+| Flame | `#ee6038` |
+| Mist | `#ccd5cf` |
+| Sand | `#d9cdbd` |
+
+Flame takes ink text, never bone. Check 4.5:1 before you add a ground.
+
+Long reading and forms go on a bone sheet (`.sheet`) that slides over the stage. The main button is ink, or bone on a dark ground. In the header, flame appears only on the c tile. Start is ink.
+
+## Type
+
+Bricolage Grotesque, one variable file kept in the project (weight 200 to 800, width 75 to 100, optical size automatic). Headlines are 90 to 92% wide and 600, tracked -0.025 to -0.03em, set tight at 0.86 to 0.9. Heavier than 600 looks like a poster and fights the picture. Reading text is the same family at full width, weight 400, mostly 1rem or larger. Nothing under 400. No second typeface except inside the sample site, which is someone else’s brand.
+
+## Layout
+
+- **Home, first screen:** the headline is painted across eleven boards, so it only reads from one place. Between the words is one shop: a lamp, its orders, a customer’s question, and the order that needs a person. Phones have their own version, `home-tall`. The real headline stays in the page for screen readers and shows until the boards are up.
+- **Home, five words:** Brands, Websites, Apps, Agents and Automations dock under each other as you scroll. The one you are looking at is heavy, the rest are light. On phones nothing is pinned.
+- **Pricing:** a price is four boards, a dollar sign and three figures. Under each figure is one thing that changes it, with a box to write in. Pick from one list of twelve, lowest price first. On phones it is one sliding row that starts at the chosen service. The notes go into the brief, inside the browser tab only. No totals and no ranges: nobody has given us those numbers. The boards fit three figures, so a price of $1,000 or more needs a new drawing.
+- Other wide screens: words left, picture right. A scene is one screen tall, a little more when it stays while you scroll.
+- Phones: picture, words, next picture. The picture has its own space in the page (`data-spot`) and scrolls with it, so page text never sits on it. The next picture is hung before you reach it.
+- A gap has to separate two things. Nothing on a phone should leave half a screen empty.
+- Twelve services are a plain ruled list. Each shows its starting price.
+
+## Shape
+
+- Everything has squircle corners: the bar, buttons, fields, panels and boards. Browsers without `corner-shape` get plain round corners with smaller numbers.
+- Three sizes, in `globals.css`: `--radius` for buttons and fields, `--radius-s` for rows in a list, `--radius-l` for panels. Don’t type a new number. The exceptions are chat bubbles, which have one sharp corner, the sample website, which has its own style, and dots, which stay round.
+- A box round other boxes adds its padding to their radius. The bar does this.
+
+## The bar
+
+A paper bar that floats 14px from the top, as wide as the page content. Logo, three pages, Start. The page you are on has a grey tile and heavier type. When a service is on screen, the bar names it with its price, and Start carries that service into the brief. Hidden below 900px, where there is no room.
+
+## Motion
+
+- The point of view is the motion. The page around it stays calm.
+- Hover changes colour or an underline, in 150ms or less. A press scales to 0.96. No bounce in CSS.
+- Words arrive in 300ms and leave in 150ms.
+- Animate named properties only. With reduced motion, pictures appear lined up and words fade.
+
+## Real or absent
+
+Working samples are real software. No client logos, numbers or reviews until there are some.

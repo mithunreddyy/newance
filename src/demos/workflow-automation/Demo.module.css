@@ -1,0 +1,20 @@
+.payout { font-size: clamp(2.75rem, 2rem + 2vw, 4rem); font-weight: 600; font-stretch: 92%; line-height: 1; letter-spacing: -0.02em; }
+.payout span { display: block; margin: 0.35rem 0 1rem; color: var(--soft); font-size: 1.0625rem; font-weight: 400; font-stretch: 100%; line-height: 1.4; letter-spacing: 0; }
+.orders { margin-top: 0.75rem; }
+.orders button { display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; align-items: center; width: 100%; min-height: 58px; padding: 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: start; }
+.orders button:last-child { border-bottom: 1px solid var(--line); }
+.orders button b { color: var(--soft); }
+.miss { min-height: 1.5em; margin-top: 0.75rem; color: var(--soft); }
+.sum { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem); font-weight: 600; font-stretch: 92%; line-height: 1.05; letter-spacing: -0.015em; }
+.nuances { margin-block: 1rem 1.5rem; }
+.nuances li { padding-block: 1.1rem; border-top: 1px solid var(--line); }
+.nuances p { color: var(--soft); }
+.nuances .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1.5rem; min-height: 64px; padding-block: 0.5rem; }
+.choices { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+.more table { margin-bottom: 1.5rem; }
+.more :is(td, th) { padding: 0.5rem 0.75rem 0.5rem 0; border-top: 1px solid var(--line); }
+.more th { color: var(--soft); font-size: 0.875rem; }
+.more :is(td, th):last-child { text-align: end; padding-right: 0; }
+.more label { display: block; margin-top: 0.5rem; }
+.more textarea { margin-block: 0.5rem 0.75rem; }
+@media (hover: hover) { .orders button:hover span { text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 1px; } }

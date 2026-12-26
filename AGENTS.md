@@ -1,0 +1,68 @@
+# Newance: instructions for any AI tool
+
+Works for Claude, Codex, Antigravity and others. Read `PRODUCT.md` (facts) and `DESIGN.md` (look) before you change anything. They outrank your own taste and habits.
+
+## Project
+Next.js App Router, React, strict TypeScript, CSS Modules. No UI library, icon set, animation library or CSS framework. Do not add packages.
+
+```
+src/app/                    pages, globals.css (tokens and shared classes)
+src/app/services/[slug]/    one page for all twelve services
+src/stage/                  the 3D stage: forms (the pictures, painted on boards), engine (WebGL), Stage, Scene and Big, Walk (see it from the side)
+src/components/             Header, Chrome (footer), cards and Mark (logo), Index (all twelve), Price, DemoFrame, Built and BuiltSheet, useStay (keeps keyboard focus)
+src/scenes/                 working samples for the agent and website services
+src/data/services.ts        services, prices, copy
+src/demos/<sample>/         logic.ts, logic.test.ts, Demo.tsx, Demo.module.css
+src/demos/index.ts          connects a sample to the services that show it
+```
+
+`src/demos/workflow-automation/` is the reference. Match its structure, size and finish.
+
+Next.js may be newer than your training. Its docs are in `node_modules/next/dist/docs/`.
+
+## Demos
+1. The visitor does one item by hand. The system does the rest. It stops at the case that needs a person.
+2. Results are computed from input the visitor can change. Never play back a fixed script.
+3. `logic.ts` is pure, has no imports, and keeps every item: what it can't handle is shown, never dropped.
+4. `logic.test.ts` covers the normal case, the odd case and empty input. It uses `node:test` and imports `./logic.ts` with the extension.
+5. `Demo.tsx` starts with `'use client'`, has a default export and uses `DemoFrame`. `note` says plainly what is simulated. If no AI model runs, say so.
+6. Every choice can be undone, and the sample can be restored.
+7. Same first render on server and client: no `Date.now()`, `Math.random()` or `window` while rendering.
+
+## Words
+- Write to one person, in short plain sentences. Never call them a small business. Name the thing: "Order 1047 was paid ₹490 short".
+- Buttons say what happens: "Record a part refund".
+- No em dashes, emoji, exclamation marks, or "not X but Y" lines.
+- Never: seamless, powerful, effortless, revolutionary, cutting-edge, unlock, elevate, supercharge, Get started, Learn more.
+- Rupees as ₹1,50,000. Use curly apostrophes in visible text.
+
+## Do not
+- Invent anything listed as undecided in `PRODUCT.md`.
+- Leave a control that does nothing, or say a message was sent when it wasn't.
+- Use badges, icons as decoration, stat rows, logo walls, fake terminals, or a coloured bar down one side of a box.
+- Add text where a picture would do. Colour follows `DESIGN.md`: each form owns its ground.
+- Edit a shared file (`globals.css`, `components/`, `services.ts`, `demos/index.ts`) unless the task asks for it. Say what you need instead.
+
+## Accessibility
+Real buttons, links, labels and table headers. Everything works by keyboard with visible focus. Results that change are in `role="status"`. Colour is never the only signal. Text contrast is 4.5:1 or better.
+
+## Before you finish
+Run `npm test`, `npm run typecheck` and `npm run build`. Open the page at 1440px and 390px. Click every control, trigger the odd case, then empty the input. If you can't run something, say so. Finish by listing what you changed, what you didn't check, and any fact you need from the owner.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

@@ -1,0 +1,26 @@
+.scene { container-type: inline-size; }
+/* The same two speech bubbles as the agent's own form, at a size you can read. */
+.log { display: grid; gap: 1.1rem; padding: clamp(1rem, 3cqi, 2.5rem); border-radius: var(--radius-l) var(--radius-l) 0 0; background: var(--sage); }
+.pair { display: grid; align-content: start; gap: 0.6rem; min-height: 8.25rem; overflow-wrap: anywhere; scroll-margin-block: 1rem; }
+.question { justify-self: end; max-width: min(80%, 26em); padding: 0.7em 1.05em; border-radius: 1.4em 1.4em 0.35em; background: var(--ink); color: var(--sheet); font-size: clamp(1.125rem, 2cqi, 1.5rem); line-height: 1.35; letter-spacing: -0.012em; text-wrap: pretty; }
+.pair > div { justify-self: start; max-width: min(88%, 34rem); padding: 1rem 1.35rem; border-radius: 1.5rem 1.5rem 1.5rem 0.4rem; background: var(--bone); }
+.pair > div > p + p { margin-top: 0.3rem; }
+.who, .pair > div > :global(.small) { color: var(--soft); }
+.pair[data-odd] > div { background: var(--sheet); }
+.pair[data-odd='emergency'] > div { background: var(--ink); color: var(--sheet); }
+.pair[data-odd='emergency'] .who { color: var(--sheet); font-size: 1.375rem; font-weight: 600; line-height: 1.4; }
+.below { display: grid; grid-template-columns: var(--columns); gap: 1rem 2rem; padding: clamp(1rem, 3cqi, 2.5rem); border-radius: 0 0 var(--radius-l) var(--radius-l); background: var(--sheet); }
+.field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem; margin-top: 0.5rem; }
+.asks { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
+.note { margin-top: 1.25rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .pair[data-new] .question { transform-origin: right bottom; animation: say 300ms ease-out both; }
+  .pair[data-new] > div { transform-origin: left bottom; animation: say 300ms ease-out 120ms both; }
+}
+@keyframes say { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
+@container (max-width: 680px) {
+  .pair { min-height: 10.5rem; }
+  .pair > div { max-width: 92%; }
+  .below { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 345px) { .pair { min-height: 12.5rem; } }

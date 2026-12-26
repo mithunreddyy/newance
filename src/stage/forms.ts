@@ -1,0 +1,209 @@
+import { CARD, LIFT, WIDTH, cards, deck } from '@/components/cards';
+import { services } from '@/data/services';
+
+// Each form is a picture cut into boards. A board has a place in the picture, a depth in the room, and its own drawing.
+// One piece in each picture is orange: the part that needs a person.
+
+const INK = '#18211d', PAPER = '#fbfaf6', BONE = '#efece2', LINE = '#dedbcf', SOFT = '#66706a', PINE = '#21392f', MIST = '#ccd5cf', SAND = '#d9cdbd', FLAME = '#ee6038';
+const CHALK = { ground: '#e6e4dc' }, STONE = { ground: '#d9d7cd' }, CLAY = { ground: '#dcd2c5' }, FOG = { ground: '#d1d9d5' }, DEEP = { ground: '#1d2925', dark: true };
+
+type G = CanvasRenderingContext2D;
+export type Board = { x: number; y: number; w: number; h: number; z: number; fill: string; draw?: (p: Pen) => void; r?: number; lean?: [number, number]; edge?: number };
+/** Every board has squircle corners. A thin one is as round as it can be. */
+export const corner = (b: Board) => Math.min(b.r ?? 30, b.w / 2, b.h / 2);
+export type Form = { ground: string; dark?: boolean; w: number; h: number; view?: [number, number]; deck?: boolean; boards: Board[] };
+
+let family = 'sans-serif';
+export const useFont = (f: string) => { family = f; };
+
+type Look = { size?: number; weight?: number; col?: string; align?: CanvasTextAlign; gap?: number };
+class Pen {
+  constructor(public g: G, public w: number, public h: number) {}
+  box(x: number, y: number, w: number, h: number, col: string, r = 0) { this.g.fillStyle = col; this.g.beginPath(); this.g.roundRect(x, y, w, h, r); this.g.fill(); return this; }
+  ring(x: number, y: number, w: number, h: number, col: string, r = 0, wide = 2) { this.g.strokeStyle = col; this.g.lineWidth = wide; this.g.beginPath(); this.g.roundRect(x, y, w, h, r); this.g.stroke(); return this; }
+  dot(x: number, y: number, r: number, col: string) { this.g.fillStyle = col; this.g.beginPath(); this.g.arc(x, y, r, 0, 7); this.g.fill(); return this; }
+  line(pts: number[][], col = LINE, wide = 2, dash: number[] = []) { const { g } = this; g.strokeStyle = col; g.lineWidth = wide; g.lineJoin = g.lineCap = 'round'; g.setLineDash(dash); g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); g.setLineDash([]); return this; }
+  path(d: string, x: number, y: number, k: number, col: string, wide = 0) { const { g } = this; g.save(); g.translate(x, y); g.scale(k, k); if (wide) { g.strokeStyle = col; g.lineWidth = wide / k; g.lineCap = 'round'; g.stroke(new Path2D(d)); } else { g.fillStyle = col; g.fill(new Path2D(d)); } g.restore(); return this; }
+  /** One line for each part. `y` is the first baseline. */
+  say(text: string | string[], x: number, y: number, { size = 22, weight = 500, col = INK, align = 'left', gap = size * 1.3 }: Look = {}) {
+    const { g } = this; g.font = `${weight} ${size}px ${family}`; g.letterSpacing = `${size > 40 ? -0.03 * size : size > 26 ? -0.015 * size : 0}px`; g.fillStyle = col; g.textAlign = align;
+    [text].flat().forEach((l, i) => g.fillText(l, x, y + i * gap)); return this;
+  }
+  button(text: string, x: number, y: number, w: number, solid = true, col = INK) { if (solid) this.box(x, y, w, 52, col, 18); else this.ring(x + 1, y + 1, w - 2, 50, col, 17, 2); return this.say(text, x + w / 2, y + 34, { size: 21, weight: 600, align: 'center', col: solid ? PAPER : col }); }
+}
+/** Paints one board with its corner at the origin. */
+export function board(g: G, b: Board, round = false) {
+  g.beginPath(); g.roundRect(0, 0, b.w, b.h, round ? corner(b) : 0); g.fillStyle = b.fill; g.fill(); g.clip();
+  b.draw?.(new Pen(g, b.w, b.h));
+}
+/** Lays every board of a form out on one sheet and says where each one went, from 0 to 1. */
+export function paint(g: G, name: string, W: number, H: number) {
+  const { boards } = formOf(name), order = boards.map((_, i) => i).sort((a, b) => boards[b].h - boards[a].h), at: number[][] = [], pad = 8;
+  let k = 2.2;
+  for (; k > 0.2; k *= 0.96) {
+    let x = 0, y = 0, tall = 0, fits = true;
+    for (const i of order) {
+      const w = boards[i].w * k + pad * 2, h = boards[i].h * k + pad * 2;
+      if (x + w > W) { x = 0; y += tall; tall = 0; }
+      if (x + w > W || y + h > H) { fits = false; break; }
+      at[i] = [x + pad, y + pad]; x += w; tall = Math.max(tall, h);
+    }
+    if (fits) break;
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+  return boards.map((b, i) => {
+    const [x, y] = at[i]; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = b.fill; g.fillRect(x - pad, y - pad, b.w * k + pad * 2, b.h * k + pad * 2);
+    g.save(); g.setTransform(k, 0, 0, k, x, y); board(g, b); g.restore();
+    return [x / W, y / H, (b.w * k) / W, (b.h * k) / H];
+  });
+}
+
+const orders: [string, string, string][] = [['1041', 'Brass lamp', '$2,400'], ['1042', 'Two tea bowls', '$1,180'], ['1043', 'Cotton throw', '$1,850'], ['1044', 'Serving tray', '$960'], ['1045', 'Dinner set', '$5,200'], ['1046', 'Table runner', '$740'], ['1047', 'Six glasses', '$1,500'], ['1048', 'Wall hook', '$320']];
+const tick = 'M0 6L5 11L14 0';
+
+/** A house in the hills, in flat planes. */
+const house = (p: Pen) => {
+  const { w, h } = p, X = (n: number) => n * w, Y = (n: number) => n * h, shape = (col: string, ...n: number[]) => p.path('M' + n.map((v, i) => (i % 2 ? Y(v) : X(v))).join(' ') + 'Z', 0, 0, 1, col);
+  p.box(0, 0, w, h, '#dfe3dc'); p.dot(X(0.79), Y(0.2), h * 0.07, '#f4efe2');
+  shape('#c3cdc4', 0, 0.52, 0.3, 0.36, 0.62, 0.5, 1, 0.34, 1, 1, 0, 1); shape('#9fafa4', 0, 0.68, 0.42, 0.56, 1, 0.7, 1, 1, 0, 1);
+  shape('#f3efe4', 0.24, 0.42, 0.74, 0.42, 0.74, 0.5, 0.24, 0.5); shape('#d5cdbd', 0.24, 0.5, 0.74, 0.5, 0.7, 0.54, 0.3, 0.54);
+  shape('#3a4b43', 0.32, 0.54, 0.68, 0.54, 0.68, 0.76, 0.32, 0.76); shape('#e8b48c', 0.35, 0.57, 0.45, 0.57, 0.45, 0.76, 0.35, 0.76); shape('#5d7067', 0.47, 0.57, 0.66, 0.57, 0.66, 0.76, 0.47, 0.76);
+  shape('#e6dfd0', 0.6, 0.6, 0.86, 0.6, 0.86, 0.8, 0.6, 0.8); shape('#c8bfad', 0.86, 0.6, 0.91, 0.63, 0.91, 0.8, 0.86, 0.8);
+  shape('#7c9083', 0, 0.78, 0.5, 0.74, 1, 0.8, 1, 1, 0, 1); shape('#c9c4b2', 0.36, 0.76, 0.46, 0.76, 0.62, 1, 0.3, 1);
+  [[0.1, 0.3, 0.5], [0.17, 0.42, 0.42], [0.95, 0.36, 0.5]].forEach(([x, y, l]) => { p.line([[X(x), Y(y)], [X(x), Y(y + l)]], '#33443b', 5); p.g.fillStyle = '#4d6357'; p.g.beginPath(); p.g.ellipse(X(x), Y(y), w * 0.036, h * 0.17, 0, 0, 7); p.g.fill(); });
+};
+const heads = (p: Pen, x: number, y: number, title: string, text?: string) => { p.say(title, x, y, { size: 28, weight: 600 }); if (text) p.say(text, x, y + 34, { size: 20, col: SOFT }); };
+/** Seven letters, seven cards. `up` says how far each one is pulled, from 0 to 1. */
+const deal = (up: number[]): Form => ({
+  ...CHALK, deck: true, w: 1104, h: 330, boards: cards.map((c, i) => ({
+    x: c.x * 1.5, y: 159 - up[i] * LIFT * 1.5, w: c.w * 1.5, h: (CARD + up[i] * LIFT) * 1.5 + 12, z: [6, 24, -4, 32, 12, 40, 0][i], fill: c.fill, edge: 1,
+    draw: (p) => { p.path(c.d, 0, 0, 1.5, c.ink); if (up[i]) p.path(c.art, 0, 0, 1.5, c.ink); },
+  })),
+});
+const only = (i: number) => deal(cards.map((_, k) => (k === i ? 1 : 0)));
+
+/** One drawing painted over many boards. Each board shows its own part, in its own colour, with a narrow gap between them. A tile is x, y, width, height, depth, board colour, paint colour and anything else on it. */
+type Tile = [number, number, number, number, number, string, string, ((p: Pen) => void)?];
+const across = (paint: (p: Pen, col: string) => void, tiles: Tile[]): Board[] => tiles.map(([x, y, w, h, z, fill, col, extra]) => ({
+  x, y, w: w - 10, h: h - 10, z, fill, r: 44, draw: (p) => { p.g.save(); p.g.translate(-x, -y); paint(p, col); p.g.restore(); extra?.(p); },
+}));
+const lamp = (p: Pen, k = 1) => { const X = p.w / 2, n = (v: number) => v * k; p.box(X - n(5), n(120), n(10), n(112), INK).box(X - n(52), n(228), n(104), n(12), INK, n(6)).path('M-46 0H46L84 92H-84Z', X, n(38), k, '#a9853f'); };
+const rows = (p: Pen, from: number, to: number) => orders.slice(from, to).forEach(([id, item, sum], i) => { const y = 38 + i * 72; if (i) p.line([[34, y], [446, y]], '#d3cfc2'); p.say(id, 34, y + 44, { col: SOFT }).say(item, 108, y + 44, { weight: 600 }).say(sum, 392, y + 44, { align: 'right' }).path(tick, 420, y + 32, 1.1, PINE, 3); });
+const short = (p: Pen) => p.say(['Order 1047 was', 'paid $490 short'], 40, 82, { size: 60, weight: 600, gap: 62 }).button('Record a part refund', 40, 192, 250).button('Ask them', 304, 192, 140, false);
+/** A price is a dollar sign and three figures, on four boards. Three things change it, one under each figure. No price yet, a line to fill in. */
+const prices: Record<string, Form> = Object.fromEntries(services.map((s) => [`price-${s.slug}`, { ...STONE, deck: true, w: 1190, h: 450, boards: across((p, col) => [...s.from].forEach((c, i) => p.say(c, 138 + i * 300, 388, { size: 440, weight: 600, align: 'center', col })), [
+  [0, 0, 300, 460, 0, PINE, BONE], [300, 0, 300, 460, 34, FLAME, INK], [600, 0, 300, 460, 8, PAPER, INK], [900, 0, 300, 460, 22, SAND, INK],
+]) }]));
+
+export const forms = {
+  mark: deal([0, 0, 1, 0, 0, 0.5, 0]),
+  'card-1': only(0), 'card-2': only(1), 'card-3': only(2), 'card-4': only(3), 'card-5': only(4), 'card-6': only(5), 'card-7': only(6),
+
+  // The headline is painted across the boards, so it only reads from one place. Between the words is one shop, start to finish.
+  home: { ...CHALK, w: 1830, h: 830, boards: across((p, col) => p.say(['Anything', 'you can picture,', 'built.'], 44, 214, { size: 236, weight: 600, gap: 268, col }), [
+    [0, 0, 432, 560, -6, PINE, BONE], [432, 0, 608, 290, 14, PAPER, INK], [1040, 0, 320, 290, 22, SAND, INK, lamp], [1360, 0, 480, 290, 2, BONE, INK, (p) => rows(p, 0, 3)],
+    [432, 290, 416, 270, 20, MIST, INK], [848, 290, 488, 270, 10, PAPER, INK], [1336, 290, 504, 270, 18, INK, BONE],
+    [0, 560, 342, 280, 20, BONE, INK], [342, 560, 378, 280, 4, SAND, INK], [720, 560, 440, 280, 12, MIST, INK, (p) => p.box(34, 40, 300, 62, PAPER, 18).say('Is the brass lamp back?', 56, 79, { size: 22 }).box(110, 120, 296, 122, PINE, 18).say(['Yes, six of them.', 'Shall I keep one', 'for you?'], 132, 156, { size: 22, col: BONE, gap: 31 })],
+    [1160, 560, 680, 280, 36, FLAME, INK, short],
+  ]) },
+  'home-tall': { ...CHALK, w: 770, h: 1030, boards: across((p, col) => p.say(['Anything', 'you can', 'picture,', 'built.'], 26, 166, { size: 188, weight: 600, gap: 206, col }), [
+    [0, 0, 340, 428, -6, PINE, BONE], [340, 0, 440, 222, 14, PAPER, INK], [340, 222, 440, 206, 26, MIST, INK],
+    [0, 428, 424, 210, 16, PAPER, INK], [424, 428, 356, 210, 0, INK, BONE], [0, 638, 270, 210, 4, SAND, INK], [270, 638, 510, 210, 22, BONE, INK],
+    [0, 848, 220, 192, 12, SAND, INK, (p) => lamp(p, 0.66)], [220, 848, 560, 192, 34, FLAME, INK, (p) => p.say(['Order 1047 was', 'paid $490 short'], 32, 78, { size: 52, weight: 600, gap: 58 })],
+  ]) },
+  'ai-agents': { ...FOG, w: 1080, h: 960, boards: [
+    { x: 80, y: 60, w: 600, h: 130, z: 4, fill: PAPER, r: 28, draw: (p) => p.say(['Is the clinic open', 'on Saturday?'], 36, 58, { size: 32, gap: 42 }) },
+    { x: 330, y: 226, w: 660, h: 176, z: 16, fill: PINE, r: 28, draw: (p) => p.say(['Yes, from nine until one.', 'Shall I hold a time for you?'], 36, 62, { size: 32, gap: 42, col: PAPER }).say('From “Opening hours”, page 1', 36, 146, { size: 21, col: MIST }) },
+    { x: 80, y: 438, w: 660, h: 130, z: -2, fill: PAPER, r: 28, draw: (p) => p.say(['Can I give my daughter', 'paracetamol for a fever?'], 36, 58, { size: 32, gap: 42 }) },
+    { x: 250, y: 604, w: 740, h: 280, z: 34, fill: FLAME, r: 28, lean: [-0.05, 0.02], draw: (p) => p.say(['This one is for', 'the doctor'], 40, 82, { size: 54, weight: 600, gap: 56 }).say('The question and the notes have been passed on.', 40, 188, { size: 25 }).button('Answer it', 40, 212, 170) },
+    { x: 0, y: 330, w: 250, h: 330, z: -7, fill: SAND, lean: [0.08, 0], draw: (p) => { p.say('Opening hours', 24, 46, { weight: 600 }); for (let i = 0; i < 8; i++) p.line([[24, 84 + i * 26], [i % 3 === 2 ? 150 : 222, 84 + i * 26]], '#b7a994', 4); } },
+  ] },
+  'brand-identity': { ...DEEP, w: 1140, h: 940, boards: [
+    { x: 0, y: 90, w: 600, h: 640, z: 0, fill: PAPER, edge: 1, draw: (p) => { [122, 536].forEach((y) => p.line([[0, y], [600, y]], LINE)); [108, 500].forEach((x) => p.line([[x, 0], [x, 640]], LINE)); p.path(deck.n, 40, 47, 5.2, INK); } },
+    { x: 540, y: 0, w: 600, h: 240, z: 15, fill: PINE, lean: [0, 0.05], draw: (p) => p.say('newance', 44, 152, { size: 124, weight: 700, col: PAPER }) },
+    { x: 640, y: 300, w: 420, h: 250, z: 28, fill: BONE, edge: 1, lean: [-0.07, 0.03], draw: (p) => p.path(deck.n, 24, 20, 0.62, INK).say(['Studio for brands,', 'software and agents'], 34, 180, { size: 25 }) },
+    { x: 660, y: 600, w: 130, h: 290, z: 4, fill: MIST }, { x: 790, y: 600, w: 130, h: 290, z: 12, fill: SAND }, { x: 920, y: 600, w: 130, h: 290, z: -2, fill: '#5d7067' },
+    { x: 430, y: 610, w: 270, h: 270, z: 36, fill: FLAME, r: 60, draw: (p) => p.path(deck.n, 24, 16, 2.24, INK) },
+  ] },
+  website: { ...CLAY, w: 1200, h: 940, boards: [
+    { x: 0, y: 0, w: 1200, h: 96, z: 13, fill: PAPER, draw: (p) => p.say('Forma', 40, 62, { size: 34, weight: 700 }).say('Houses', 760, 58).say('Practice', 890, 58).say('Visit', 1030, 58) },
+    { x: 0, y: 96, w: 740, h: 590, z: -3, fill: MIST, draw: house },
+    { x: 740, y: 96, w: 460, h: 590, z: 5, fill: PAPER, lean: [-0.05, 0], draw: (p) => p.say(['Houses', 'that keep', 'their trees'], 44, 116, { size: 74, weight: 600, gap: 74 }).say(['We draw around what is', 'already growing there.'], 44, 336, { size: 25, col: SOFT }).button('See the houses', 44, 430, 210) },
+    { x: 60, y: 610, w: 330, h: 290, z: 20, fill: BONE, edge: 1, lean: [0.05, 0], draw: (p) => { p.ring(44, 40, 242, 160, INK, 0, 5).line([[160, 40], [160, 120]], INK, 5).line([[160, 160], [160, 200]], INK, 5).line([[160, 120], [286, 120]], INK, 5).dot(222, 162, 15, '#9fafa4'); p.say('Ground floor', 44, 250, { size: 22 }); } },
+    { x: 640, y: 640, w: 450, h: 270, z: 34, fill: FLAME, lean: [-0.05, 0.03], draw: (p) => p.say(['Come and', 'stand in one'], 36, 76, { size: 50, weight: 600, gap: 52 }).button('Ask for a visit', 36, 176, 210) },
+  ] },
+  'framer-webflow': { ...STONE, w: 1200, h: 900, boards: [
+    { x: 0, y: 60, w: 230, h: 700, z: 10, fill: INK, lean: [0.06, 0], draw: (p) => ['Page', 'Menu', 'Picture', 'Headline', 'Visit form', 'Footer'].forEach((t, i) => { if (i === 3) p.box(14, 30 + i * 56, 202, 48, '#33413a', 10); p.say(t, i ? 48 : 30, 62 + i * 56, { col: i === 3 ? PAPER : '#a9b3ad' }); }) },
+    { x: 230, y: 0, w: 700, h: 460, z: -4, fill: MIST, draw: house },
+    { x: 230, y: 460, w: 700, h: 380, z: 3, fill: PAPER, draw: (p) => p.say(['We draw around what is', 'already growing there.'], 50, 270, { size: 25, col: SOFT }) },
+    { x: 200, y: 410, w: 640, h: 210, z: 26, fill: PAPER, edge: 1, draw: (p) => { p.say(['Houses that', 'keep their trees'], 78, 94, { size: 72, weight: 600, gap: 72 }); p.ring(16, 16, 608, 178, FLAME, 0, 4); [[16, 16], [624, 16], [16, 194], [624, 194]].forEach(([x, y]) => p.box(x - 9, y - 9, 18, 18, PAPER).ring(x - 9, y - 9, 18, 18, FLAME, 0, 4)); } },
+    { x: 890, y: 150, w: 310, h: 470, z: 16, fill: BONE, lean: [-0.06, 0], draw: (p) => { heads(p, 32, 58, 'Headline'); [['Size', '72'], ['Weight', '600'], ['Line', '1.0'], ['Phone', '44']].forEach(([a, b], i) => p.box(32, 92 + i * 72, 246, 56, PAPER, 10).say(a, 50, 128 + i * 72, { col: SOFT }).say(b, 260, 128 + i * 72, { align: 'right', weight: 600 })); } },
+    { x: 760, y: 660, w: 360, h: 180, z: 36, fill: FLAME, lean: [-0.04, 0.03], draw: (p) => p.say(['Your team can', 'change this line'], 32, 72, { size: 36, weight: 600, gap: 42 }).say('Without calling us', 32, 150, { size: 22 }) },
+  ] },
+  'web-app': { ...FOG, w: 1200, h: 920, boards: [
+    { x: 0, y: 40, w: 1140, h: 130, z: 12, fill: PAPER, draw: (p) => p.say('This week', 40, 82, { size: 48, weight: 600 }).button('New job', 940, 40, 160) },
+    ...['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((d, i): Board => ({ x: i * 228, y: 170, w: 228, h: 620, z: [0, 5, -3, 6, 1][i], fill: i % 2 ? PAPER : BONE, draw: (p) => {
+      p.say(d, 28, 52, { weight: 600 }).say(String(12 + i), 200, 52, { align: 'right', col: SOFT });
+      [[[90, 120, 'Survey'], [330, 170, 'Fit kitchen']], [[160, 200, 'Tile floor']], [[90, 160, 'Deliver oak']], [[230, 150, 'Paint hall']], [[90, 210, 'Hang doors']]][i].forEach(([y, h, t], k) => p.box(16, +y, 196, +h, (i + k) % 3 === 1 ? PINE : (i + k) % 3 ? SAND : MIST, 12).say(String(t), 34, +y + 40, { weight: 600, col: (i + k) % 3 === 1 ? PAPER : INK }));
+    } })),
+    { x: 560, y: 520, w: 520, h: 280, z: 34, fill: FLAME, lean: [-0.06, 0.03], draw: (p) => p.say(['Two jobs,', 'one van'], 36, 82, { size: 60, weight: 600, gap: 60 }).say('Thursday, from two until four', 36, 184, { size: 23 }).button('Choose one', 36, 206, 180) },
+  ] },
+  'mobile-app': { ...CLAY, w: 900, h: 980, boards: [
+    { x: 60, y: 90, w: 380, h: 780, z: -2, fill: INK, r: 58, lean: [0.08, 0], draw: (p) => { p.say(['Good', 'morning'], 36, 128, { size: 58, weight: 600, col: PAPER, gap: 58 }); [['Bread', '6 am'], ['Milk', '7 am'], ['Flowers', '9 am'], ['Post', '11 am']].forEach(([a, b], i) => p.box(22, 250 + i * 116, 336, 100, '#2a3731', 24).say(a, 48, 311 + i * 116, { size: 27, weight: 600, col: PAPER }).say(b, 332, 311 + i * 116, { size: 23, align: 'right', col: '#a9b3ad' })); } },
+    { x: 400, y: 0, w: 420, h: 860, z: 17, fill: PAPER, r: 62, draw: (p) => { p.box(0, 0, 420, 470, MIST); p.line([[-20, 330], [130, 290], [210, 130], [450, 90]], PAPER, 26).line([[90, -10], [140, 290], [300, 500]], PAPER, 18).line([[70, 306], [130, 290], [210, 130], [300, 114]], PINE, 8).dot(70, 306, 14, PINE).dot(300, 114, 20, PAPER).dot(300, 114, 12, PINE); p.say(['Flowers for', 'number nine'], 38, 548, { size: 44, weight: 600, gap: 48 }).say('Three streets away', 38, 640, { size: 24, col: SOFT }); p.box(28, 684, 364, 72, INK, 24).say('Delivered', 210, 729, { size: 26, weight: 600, col: PAPER, align: 'center' }); } },
+    { x: 200, y: 790, w: 520, h: 176, z: 40, fill: FLAME, r: 34, lean: [-0.05, 0.03], draw: (p) => p.say(['Nobody is home', 'at number nine'], 34, 66, { size: 40, weight: 600, gap: 44 }).say('Leave it, or ring them?', 34, 146, { size: 23 }) },
+  ] },
+  automations: { ...DEEP, w: 1180, h: 820, boards: [
+    { x: -30, y: 290, w: 1240, h: 8, z: -6, fill: '#7d8b84' },
+    ...([['Order arrives', '9:02', 'M4 10h40l-5 26H10z', PAPER], ['Payment found', '9:02', 'M4 24l12 12L44 8', MIST], ['Invoice sent', '9:03', 'M6 6h36v36H6zM14 18h20M14 28h12', SAND], ['Sheet filled in', '9:03', 'M4 8h40v32H4zM4 24h40M24 8v32', BONE]] as const).map(([t, at, d, fill], i): Board => ({
+      x: [0, 296, 592, 888][i], y: [150, 90, 170, 110][i], w: 290, h: 300, z: [4, 16, -2, 10][i], fill, edge: 1, lean: [[0.05, 0], [0, 0.04], [-0.04, 0], [-0.07, 0]][i] as [number, number],
+      draw: (p) => p.path(d, 34, 40, 1.5, INK, 5).say(t, 34, 214, { size: 32, weight: 600 }).say(at, 34, 254, { size: 23, col: i % 2 ? '#4c5751' : SOFT }),
+    })),
+    { x: 210, y: 470, w: 560, h: 300, z: 36, fill: FLAME, lean: [-0.05, 0.03], draw: (p) => p.say(['Paid $490 short.', 'Did you agree?'], 38, 86, { size: 52, weight: 600, gap: 58 }).say('Everything else is done.', 38, 188, { size: 24 }).button('Yes, I did', 38, 218, 160).button('No, ask them', 214, 218, 190, false) },
+  ] },
+  animation: { ...FOG, w: 1200, h: 880, boards: [
+    ...[0, 1, 2, 3, 4].map((i): Board => ({ x: i * 236, y: 60, w: 256, h: 560, z: -4 + i * 8, fill: [BONE, '#e3e2d6', MIST, '#8fa197', PINE][i], edge: 1, draw: (p) => {
+      const at = (t: number) => [118 + (t - i) * 236, 430 - Math.sin((t / 4.6 + 0.02) * Math.PI) * 330];
+      p.line(Array.from({ length: 41 }, (_, k) => at(k / 8 - 0.4)), i > 2 ? '#c4cec7' : '#a8b1a9', 2, [2, 10]);
+      [-0.36, -0.24, -0.12].forEach((t, k) => { p.g.globalAlpha = 0.1 + k * 0.1; const [x, y] = at(i + t); p.dot(x, y, 56, i > 2 ? PAPER : INK); }); p.g.globalAlpha = 1;
+      const [x, y] = at(i); p.dot(x, y, 56, i > 2 ? PAPER : INK).say(`${i * 6}`, 26, 48, { col: i > 2 ? PAPER : SOFT });
+    } })),
+    { x: 60, y: 660, w: 1000, h: 170, z: 14, fill: INK, lean: [0, -0.05], draw: (p) => { ['Rise', 'Turn', 'Land'].forEach((t, i) => p.box(130 + [0, 250, 480][i], 30 + i * 40, [330, 300, 360][i], 30, ['#5d7067', '#9fafa4', SAND][i], 6).say(t, 34, 53 + i * 40, { size: 20, col: '#c4cec7' })); } },
+    { x: 690, y: 610, w: 10, h: 250, z: 30, fill: FLAME }, { x: 640, y: 560, w: 110, h: 56, z: 31, fill: FLAME, r: 14, draw: (p) => p.say('Hold', 55, 37, { size: 25, weight: 600, align: 'center' }) },
+  ] },
+  'design-system': { ...STONE, w: 1200, h: 940, boards: [
+    { x: 0, y: 0, w: 470, h: 480, z: 0, fill: PAPER, edge: 1, draw: (p) => p.say('Aa', 36, 232, { size: 240, weight: 600 }).line([[36, 290], [434, 290]]).say('Heading', 36, 344, { size: 40, weight: 600 }).say('Body text, for reading', 36, 392, { size: 25 }).say('Small print', 36, 434, { size: 20, col: SOFT }) },
+    { x: 470, y: 50, w: 400, h: 300, z: 14, fill: BONE, lean: [-0.03, 0], draw: (p) => p.button('Save', 40, 44, 150).button('Cancel', 206, 44, 150, false).box(40, 132, 84, 46, PINE, 23).dot(101, 155, 18, PAPER).box(146, 132, 84, 46, '#c3c4b9', 23).dot(169, 155, 18, PAPER).ring(41, 215, 318, 50, '#a7aca3', 12).say('Search', 60, 248, { col: SOFT }) },
+    ...[PINE, '#5d7067', '#9fafa4', MIST].map((fill, i): Board => ({ x: 870 + (i % 2) * 150, y: 50 + (i >> 1) * 150, w: 150, h: 150, z: [2, 9, 20, 5][i], fill })),
+    { x: 60, y: 520, w: 450, h: 360, z: 10, fill: PAPER, lean: [0.05, 0], draw: (p) => { heads(p, 34, 56, 'May'); for (let i = 0; i < 28; i++) { const x = 58 + (i % 7) * 56, y = 116 + Math.floor(i / 7) * 62; if (i === 16) p.dot(x, y - 8, 25, PINE); p.say(String(i + 1), x, y, { align: 'center', col: i === 16 ? PAPER : INK }); } } },
+    { x: 560, y: 400, w: 580, h: 340, z: 34, fill: FLAME, lean: [-0.06, 0.02], draw: (p) => p.say('When it goes wrong', 40, 74, { size: 44, weight: 600 }).box(40, 108, 500, 64, PAPER, 12).ring(41, 109, 498, 62, INK, 12, 3).say('31 / 02 / 2027', 62, 149, { size: 26 }).say('February has no 31st. Check the date.', 40, 210, { size: 24, weight: 600 }).button('Try again', 40, 248, 160) },
+    { x: 640, y: 780, w: 420, h: 110, z: 4, fill: SAND, draw: (p) => [8, 16, 24, 40, 64].reduce((x, s) => { p.box(x, 55 - s / 2, s, s, INK); return x + s + 34; }, 40) && undefined },
+  ] },
+  'pitch-deck': { ...DEEP, w: 1200, h: 880, boards: [
+    { x: 330, y: 0, w: 760, h: 430, z: -8, fill: '#5d7067' }, { x: 220, y: 60, w: 790, h: 445, z: 1, fill: '#9fafa4' }, { x: 110, y: 120, w: 820, h: 460, z: 10, fill: MIST, edge: 1 },
+    { x: 0, y: 190, w: 860, h: 484, z: 20, fill: PAPER, edge: 1, draw: (p) => { p.say(['We are asking', 'for one thing'], 56, 134, { size: 88, weight: 600, gap: 90 }); p.line([[56, 400], [804, 400]], LINE, 3); [90, 120, 104, 160, 190].forEach((h, i) => p.box(480 + i * 66, 400 - h, 46, h, i === 4 ? PINE : MIST)); p.say('What happens if you say yes', 56, 442, { size: 24, col: SOFT }); } },
+    { x: 700, y: 560, w: 460, h: 280, z: 38, fill: FLAME, lean: [-0.06, 0.03], draw: (p) => p.say(['The question', 'they will ask'], 36, 78, { size: 50, weight: 600, gap: 54 }).say(['“What if it takes', 'twice as long?”'], 36, 186, { size: 28, gap: 36 }) },
+  ] },
+  'design-engineering': { ...STONE, w: 1200, h: 880, boards: [
+    { x: 0, y: 40, w: 640, h: 560, z: -3, fill: PINE, draw: (p) => { const c = '#8fa197'; for (let i = 1; i < 8; i++) p.line([[i * 80, 0], [i * 80, 560]], '#2c473b', 1.5).line([[0, i * 80], [640, i * 80]], '#2c473b', 1.5); p.ring(120, 180, 400, 160, PAPER, 32, 3).line([[120, 400], [520, 400]], c).line([[120, 386], [120, 414]], c).line([[520, 386], [520, 414]], c).say('400', 320, 442, { align: 'center', col: MIST }).line([[72, 180], [72, 340]], c).line([[58, 180], [86, 180]], c).line([[58, 340], [86, 340]], c).say('160', 22, 267, { size: 20, col: MIST }).line([[120, 212], [152, 212], [152, 180]], c, 2, [4, 6]).say('32', 164, 218, { size: 20, col: MIST }); } },
+    { x: 560, y: 130, w: 580, h: 420, z: 14, fill: PAPER, edge: 1, lean: [-0.05, 0], draw: (p) => p.box(90, 130, 400, 160, INK, 32).say('Hold to pay', 290, 224, { size: 42, weight: 600, col: PAPER, align: 'center' }).box(90, 330, 400, 8, LINE, 4).box(90, 330, 250, 8, PINE, 4) },
+    { x: 80, y: 560, w: 520, h: 250, z: 24, fill: INK, lean: [0.04, 0], draw: (p) => [['press', 'scale to 0.96'], ['hold', 'fill in 900 ms'], ['let go', 'run back in 200 ms']].forEach(([a, b], i) => p.say(a, 36, 72 + i * 62, { size: 26, col: '#a9b3ad' }).say(b, 170, 72 + i * 62, { size: 26, col: PAPER })) },
+    { x: 680, y: 500, w: 440, h: 270, z: 38, fill: FLAME, lean: [-0.05, 0.03], draw: (p) => p.say(['And if your', 'thumb slips?'], 36, 82, { size: 52, weight: 600, gap: 56 }).say(['Nothing is paid until', 'the bar is full.'], 36, 190, { size: 25, gap: 34 }) },
+  ] },
+  'full-stack': { ...CLAY, w: 1160, h: 922, boards: [
+    { x: 160, y: 0, w: 940, h: 300, z: -8, fill: PINE, draw: (p) => { heads(p, 40, 60, ''); p.say('Data', 40, 72, { size: 40, weight: 600, col: PAPER }); for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) p.box(300 + c * 122, 36 + r * 58, 112, 48, (r * 3 + c) % 5 ? '#33513f' : '#5d7067', 6); } },
+    { x: 80, y: 190, w: 940, h: 260, z: 8, fill: MIST, edge: 1, draw: (p) => { p.say('Rules', 40, 72, { size: 40, weight: 600 }); ['Who may see it', 'When to charge', 'What to keep'].forEach((t, i) => p.box(300, 36 + i * 64, 560, 52, PAPER, 10).say(t, 322, 70 + i * 64).path(tick, 820, 57 + i * 64, 1.1, PINE, 3)); } },
+    { x: 0, y: 430, w: 940, h: 420, z: 24, fill: PAPER, edge: 1, draw: (p) => { p.say('Screen', 40, 72, { size: 40, weight: 600 }); p.box(300, 40, 600, 340, BONE, 18).say('Your membership', 334, 98, { size: 34, weight: 600 }).say('Renews on 1 June', 334, 136, { col: SOFT }).button('Pause it', 334, 172, 150).button('Change plan', 500, 172, 170, false); } },
+    { x: 610, y: 672, w: 480, h: 250, z: 42, fill: FLAME, lean: [-0.05, 0.03], draw: (p) => p.say(['The card was', 'refused twice'], 34, 76, { size: 46, weight: 600, gap: 50 }).say('Wait, or write to them?', 34, 164, { size: 24 }).button('Write', 34, 182, 120) },
+  ] },
+  ...prices,
+  turn: { ...FOG, w: 1000, h: 860, boards: [
+    { x: 260, y: 0, w: 640, h: 700, z: -6, fill: SAND }, { x: 130, y: 60, w: 680, h: 700, z: 8, fill: PINE },
+    { x: 0, y: 130, w: 740, h: 680, z: 24, fill: PAPER, edge: 1, lean: [0.03, 0], draw: (p) => { p.say(['I’m picturing'], 56, 130, { size: 68, weight: 600 }); p.box(58, 176, 5, 68, FLAME); for (let i = 0; i < 5; i++) p.line([[56, 330 + i * 70], [684, 330 + i * 70]]); } },
+  ] },
+  lost: { ...DEEP, w: 1240, h: 620, view: [0.4, 0.1], boards: ([['4', PAPER, INK], ['0', FLAME, INK], ['4', MIST, INK]] as const).flatMap(([t, fill, col], i): Board[] => [0, 1].map((k) => ({
+    x: 40 + i * 366, y: k * 310, w: 366, h: 310, z: [[-6, 26], [38, 6], [2, 32]][i][k], fill, draw: (p) => p.say(t, 183, 520 - k * 310, { size: 580, weight: 700, col, align: 'center' }),
+  }))) },
+} satisfies Record<string, Form>;
+export type FormName = keyof typeof forms;
+export const formOf = (name: string): Form => (forms as Record<string, Form>)[name] ?? forms.home;

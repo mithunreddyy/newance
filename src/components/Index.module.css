@@ -1,0 +1,9 @@
+.index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(1.5rem, 4vw, 4rem); border-bottom: 1px solid var(--line); }
+.index a { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; min-height: 5.25rem; padding: 1.5rem 0 1.4rem; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.index b { font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.25rem); font-weight: 600; font-stretch: 92%; line-height: 1.05; letter-spacing: -0.025em; text-wrap: balance; transition: transform 200ms ease-out; }
+.index a > span { flex-shrink: 0; color: var(--soft); font-size: 1.0625rem; line-height: 1.2; }
+@media (hover: hover) { .index a:hover { border-top-color: var(--ink); } .index a:hover b { transform: translateX(0.5rem); } }
+@media (max-width: 760px) {
+  .index { grid-template-columns: minmax(0, 1fr); }
+  .index a { min-height: 4rem; padding: 1.1rem 0 1rem; }
+}

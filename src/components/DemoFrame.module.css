@@ -1,0 +1,7 @@
+.demo { }
+.demo > header { display: grid; align-content: start; gap: 1rem; padding-inline-end: clamp(1.5rem, 6vw, 5rem); }
+.work { min-width: 0; padding: clamp(1.25rem, 3vw, 2.5rem); border-radius: var(--radius-l); background: var(--sheet); }
+@media (max-width: 760px) {
+  .demo { gap: 2rem; }
+  .demo > header { padding: 0; }
+}
