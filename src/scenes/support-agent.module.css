@@ -1,6 +1,6 @@
 .scene { container-type: inline-size; }
 /* The same two speech bubbles as the agent's own form, at a size you can read. */
-.log { display: grid; gap: 1.1rem; padding: clamp(1rem, 3cqi, 2.5rem); border-radius: var(--radius-l) var(--radius-l) 0 0; background: var(--sage); }
+.log { display: grid; gap: 1.1rem; padding: clamp(1rem, 3cqi, 2.5rem); border-radius: var(--radius-l) var(--radius-l) 0 0; background: var(--stone); }
 .pair { display: grid; align-content: start; gap: 0.6rem; min-height: 8.25rem; overflow-wrap: anywhere; scroll-margin-block: 1rem; }
 .question { justify-self: end; max-width: min(80%, 26em); padding: 0.7em 1.05em; border-radius: 1.4em 1.4em 0.35em; background: var(--ink); color: var(--sheet); font-size: clamp(1.125rem, 2cqi, 1.5rem); line-height: 1.35; letter-spacing: -0.012em; text-wrap: pretty; }
 .pair > div { justify-self: start; max-width: min(88%, 34rem); padding: 1rem 1.35rem; border-radius: 1.5rem 1.5rem 1.5rem 0.4rem; background: var(--bone); }

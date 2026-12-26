@@ -9,10 +9,10 @@ import { Stage } from '@/stage/Stage';
 const bricolage = localFont({ src: './fonts/bricolage-grotesque-latin.woff2', weight: '200 800', variable: '--bricolage', display: 'swap', declarations: [{ prop: 'font-stretch', value: '75% 100%' }] });
 
 export const metadata: Metadata = {
-  title: { default: 'Newance | Design, software and AI agents', template: '%s | Newance' },
-  description: 'Software that knows when to ask. A studio for AI agents, automations, websites, product design and brand.',
+  title: { default: 'Newance | Independent design and technology studio', template: '%s | Newance' },
+  description: 'A little different changes everything. Newance is an independent design and technology studio.',
 };
-export const viewport: Viewport = { themeColor: '#e6e4dc' };
+export const viewport: Viewport = { themeColor: '#ece7da' };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { services } from '@/data/services';
 import { useNow } from '@/stage/Stage';
-import { Mark } from './Mark';
+import { Tile, Wordmark } from './Mark';
 import { Price } from './Price';
 import css from './Chrome.module.css';
 
@@ -15,7 +15,7 @@ export function Header() {
   const s = path === '/pricing' || path === '/start' ? undefined : services.find((v) => v.slug === (page ?? now));
   return (
     <header className={css.header} data-solid>
-      <Link href="/" className={css.home} aria-label="Newance, home"><Mark /></Link>
+      <Link href="/" className={css.home} aria-label="Newance, home"><Wordmark className={css.word} /><Tile /></Link>
       <nav aria-label="Main">
         {pages.map(([href, name]) => <Link key={href} href={href} aria-current={path === href ? 'page' : path.startsWith(`${href}/`) ? 'true' : undefined}><span data-name={name}>{name}</span></Link>)}
       </nav>
