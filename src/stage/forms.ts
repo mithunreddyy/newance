@@ -1,5 +1,6 @@
 import { CARD, LIFT, WIDTH, cards, deck } from '@/components/cards';
 import type { Line } from './line';
+import { CARD as NOTE, onLeft, settle, type Note } from './notes';
 
 // Each form is a picture cut into boards. A board has a place in the picture, a depth in the room, and its own drawing.
 // One piece in each picture is orange: the part that needs a person.
@@ -28,6 +29,12 @@ class Pen {
   say(text: string | string[], x: number, y: number, { size = 22, weight = 500, col = INK, align = 'left', gap = size * 1.3 }: Look = {}) {
     const { g } = this; g.font = `${weight} ${size}px ${family}`; g.letterSpacing = `${size > 40 ? -0.03 * size : size > 26 ? -0.015 * size : 0}px`; g.fillStyle = col; g.textAlign = align;
     [text].flat().forEach((l, i) => g.fillText(l, x, y + i * gap)); return this;
+  }
+  /** Breaks words into lines that fit. The last line says when there was more. */
+  wrap(text: string, wide: number, size: number, most: number, weight = 600) {
+    const { g } = this, out: string[] = []; g.font = `${weight} ${size}px ${family}`; g.letterSpacing = '0px'; let l = '';
+    for (const w of text.split(/\s+/).flatMap((v) => v.match(/.{1,17}/gu) ?? [])) { const t = l ? `${l} ${w}` : w; if (l && g.measureText(t).width > wide) { out.push(l); l = w; } else l = t; }
+    out.push(l); return out.length > most ? [...out.slice(0, most - 1), `${out[most - 1]}…`] : out;
   }
   button(text: string, x: number, y: number, w: number, solid = true, col = INK) { if (solid) this.box(x, y, w, 52, col, 18); else this.ring(x + 1, y + 1, w - 2, 50, col, 17, 2); return this.say(text, x + w / 2, y + 34, { size: 21, weight: 600, align: 'center', col: solid ? PAPER : col }); }
 }
@@ -250,6 +257,11 @@ export const forms = {
   ] },
   // Nothing standing on the ground yet: pricing, before you lift a piece out.
   wall: { ...STONE, w: 1000, h: 800, boards: [{ x: 500, y: 400, w: 1, h: 1, z: -10, fill: STONE.ground }] },
+  // Waiting for a page of your own.
+  'blank-page': { ...STONE, w: 1200, h: 860, boards: [
+    { x: 60, y: 40, w: 1000, h: 660, z: 4, fill: PAPER, edge: 1, draw: (p) => { p.box(0, 0, 1000, 78, BONE); p.box(36, 28, 330, 22, LINE, 11); p.say(['Your page', 'stands here'], 64, 250, { size: 118, weight: 600, gap: 112 }); [0, 1, 2].forEach((i) => p.box(64 + i * 296, 470, 280, 130, BONE, 22)); } },
+    { x: 700, y: 560, w: 440, h: 230, z: 34, fill: FLAME, lean: [-0.05, 0.03], draw: (p) => p.dot(58, 62, 26, INK).say('1', 58, 73, { size: 30, weight: 700, col: FLAME, align: 'center' }).say(['What bothers', 'you here?'], 34, 142, { size: 46, weight: 600, gap: 50 }) },
+  ] },
   lost: { ...DEEP, w: 1240, h: 620, view: [0.4, 0.1], boards: ([['4', PAPER, INK], ['0', FLAME, INK], ['4', MIST, INK]] as const).flatMap(([t, fill, col], i): Board[] => [0, 1].map((k) => ({
     x: 40 + i * 366, y: k * 310, w: 366, h: 310, z: [[-6, 26], [38, 6], [2, 32]][i][k], fill, draw: (p) => p.say(t, 183, 520 - k * 310, { size: 580, weight: 700, col, align: 'center' }),
   }))) },
@@ -277,6 +289,27 @@ export function draw(l: Line) {
   if (drawn > 2) [`line:${drawn - 2}`, `tall:line:${drawn - 2}`].forEach((n) => lines.delete(n));
   lines.set(name, cut(l, 1830, 770, [[site, 0, 0, 900, 440, 6], [film, 0, 440, 560, 340, 22], [card, 560, 440, 340, 340, 0], [poster, 900, 0, 500, 780, 34], [icon, 1400, 0, 440, 440, 14], [pattern, 1400, 440, 440, 340, -4]]));
   lines.set(`tall:${name}`, cut(l, 770, 1000, [[site, 0, 0, 780, 370, 6], [poster, 0, 370, 430, 400, 34], [icon, 430, 370, 350, 400, 14], [film, 0, 770, 430, 240, 20], [pattern, 430, 770, 350, 240, -4]]));
+  return name;
+}
+
+/** A form painted flat on a canvas of its own, back to front. `page` leaves out the ground and keeps only what lies on the first board. */
+export function flatten(name: string, page = false) {
+  const f = formOf(name), c = document.createElement('canvas'), g = c.getContext('2d')!, b = f.boards[0], [x, y, w, h] = page ? [b.x, b.y, b.w, b.h] : [-60, -60, f.w + 120, f.h + 120];
+  c.width = w; c.height = h; g.fillStyle = page ? b.fill : f.ground; g.fillRect(0, 0, w, h); g.translate(-x, -y);
+  [...f.boards].sort((a, z) => a.z - z.z).forEach((v) => { g.save(); g.translate(v.x, v.y); board(g, v, true); g.restore(); });
+  return c;
+}
+let stood = 0;
+/** A visitor's own page as a board, their notes on orange cards beside each mark, and the page's main colours as chips under it. */
+export function stand(shot: HTMLCanvasElement, notes: Note[], used: string[]) {
+  const left = onLeft(notes), page = { x: left ? 140 : 40, y: 40, w: 1000, h: Math.round((1000 * shot.height) / shot.width) }, w = 1180, h = Math.max(page.y + page.h + 84, notes.length * (NOTE.h + NOTE.gap));
+  const at = settle(notes, page.y, page.h, h), name = `page:${++stood}`;
+  lines.delete(`page:${stood - 1}`);
+  lines.set(name, { ...STONE, w, h, boards: [
+    { ...page, z: 2, fill: PAPER, draw: (p) => { p.g.drawImage(shot, 0, 0, page.w, page.h); notes.forEach((n, i) => p.dot(n.x * page.w, n.y * page.h, 31, PAPER).dot(n.x * page.w, n.y * page.h, 26, FLAME).say(`${i + 1}`, n.x * page.w, n.y * page.h + 11, { size: 30, weight: 700, align: 'center' })); } },
+    ...used.map((fill, i): Board => ({ x: (left ? w - used.length * 112 : 0) + i * 112, y: page.y + page.h - 34, w: 104, h: 104, z: 16 + (i % 2) * 5, fill, edge: 1 })),
+    ...notes.map((n, i): Board => ({ x: left ? 0 : w - NOTE.w, y: at[i], w: NOTE.w, h: NOTE.h, z: 32 + i * 3, fill: FLAME, r: 28, lean: [-0.04, 0.02], draw: (p) => p.say(`${i + 1}`, 26, 46, { size: 30, weight: 700 }).say(p.wrap(n.text.trim(), 288, 26, 3), 26, 86, { size: 26, weight: 600, gap: 32 }) })),
+  ] });
   return name;
 }
 /** `price-website` is the website picture on the pricing page's own ground, so the page never changes colour as you pick. */

@@ -7,7 +7,7 @@ export type Service = {
   /** Lowest price, in US dollars. The pieces on the pricing page take their size from it. */
   from: `$${number}`;
   /** Folder in src/demos with a working sample. */
-  sample?: 'workflow-automation' | 'business-website' | 'launch-video';
+  sample?: 'workflow-automation' | 'business-website' | 'launch-video' | 'shop-assistant';
 };
 
 /** Grouped the way the studio is. The order here is the order everywhere. */
@@ -22,7 +22,7 @@ export const services: Service[] = [
   { slug: 'mobile-app', title: ['Mobile', 'software/app'], name: 'Mobile software/app', from: '$900', line: 'An app that feels at home on the phone it runs on.', gives: ['Designed for one hand', 'Gestures and system behaviour people know', 'Notifications worth reading'], price: ['iPhone, Android or both', 'Whether it works offline', 'What it needs from the phone'] },
   { slug: 'design-engineering', title: ['Design', 'engineering'], name: 'Design engineering (front-end engineering)', from: '$300', line: 'The last tenth of the design, the part that usually gets lost in code.', gives: ['Front-end code that matches the design', 'Keyboard, focus and touch handled', 'Components your team can keep using'], price: ['How many screens', 'What the code looks like today', 'Which framework you use'] },
   { slug: 'full-stack', title: ['Full-stack', 'development'], name: 'Full-stack development', from: '$900', line: 'The screen, the server and the data, built as one thing.', gives: ['Interface, server and database', 'Sign-in and permissions', 'Tests for the parts that matter'], price: ['How much data, and how sensitive', 'What it connects to', 'What already exists'] },
-  { slug: 'ai-agents', title: ['AI', 'agents'], name: 'AI agents', from: '$400', line: 'An agent that answers from your own documents, and hands over when it shouldn’t answer.', gives: ['Answers from sources you approve', 'Shows where each answer came from', 'Passes the hard ones to a person'], price: ['How many sources it reads', 'Where it works: site, chat or inbox', 'What it can do besides answer'] },
+  { slug: 'ai-agents', title: ['AI', 'agents'], name: 'AI agents', sample: 'shop-assistant', from: '$400', line: 'An agent that answers from your own documents, and hands over when it shouldn’t answer.', gives: ['Answers from sources you approve', 'Shows where each answer came from', 'Passes the hard ones to a person'], price: ['How many sources it reads', 'Where it works: site, chat or inbox', 'What it can do besides answer'] },
   { slug: 'automations', title: ['Automations'], name: 'Automations', sample: 'workflow-automation', from: '$200', line: 'The copying, checking and chasing between your tools, done without anyone.', gives: ['Moves work between the tools you use', 'Checks each item against your rules', 'Stops and asks when something is off'], price: ['How many tools it connects', 'How many exceptions you handle', 'Whether your tools allow outside access'] },
 ];
 

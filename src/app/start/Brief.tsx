@@ -4,6 +4,7 @@ import { booking } from '@/data/booking';
 import { groups, services } from '@/data/services';
 import { look } from '@/stage/Stage';
 import { Big } from '@/stage/Scene';
+import { fold, unfold } from './share';
 import css from './page.module.css';
 
 const unsure = 'Not sure yet';
@@ -11,17 +12,37 @@ const questions = [['brief', 'What is it?'], ['who', 'Who will use it?'], ['now'
 
 /** A sheet of ruled paper. Pick the work, answer three short questions. `first` is a service or a group. */
 export default function Brief({ first }: { first: string }) {
-  const [error, setError] = useState(false), [done, setDone] = useState<'' | 'saved' | 'stuck'>(''), [chosen, setChosen] = useState(first), [kept, setKept] = useState('');
+  const [error, setError] = useState(false), [done, setDone] = useState<'' | 'saved' | 'stuck' | 'linked' | 'nolink'>(''), [chosen, setChosen] = useState(first), [kept, setKept] = useState(''), [shared, setShared] = useState(false);
   const service = services.find((s) => s.slug === chosen), group = groups.find((g) => g.id === chosen || g.slugs.includes(chosen));
   const form = service?.slug ?? group?.form ?? 'turn', sheet = useRef<HTMLFormElement>(null);
   useEffect(look, [form]);
+  // A brief someone shared is in the end of the link. Open it once, then leave the address clean.
+  useEffect(() => {
+    const open = () => {
+      if (!location.hash.startsWith('#brief=')) return;
+      const got = unfold(location.hash.slice(7)); history.replaceState(history.state, '', location.pathname + location.search);
+      if (!got) { setDone('nolink'); return; }
+      if (got.service === '' || services.some((s) => s.slug === got.service) || groups.some((g) => g.id === got.service)) setChosen(got.service);
+      questions.forEach(([id]) => { sheet.current!.querySelector<HTMLTextAreaElement>(`#${id}`)!.value = got.answers[id] ?? ''; });
+      setKept(got.answers.kept ?? ''); setShared(true);
+    };
+    open(); addEventListener('hashchange', open); return () => removeEventListener('hashchange', open);
+  }, []);
   // Notes from the pricing page, or from before you went to the calendar. Once.
   useEffect(() => { try { const notes = sessionStorage.getItem('brief'); if (notes) { setKept(notes); sessionStorage.removeItem('brief'); } } catch { /* storage is off */ } }, []);
 
+  const written = () => [...sheet.current!.querySelectorAll('textarea')].filter((t) => t.value.trim());
+  const empty = () => { if (written().length) return false; setError(true); sheet.current!.querySelector('textarea')!.focus(); return true; };
+  async function share() {
+    if (empty()) return;
+    const link = `${location.origin}/start#brief=${fold({ service: chosen, answers: Object.fromEntries(written().map((t) => [t.id, t.value.trim()])) })}`;
+    try { await navigator.clipboard.writeText(link); setDone('linked'); } catch { setDone('stuck'); }
+  }
+
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const said = [...event.currentTarget.querySelectorAll('textarea')].flatMap((t) => (t.value.trim() ? `${t.labels![0].textContent}\n${t.value.trim()}` : []));
-    if (!said.length) { setError(true); sheet.current!.querySelector('textarea')!.focus(); return; }
+    if (empty()) return;
+    const said = written().map((t) => `${t.labels![0].textContent}\n${t.value.trim()}`);
     const text = [service?.name ?? group?.name ?? unsure, ...said].join('\n\n');
     const file = (event.nativeEvent as SubmitEvent).submitter?.getAttribute('name') === 'keep';
     if (booking && !file) {
@@ -45,6 +66,8 @@ export default function Brief({ first }: { first: string }) {
       </div>
       <div className={css.spot} data-spot />
       <form ref={sheet} className={css.form} data-solid noValidate onSubmit={send} onChange={() => { setError(false); setDone(''); }}>
+        <p className={css.paper}>Newance brief<b>{service?.name ?? group?.name ?? unsure}</b></p>
+        {shared && <p className={css.shared}>Someone shared this brief with you. Change what you like, then save it or pass it&nbsp;on.</p>}
         <fieldset>
           <legend>What do you need?</legend>
           <div className="picks">{groups.map((g) => pick('group', g.id, g.name, g === group))}{pick('group', '', unsure, !group)}</div>
@@ -66,8 +89,10 @@ export default function Brief({ first }: { first: string }) {
         <div className={css.end}>
           <button className="btn decide">{booking ? 'Choose a time' : 'Save brief'}</button>
           {booking && <button className="btn" name="keep">Save as a file</button>}
+          <button type="button" className="btn" onClick={share}>Copy a link</button>
+          <button type="button" className="btn" onClick={() => { if (!empty()) print(); }}>Print it</button>
           {booking && <p className="small">Choosing a time copies your brief and opens our calendar. Paste it into the booking&nbsp;notes.</p>}
-          <p role="status" className="soft">{done === 'saved' && 'Download started. Nothing was sent.'}{done === 'stuck' && <>Your browser didn’t let us copy the brief. Copy it yourself, then <a href={booking}>open the&nbsp;calendar</a>.</>}</p>
+          <p role="status" className="soft">{done === 'saved' && 'Download started. Nothing was sent.'}{done === 'linked' && 'Link copied. Your words are inside the link itself, so give it only to people who should read them.'}{done === 'nolink' && 'That link is broken or cut short. Ask for it again, or write your own here.'}{done === 'stuck' && <>Your browser didn’t let us copy it. {booking ? <>Copy your brief yourself, then <a href={booking}>open the&nbsp;calendar</a>.</> : 'Save the brief as a file instead.'}</>}</p>
         </div>
       </form>
     </section>

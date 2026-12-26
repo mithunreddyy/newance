@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Big, Scene } from '@/stage/Scene';
 import { Price } from '@/components/Price';
+import { preview } from '@/data/site';
 import { services } from '@/data/services';
 import { demos } from '@/demos';
 import css from './page.module.css';
@@ -14,7 +15,7 @@ export const generateStaticParams = () => services.map(({ slug }) => ({ slug }))
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const s = services.find((x) => x.slug === slug);
-  return { title: s?.name, description: s?.line };
+  return { title: s?.name, description: s?.line, ...preview(slug, `${s?.name}, by Newance`) };
 }
 
 export default async function ServicePage({ params }: Props) {

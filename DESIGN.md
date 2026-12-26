@@ -108,6 +108,7 @@ Bricolage Grotesque, one variable file kept in the project (weight 200 to 800, w
 - **All services:** six groups in the owner’s words, with their services and starting prices under them.
 - **Studio page:** one ordinary shop page, `better-0` to `better-4`. Each of the owner’s four lines makes one change you can see: the headline, the facts, the grid, then the light. Every version has the same eight boards in the same order, so they move and are never swapped. At the end you can go back to the first page.
 - **Start:** a sheet of ruled paper. Pick a group, then a service, and the picture follows. Three short questions, and any one answer is enough.
+- **AI agents sample:** a made-up shop. Change the stock and ask what you like. It answers from the list and leaves anything else for a person. Plain rules, no AI model, and it says so.
 - **Animation sample:** one film drawn live in three shapes, wide, square and phone. You time its first line, the rest cuts itself, and it stops where the line doesn’t fit the phone. No video file.
 - **Pricing:** one sheet of coloured paper cut into twelve. A piece takes as much of the sheet as it costs, so the area is the price. The biggest piece in the middle is the only orange one. Lift a piece out and the others are cut smaller to make room. The work stands in the gap, on the studio’s ground, beside a sheet with the three things that change its price and ruled lines to write on. One piece is out at a time, and none at first. At 1190px and below every pair of pieces is a row of its own. The cuts and colours are in `Quote.tsx`, the sizes come from `services.ts`. The notes go into the brief, inside the browser tab only. No totals and no ranges: nobody has given us those numbers.
 - Other wide screens: words left, picture right. A scene is one screen tall, a little more when it stays while you scroll.
@@ -142,3 +143,12 @@ The stage is lit for the hour where the visitor is: window light by day, one lam
 
 ## One line
 A full screen after the home page headline (`src/app/OneLine.tsx`, line maths in `src/stage/line.ts`). An empty sheet takes one line and turns it into a site, a poster, an app icon, a film, a card and a pattern. Our own line draws first, so nobody has to draw to see it. The sheet only takes touches after “Draw your own”; at every other time a swipe scrolls the page. A cancelled touch is dropped. Lines are drawn in the browser and never sent.
+
+## Your page
+`/your-page`, reached from the Studio page. The visitor brings a picture of a page, marks up to three things on it, and it stands in the room as boards: the page, one note card per mark, and the five colours it uses most. The notes are the orange in this picture. A card hangs level with its mark, never on another card, and moves to the left when the marks are on the right (`src/stage/notes.ts`, tested). `stand` in `forms.ts` makes the form. The picture is read in the browser and never sent. The saved picture is drawn from the same boards.
+
+## The brief
+A brief can be saved, shared by link, or printed. The link carries the words after the `#`, so no server sees them, and the page clears them from the address once they are open (`src/app/start/share.ts`). On paper there is only the brief: no header, stage or buttons.
+
+## Link previews
+One JPG per page in `public/share`, 1200 by 630, taken from the stage itself. When a picture on the stage changes, take that one again. They need the site’s address in `src/data/site.ts`.

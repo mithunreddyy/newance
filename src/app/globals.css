@@ -128,3 +128,5 @@ html:not([data-stage='on']) [data-walk] { display: none; }
 ::view-transition-group(.moss) { background: var(--moss); }
 ::view-transition-group(.pine) { background: var(--pine); }
 ::view-transition-group(.ink) { background: var(--ink); }
+
+@media print { body > canvas, body > header, body > footer, .skip { display: none !important; } html { background: none; } }

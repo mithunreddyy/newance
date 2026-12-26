@@ -17,3 +17,15 @@
   .spot { min-height: 0; height: 11rem; }
   .form { grid-area: auto; }
 }
+
+.paper { display: none; }
+.shared { padding: 0.9rem 1.15rem; border-radius: var(--radius-s); background: var(--sage); font-weight: 500; }
+/* On paper: the brief alone, as black words on ruled lines. */
+@media print {
+  .page { display: block; min-height: 0; padding: 0; color: #000; }
+  .words, .spot, .form fieldset, .end, .shared, .error { display: none; }
+  .form { display: block; padding: 0; background: none; color: #000; }
+  .paper { display: block; margin-bottom: 14mm; font-size: 12pt; }
+  .paper b { display: block; margin-top: 2mm; font-size: 34pt; font-weight: 600; font-stretch: 92%; line-height: 1; letter-spacing: -0.025em; }
+  .form div:has(> label) { margin-bottom: 10mm; break-inside: avoid; }
+}

@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { Big, Scene } from '@/stage/Scene';
+import { preview } from '@/data/site';
 import { Compare } from './Compare';
 import css from './page.module.css';
 
-export const metadata = { title: 'Studio', description: 'Notice what others miss. How Newance turns an ordinary page into one worth remembering.' };
+export const metadata = { title: 'Studio', description: 'Notice what others miss. How Newance turns an ordinary page into one worth remembering.', ...preview('studio', 'Notice what others miss. Newance studio') };
 
 const deck = [['n', 'Films'], ['e', 'Apps'], ['w', 'Brands'], ['a', 'Websites'], ['n', 'Decks'], ['c', 'Agents'], ['e', 'Systems']];
 const news = ['thinking.', 'perspectives.', 'experiences.', 'possibilities.'];
@@ -28,9 +29,14 @@ export default function Studio() {
         <p>One left edge and one gap. The lamp gets room, and the button says what it&nbsp;costs.</p>
       </Scene>
       <Compare />
+      <Scene form="blank-page">
+        <Big lines={['Now', 'your page']} />
+        <p>Bring a picture of the page you have today. Mark what bothers you, and see it stand in this room with your notes round&nbsp;it.</p>
+        <Link className="btn decide" href="/your-page">Bring your page</Link>
+      </Scene>
       <Scene form="automations">
         <Big lines={['Judge the', 'work itself']} />
-        <p>We have no public client reviews yet. The samples on this site are real software, and you can open the rules behind&nbsp;them.</p>
+        <p>We have no public client reviews yet. The samples on this site are real software. Change something and they work it out&nbsp;again.</p>
         <Link className="btn decide" href="/services/automations#sample">Try one</Link>
       </Scene>
       <Scene form="mark">

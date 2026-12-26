@@ -1,0 +1,27 @@
+.page { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem clamp(1.5rem, 4vw, 4rem); min-height: 100svh; padding: 6rem var(--gutter) 2rem; }
+.spot { container-type: size; display: grid; place-items: center; min-height: 34rem; }
+/* The page lies flat while you mark it. Then the same page stands up in the room. */
+.shot { position: relative; width: min(98cqw, 98cqh * var(--ratio)); aspect-ratio: var(--ratio); box-shadow: 0 30px 50px -24px rgb(24 33 29 / 0.55); }
+.shot canvas { display: block; width: 100%; height: 100%; border-radius: var(--radius-s); cursor: crosshair; }
+.dot { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 3px solid var(--sheet); border-radius: 50%; corner-shape: round; background: var(--flame); color: var(--ink); font-size: 1.25rem; font-weight: 700; line-height: 1; cursor: grab; touch-action: none; }
+.dot:active { cursor: grabbing; }
+.dot:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.words { --room: 34vw; align-self: center; display: grid; gap: 1.25rem; min-width: 0; }
+.words > p { font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem); line-height: 1.4; }
+.words > :global(.small) { font-size: 0.9375rem; }
+.notes { display: grid; gap: 0.875rem; }
+.notes label { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; }
+.notes b { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; corner-shape: round; background: var(--flame); font-weight: 700; line-height: 1; }
+.notes li > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem; margin-top: 0.4rem; }
+.notes li button { min-height: 44px; padding: 0 0.25rem; border: 0; background: none; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.do { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.words > .say { min-height: 1.4em; font-size: 1.0625rem; font-weight: 500; }
+.used ul { display: grid; grid-template-columns: repeat(5, minmax(0, 4.5rem)); gap: 0.375rem; margin-top: 0.625rem; }
+.used li { display: grid; gap: 0.3rem; font-size: 0.8125rem; }
+.used i { aspect-ratio: 1; border-radius: var(--radius-s); box-shadow: inset 0 0 0 1px rgb(24 33 29 / 0.2); }
+@media (max-width: 900px) {
+  .page { grid-template-columns: minmax(0, 1fr); gap: 1rem; min-height: 0; padding-top: 5rem; }
+  .spot { min-height: 0; height: 52svh; }
+  .words { --room: 80vw; }
+  .words h1 { font-size: 3.5rem; }
+}

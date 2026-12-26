@@ -14,6 +14,8 @@ Newance is an independent design and technology studio. On the site the name rea
 
 **First contact:** a calendar booking, chosen by the owner. The booking address goes in `src/data/booking.ts`. While it is empty, the brief is saved as a file and nothing on the site mentions a calendar.
 
+**Web address:** goes in `src/data/site.ts`. While it is empty, link previews only work where the host fills one in.
+
 ## May say
 - What each service does, its price range, and what changes the price.
 - "We have no public client reviews yet."

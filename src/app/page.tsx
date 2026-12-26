@@ -9,6 +9,7 @@ import css from './page.module.css';
 const samples = [
   { slug: 'automations', name: 'Sort a day of orders', text: 'Do one by hand. The rest follow, and one stops for you.' },
   { slug: 'website', name: 'Put a site right', text: 'One of its roles has closed. Fix it in one place.' },
+  { slug: 'ai-agents', name: 'Mind a shop', text: 'It answers from the stock list. One message needs you.' },
   { slug: 'animation', name: 'Finish a film', text: 'Twelve seconds, three screen shapes, one choice left for you.' },
 ];
 
@@ -34,7 +35,7 @@ export default function Home() {
       </div>
       <div className="sheet" data-solid>
         <section aria-labelledby="try" className={css.more}>
-          <h2 id="try">Three to&nbsp;try</h2>
+          <h2 id="try">Four to&nbsp;try</h2>
           <p>Real software with made-up businesses in&nbsp;it.</p>
           <ul>{samples.map((s) => <li key={s.slug}><Link href={`/services/${s.slug}#sample`}><b>{s.name}</b><span>{s.text}</span></Link></li>)}</ul>
         </section>
