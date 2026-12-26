@@ -9,13 +9,13 @@ const INK = '#18211d', PAPER = '#fbfaf6', BONE = '#efece2', LINE = '#dedbcf', SO
 const CHALK = { ground: '#e6e4dc' }, STONE = { ground: '#d9d7cd' }, CLAY = { ground: '#dcd2c5' }, FOG = { ground: '#d1d9d5' }, DEEP = { ground: '#1d2925', dark: true };
 
 type G = CanvasRenderingContext2D;
-export type Board = { x: number; y: number; w: number; h: number; z: number; fill: string; draw?: (p: Pen) => void; r?: number; lean?: [number, number]; edge?: number };
+export type Board = { x: number; y: number; w: number; h: number; z: number; fill: string; draw?: (p: Pen) => void; r?: number; lean?: [number, number]; edge?: number; /** One letter. The board is cut to its shape. */ cut?: string };
 /** Every board has squircle corners. A thin one is as round as it can be. */
 export const corner = (b: Board) => Math.min(b.r ?? 30, b.w / 2, b.h / 2);
 export type Form = { ground: string; dark?: boolean; w: number; h: number; view?: [number, number]; deck?: boolean; boards: Board[] };
 
 let family = 'sans-serif';
-export const useFont = (f: string) => { family = f; };
+export const useFont = (f: string) => { family = f; hung.clear(); };
 
 type Look = { size?: number; weight?: number; col?: string; align?: CanvasTextAlign; gap?: number };
 class Pen {
@@ -40,7 +40,7 @@ class Pen {
 }
 /** Paints one board with its corner at the origin. */
 export function board(g: G, b: Board, round = false) {
-  g.beginPath(); g.roundRect(0, 0, b.w, b.h, round ? corner(b) : 0); g.fillStyle = b.fill; g.fill(); g.clip();
+  if (!b.cut) { g.beginPath(); g.roundRect(0, 0, b.w, b.h, round ? corner(b) : 0); g.fillStyle = b.fill; g.fill(); g.clip(); }
   b.draw?.(new Pen(g, b.w, b.h, b.fill));
 }
 /** Lays every board of a form out on one sheet and says where each one went, from 0 to 1. */
@@ -59,7 +59,7 @@ export function paint(g: G, name: string, W: number, H: number) {
   }
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
   return boards.map((b, i) => {
-    const [x, y] = at[i]; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = b.fill; g.fillRect(x - pad, y - pad, b.w * k + pad * 2, b.h * k + pad * 2);
+    const [x, y] = at[i]; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = b.fill; if (!b.cut) g.fillRect(x - pad, y - pad, b.w * k + pad * 2, b.h * k + pad * 2);
     g.save(); g.setTransform(k, 0, 0, k, x, y); board(g, b); g.restore();
     return [x / W, y / H, (b.w * k) / W, (b.h * k) / H];
   });
@@ -312,5 +312,30 @@ export function stand(shot: HTMLCanvasElement, notes: Note[], used: string[]) {
   ] });
   return name;
 }
+// Six rooms, one for each group. The group's name is cut out of paper and hangs in the room, some letters in front of the picture and some behind.
+const rooms: Record<string, { word: string; ground: string; ink: string; dark?: boolean }> = {
+  identity: { word: 'Identity', ground: '#cdb89c', ink: PINE },
+  experience: { word: 'Experience', ground: PINE, ink: '#a9bcb0', dark: true },
+  technology: { word: 'Technology', ground: '#a9bcb0', ink: INK },
+  intelligence: { word: 'Intelligence', ground: '#1d2925', ink: SAND, dark: true },
+  growth: { word: 'Growth', ground: '#e6e4dc', ink: PINE },
+  evolution: { word: 'Evolution', ground: '#ccd5cf', ink: INK },
+};
+const hung = new Map<string, Form>();
+/** `technology/website` is the website picture in the Technology room. Every room is the same size, so the name holds still while the picture changes. */
+function hang(name: string): Form {
+  const had = hung.get(name); if (had) return had;
+  const tall = name.startsWith('tall:'), [id, slug] = name.replace('tall:', '').split('/'), { word, ink, ...room } = rooms[id], W = tall ? 900 : 2000, H = tall ? 1040 : 1090;
+  const g = document.createElement('canvas').getContext('2d')!, wide = (t: string, s: number) => { g.font = `700 ${s}px ${family}`; g.letterSpacing = `${-0.03 * s}px`; return g.measureText(t).width; };
+  const size = Math.min(tall ? 330 : 520, (W / wide(word, 100)) * 100), left = (W - wide(word, size)) / 2, base = size * 0.76, pad = size * 0.06;
+  const f = formOf(slug), top = base * 0.9, k = Math.min((tall ? W : 1240) / f.w, (H - top) / f.h), x = (W - f.w * k) / 2;
+  // Over the picture, every second letter comes to the front and the others go behind it all. Beside it they only stand off the wall.
+  const letters = [...word].map((l, i): Board => {
+    const lx = left + wide(word.slice(0, i), size), w = wide(l, size), over = lx + w > x && lx < x + f.w * k;
+    return { x: lx - pad, y: base - size * 0.82, w: w + pad * 2, h: size * 1.1, z: over ? (i % 2 ? 30 : -9.6) : i % 2 ? 4 : -6, fill: ink, cut: `${l}${size}`, draw: (p) => p.say(l, pad, size * 0.82, { size, weight: 700, col: ink }) };
+  });
+  const form: Form = { ...room, w: W, h: H, boards: [...letters, ...f.boards.map((b) => ({ ...b, x: x + b.x * k, y: top + b.y * k, w: b.w * k, h: b.h * k, r: (b.r ?? 30) * k, draw: b.draw && ((p: Pen) => { p.g.scale(k, k); b.draw!(new Pen(p.g, b.w, b.h, b.fill)); }) }))] };
+  hung.set(name, form); return form;
+}
 /** `price-website` is the website picture on the pricing page's own ground, so the page never changes colour as you pick. */
-export const formOf = (name: string): Form => name.startsWith('price-') ? { ...formOf(name.slice(6)), ...STONE, dark: false } : (forms as Record<string, Form>)[name] ?? lines.get(name) ?? forms.home;
+export const formOf = (name: string): Form => name.includes('/') ? hang(name) : name.startsWith('price-') ? { ...formOf(name.slice(6)), ...STONE, dark: false } : (forms as Record<string, Form>)[name] ?? lines.get(name) ?? forms.home;

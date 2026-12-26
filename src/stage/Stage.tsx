@@ -5,10 +5,16 @@ import { createStage, type Place, type StageEngine } from './engine';
 import { board, formOf, useFont } from './forms';
 import css from './Stage.module.css';
 
-/** The right half of the page, out to the same edge as the bar. A `data-low` element keeps words under its picture. */
-const beside = (low: boolean): Place => {
+/** The right half of the page, out to the same edge as the bar. */
+const beside = (): Place => {
   const W = innerWidth, edge = Math.max(Math.min(Math.max(18, W * 0.034), 56), (W - 1600) / 2), w = 0.5 - edge / W;
-  return { x: w, y: low ? 0.07 : -0.05, w, h: low ? 0.68 : 0.8 };
+  return { x: w, y: -0.05, w, h: 0.8 };
+};
+
+/** The whole screen between the header and the foot of a room. */
+const room = (tall: number, phone: boolean): Place => {
+  const W = innerWidth, top = phone ? 76 : 84, foot = phone ? 310 : 76, h = innerHeight - top - foot, edge = Math.max(Math.min(Math.max(18, W * 0.034), 56), (W - 1600) / 2);
+  return { x: 0, y: 1 - (2 * top + h) / tall, w: (1 - (2 * edge) / W) / 0.94, h: h / tall / 0.94 };
 };
 
 // Without WebGL the same boards are painted flat, back to front.
@@ -56,18 +62,20 @@ export function Stage() {
       if (changed) { all.forEach((e) => e.toggleAttribute('data-active', e === el)); shown = el; }
       el.querySelectorAll<HTMLElement>('[data-row]').forEach((e) => e.toggleAttribute('data-active', e.dataset.form === name));
       const r = el.getBoundingClientRect(), inPage = !!spot?.offsetHeight;
-      tell(r.bottom > innerHeight * 0.3 ? name : '');
-      let p = beside('low' in el.dataset);
+      tell(r.bottom > innerHeight * 0.3 ? name.replace(/^.*\//, '') : '');
+      let p = 'room' in el.dataset ? room(tall, phone) : beside();
       if (inPage) { // the picture has its own space in the page, and scrolls with it
         const s = spot.getBoundingClientRect(), y = s.top - r.top + s.height / 2;
         p = { x: ((s.left + s.width / 2) / innerWidth) * 2 - 1, y: 1 - (2 * y) / tall, w: s.width / innerWidth, h: s.height / tall };
       }
       if (engine) {
-        const away = inPage ? -r.top : el.nextElementSibling ? 0 : Math.max(0, innerHeight - r.bottom);
-        engine.place(p, !placed); engine.lift((2 / tall) * away, inPage && changed && placed); placed = true; engine.go(name);
+        const enters = 'room' in el.dataset && !el.previousElementSibling?.matches('[data-room]') && r.top > 0; // the first room comes in with the page, under what is still above it
+        const away = inPage || enters ? -r.top : el.nextElementSibling ? 0 : Math.max(0, innerHeight - r.bottom);
+        engine.place(p, !placed); engine.lift((2 / tall) * away, (inPage || enters) && changed && placed); placed = true; engine.go(name);
         // Lined up while its scene is centred, or its own space is. The first one is lined up before you scroll.
         const off = 'first' in el.dataset ? Math.min(0, r.top) : inPage ? r.top + tall * (0.5 - p.y / 2) - innerHeight * 0.42 : r.top + r.height / 2 - mid;
-        engine.sweep(el.querySelector('form[data-solid]') || over ? 0 : Math.max(-0.7, Math.min(0.7, off / innerHeight)));
+        // A room opens less, so its name can be read wherever you stop.
+        engine.sweep(el.querySelector('form[data-solid]') || over ? 0 : Math.max(-0.7, Math.min(0.7, (off / innerHeight) * ('room' in el.dataset ? 0.6 : 1))));
       } else { flat(c, name, p); root.style.setProperty('--ground', formOf(name).ground); root.toggleAttribute('data-dark', !!formOf(name).dark); }
       root.dataset.stage = engine ? (calm.matches ? 'calm' : 'on') : 'flat';
     };

@@ -15,7 +15,7 @@ vec3 spin(vec3 v, vec4 q) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w *
 void main() {
   front = normal.z > .5 ? 1. : 0.;
   vec3 p = spin(corner * size * .5, turn) + at;
-  if (art.z > 0. && front < .5) p = at; // a rounded board is a single sheet
+  if (art.z != 0. && front < .5) p = at; // a rounded board or a cut letter is a single sheet
   N = spin(normal, turn); W = p; C = fill; A = art; S = size.xy * .5; P = corner.xy * S;
   T = crop.xy + (corner.xy * vec2(.5, -.5) + .5) * crop.zw; L = light * vec4(p, 1.);
   gl_Position = (shadow ? light : view) * vec4(p, 1.);
@@ -44,12 +44,13 @@ vec3 room(vec3 w) {
 }
 void main() {
   float cover = 1.;
+  if (A.z < 0.) { if (front < .5) discard; float m = texture(pics, vec3(T, A.x)).a; cover = clamp((m - .5) * 1.5 + .5, 0., 1.) * A.y; if (cover < .02) discard; } // cut to the shape of its letter
   if (A.z > 0.) { vec2 q = abs(P) - S + A.z; vec2 k = max(q, 0.); k *= k; float d = sqrt(length(k)) + min(max(q.x, q.y), 0.) - A.z; cover = clamp(.5 - d / max(fwidth(d), 1e-4), 0., 1.); if (cover < .02) discard; }
   if (shadow) { if (cover < .5) discard; o = vec4(1.); return; }
   if (wall) { float s = lit(), far = length((W.xy - vec2(-40., 50.)) / vec2(300., 210.)); o = vec4(pow(lin(ground) * room(W) * mix(.58, 1., s) * mix(1.03, .92, smoothstep(.1, 1., far)), vec3(1. / 2.2)) + (grain(gl_FragCoord.yx + 41.) - .5) / 255., 1.); return; }
   vec3 n = normalize(N), a = lin(C);
-  if (front > .5) a = mix(a, lin(texture(pics, vec3(T, A.x)).rgb), A.y);
-  else a = mix(a * .8, lin(vec3(.93, .376, .22)), A.w);
+  if (A.z >= 0. && front > .5) a = mix(a, lin(texture(pics, vec3(T, A.x)).rgb), A.y);
+  else if (A.z >= 0.) a = mix(a * .8, lin(vec3(.93, .376, .22)), A.w);
   float key = pow(max(dot(n, sun), 0.) / sun.z, 1.5), sky = n.y * .5 + .5;
   o = vec4(pow(a * room(W) * (mix(.3, .46, sky) + .6 * key * mix(.45, 1., lit())), vec3(1. / 2.2)), cover);
 }`;
@@ -113,11 +114,11 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   const sharp = gl.getExtension('EXT_texture_filter_anisotropic'); if (sharp) gl.texParameterf(gl.TEXTURE_2D_ARRAY, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
-  gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+  gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
 
   // A board is x y z, width, height, and its lean both ways. Each value is on its own spring.
   const pos = new Float32Array(MAX * V), vel = new Float32Array(MAX * V), to = new Float32Array(MAX * V), wait = new Float32Array(MAX);
-  type Print = { layer: number; crop: number[]; r: number; edge: number };
+  type Print = { layer: number; crop: number[]; r: number; edge: number; cut?: string };
   const blank: Print = { layer: 0, crop: [0, 0, 0, 0], r: 0, edge: 0 };
   const has: Print[] = Array(MAX).fill(blank), wants: Print[] = Array(MAX).fill(blank), ink = new Float32Array(MAX), fill = new Float32Array(MAX * 3), fillTo = new Float32Array(MAX * 3);
 
@@ -138,7 +139,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
     if (l < 0) {
       l = recent.find((i) => !has.some((p, k) => p.layer === i && ink[k] > 0)) ?? recent[0];
       const crops = paint(pen, name, TW, TH);
-      kept[l] = { name, prints: formOf(name).boards.map((b, i) => ({ layer: l, crop: crops[i], r: corner(b) / 10, edge: b.edge ?? 0 })) };
+      kept[l] = { name, prints: formOf(name).boards.map((b, i) => ({ layer: l, crop: crops[i], r: b.cut ? -1 : corner(b) / 10, edge: b.edge ?? 0, cut: b.cut })) };
       gl!.activeTexture(gl!.TEXTURE2); gl!.texSubImage3D(gl!.TEXTURE_2D_ARRAY, 0, 0, 0, l, TW, TH, 1, gl!.RGBA, gl!.UNSIGNED_BYTE, sheet); gl!.generateMipmap(gl!.TEXTURE_2D_ARRAY);
     }
     recent.splice(recent.indexOf(l), 1); recent.push(l);
@@ -153,7 +154,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
     for (let i = 0; i < MAX; i++) {
       const o = i * V, used = i < n, b: Board = f.boards[i % n], s = (EYE - b.z) / EYE; // nearer boards are smaller, so from the eye every edge meets
       to.set([((b.x + b.w / 2 - f.w / 2) / 10) * s, ((f.h / 2 - b.y - b.h / 2) / 10) * s, used ? b.z : b.z - 2, used ? (b.w / 10) * s : 0, used ? (b.h / 10) * s : 0, b.lean?.[1] ?? 0, b.lean?.[0] ?? 0], o);
-      wants[i] = used ? prints[i] : blank; if (used) fillTo.set(rgb(b.fill), i * 3); wait[i] = now ? 0 : i * 0.022;
+      wants[i] = used ? prints[i] : blank; if (wants[i].cut && wants[i].cut === has[i].cut) has[i] = wants[i]; /* the same letter stays up */ if (used) fillTo.set(rgb(b.fill), i * 3); wait[i] = now ? 0 : i * 0.022;
       if (now) { pos.set(to.subarray(o, o + V), o); vel.fill(0, o, o + V); fill.set(fillTo.subarray(i * 3, i * 3 + 3), i * 3); has[i] = wants[i]; ink[i] = used ? 1 : 0; }
       else if (first) { pos.set(to.subarray(o, o + V), o); pos[o + 2] += 26 + i * 5; pos[o + 1] -= 8; fill.set(fillTo.subarray(i * 3, i * 3 + 3), i * 3); has[i] = wants[i]; ink[i] = used ? 1 : 0; }
       else if (!pos[o + 3] && used) { pos.set(to.subarray(o, o + 3), o); pos[o + 2] -= 6; fill.set(fillTo.subarray(i * 3, i * 3 + 3), i * 3); }
@@ -186,8 +187,10 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
     const f = Math.min((at.w * wide) / framed.w, at.h / framed.h) * 2 * EYE * 0.94, near = 40, far = 900;
     view = mul(new Float32Array([f / wide, 0, 0, 0, 0, f, 0, 0, -at.x, -at.y - up, (far + near) / (near - far), -1, 0, 0, (2 * far * near) / (near - far), 0]), look(eye, [0, 0, PIVOT]));
 
+    // Furthest first, so soft edges blend with what is behind them.
+    const rank: number[] = []; Array.from({ length: MAX }, (_, i) => i).sort((a, b) => pos[a * V + 2] - pos[b * V + 2]).forEach((i, k) => { rank[i] = k; });
     for (let i = 0; i < MAX; i++) {
-      const o = i * V, q = i * F, w = wants[i];
+      const o = i * V, q = rank[i] * F, w = wants[i];
       if (opts.calm) pos.set(to.subarray(o, o + V), o);
       else for (let s = 0; s < n; s++) {
         wait[i] -= h; if (wait[i] > 0) continue;
@@ -219,7 +222,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
     gl.uniform1i(U.shadow, 1); gl.uniform1i(U.wall, 0); aim(0); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, MAX);
     bind(depth); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(ground[0], ground[1], ground[2], 1); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
     gl.uniform1i(U.shadow, 0); gl.uniform1i(U.wall, 1); aim(MAX); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, 1);
-    gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.uniform1i(U.wall, 0); aim(0); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, MAX); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    gl.enable(gl.BLEND); gl.uniform1i(U.wall, 0); aim(0); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, MAX); gl.disable(gl.BLEND);
   }
 
   const resize = () => {

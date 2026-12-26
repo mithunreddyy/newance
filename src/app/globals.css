@@ -26,7 +26,7 @@
 /* Squircle corners where the browser has them, round ones where it does not. A squircle needs a bigger number to look as soft. */
 @supports (corner-shape: squircle) { :root { --radius: 25px; --radius-s: 19px; --radius-l: 48px; } }
 *, *::before, *::after { box-sizing: border-box; corner-shape: squircle; }
-html { background: var(--ground, var(--bone)); color: var(--ink); scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+html { background: var(--ground, var(--bone)); color: var(--ink); --bar: 6rem; scroll-padding-top: var(--bar); -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 body { display: flex; flex-direction: column; min-height: 100svh; margin: 0; font: 400 1.0625rem/1.5 var(--font); overflow-x: clip; }
 main { flex: 1; display: flex; flex-direction: column; }
 h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; }

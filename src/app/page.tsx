@@ -1,7 +1,6 @@
 import Link from 'next/link';
-import { Fragment, type CSSProperties } from 'react';
-import { groups } from '@/data/services';
 import { Walk } from '@/stage/Walk';
+import { Rooms } from '@/stage/Rooms';
 import { Big, Scene } from '@/stage/Scene';
 import { OneLine } from './OneLine';
 import css from './page.module.css';
@@ -24,15 +23,7 @@ export default function Home() {
         </div>
       </section>
       <OneLine />
-      <div className={css.tour}>
-        {groups.map((g, i) => (
-          <Fragment key={g.id}>
-            <h2 style={{ '--i': i } as CSSProperties}>{g.name}</h2>
-            <div className={css.text} style={{ '--i': i } as CSSProperties}><p>{g.text}</p><Link className="btn" href={`/services#${g.id}`}>See {g.name.toLowerCase()}</Link></div>
-            <div className={css.step} data-form={g.form} data-low><div data-spot /></div>
-          </Fragment>
-        ))}
-      </div>
+      <Rooms short />
       <div className="sheet" data-solid>
         <section aria-labelledby="try" className={css.more}>
           <h2 id="try">Four to&nbsp;try</h2>
