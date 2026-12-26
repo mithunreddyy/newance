@@ -42,7 +42,7 @@ export default function Quote({ first }: { first: string }) {
         <div className={css.spot} data-spot />
         <div className={css.under}>
           <p>Three things change the&nbsp;price. Write what you know so&nbsp;far.</p>
-          {s.price.map((p) => <label key={slug + p}><span>{p}</span><textarea rows={2} value={notes[slug + p] ?? ''} onChange={(e) => setNotes({ ...notes, [slug + p]: e.target.value })} /></label>)}
+          {s.price.map((p) => <label key={slug + p}><span>{p}</span><textarea className="ruled" rows={2} value={notes[slug + p] ?? ''} onChange={(e) => setNotes({ ...notes, [slug + p]: e.target.value })} /></label>)}
         </div>
         <div className={css.end}>
           <button className="btn decide">Put this in a brief</button>

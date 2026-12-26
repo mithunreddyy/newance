@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { Fragment, type CSSProperties } from 'react';
 import { groups } from '@/data/services';
-import SupportAgent from '@/scenes/support-agent';
 import { Walk } from '@/stage/Walk';
 import { Big, Scene } from '@/stage/Scene';
 import { OneLine } from './OneLine';
@@ -34,13 +33,9 @@ export default function Home() {
         ))}
       </div>
       <div className="sheet" data-solid>
-        <section aria-labelledby="try">
-          <h2 id="try" className="rise">Go on, ask it&nbsp;something</h2>
-          <p className={css.lead}>A sample agent for a clinic. It answers what it’s allowed to, and stops at the&nbsp;rest.</p>
-          <SupportAgent />
-        </section>
-        <section aria-labelledby="more" className={css.more}>
-          <h2 id="more">Three more to&nbsp;try</h2>
+        <section aria-labelledby="try" className={css.more}>
+          <h2 id="try">Three to&nbsp;try</h2>
+          <p>Real software with made-up businesses in&nbsp;it.</p>
           <ul>{samples.map((s) => <li key={s.slug}><Link href={`/services/${s.slug}#sample`}><b>{s.name}</b><span>{s.text}</span></Link></li>)}</ul>
         </section>
       </div>

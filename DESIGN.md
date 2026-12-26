@@ -8,11 +8,11 @@ Reading this as: a design and software studio site that has to prove what it can
 
 ## The stage (`src/stage/`)
 
-**The idea:** the name comes from nuance, the case that depends on where you stand. So the picture does too. The eye rests at the one spot where the boards line up. Move the pointer, scroll, or press “See it from the side”, and the picture comes apart into its pieces.
+**The idea:** what you notice depends on where you stand. So the picture does too. The eye rests at the one spot where the boards line up. Move the pointer, scroll, or press “See it from the side”, and the picture comes apart into its pieces.
 
 1. **One canvas, behind every page.** It never restarts between pages. The picture and the ground change together.
 2. **It is read from the page, never told.** Put `data-form="website"` on an element. When it reaches the middle of the screen, that picture is hung. A `data-row` element also calls its picture on hover and keyboard focus.
-3. **The picture is real work.** `forms.ts` paints each one: a payout list, a clinic conversation, a type sheet. You should know the service with the words covered. Every service has its own.
+3. **The picture is real work.** `forms.ts` paints each one: a payout list, a shop’s messages, a type sheet. You should know the service with the words covered. Every service has its own.
 4. **One orange thing in each picture.** It marks where to look. In the working examples that is usually the case that needs a person. Never two.
 5. **Matte and thin.** Paper, not plastic. Squircle corners on every board (`corner` in `forms.ts`), one soft light from the front, soft shadows. No gloss, bevels, gradients on boards, or thick sides.
 6. **Few boards.** Three to about twenty. If a picture needs more, draw more on each board.
@@ -46,11 +46,10 @@ What the owner’s favourites had in common: heavy, flat, upright letters you ca
 | Where | Form |
 | --- | --- |
 | Stage | The name as seven boards, some pulled up. `mark` in `forms.ts`. |
-| Studio page, first | `notice-0` to `notice-5`: twenty-five cards say n and one is an n turned over. Find it and it flips, orange side out, into `name-new` and then `name-newance`. “Show me” does the same by keyboard. With reduced motion it goes straight to the name. |
 | Studio page, last | `card-1` to `card-7`. Pick a letter and that card slides up. The others stay where they are. |
 | Last screen and Start | `turn`: the c card alone, up to its speech bubble. |
 | Footer | On Stone, so the pale cards show. Full colour, as wide as the screen at every size, standing on the bottom edge. One card, the flame c, stands up at rest. Point at another and it comes up instead. |
-| Header | Seven small rounded tiles in their own colours. They read new, then newance, once. Point at them to see it again. On a phone, the n tile alone. |
+| Header | Seven cards hanging from the top edge. They read new, then newance, once. As you scroll, the last four slide back behind the w. Point at them to see it again. On a phone, the n alone. |
 | Icon | A flame tile with an ink n, so it is easy to find in a row of tabs. |
 
 | Card | Colour | Letter | Picture | Stands for |
@@ -104,11 +103,13 @@ Bricolage Grotesque, one variable file kept in the project (weight 200 to 800, w
 
 ## Layout
 
-- **Home, first screen:** the headline, “A little different changes everything.”, is painted across the boards, so it only reads from one place. One letter, the second e in “different”, is the only orange tile and sits out of line. Phones have their own arrangement, `home-tall`. After One line, the tour names the six groups, one picture each.
-- **Home, five words:** Agents, Automations, Websites, Apps and Brands dock under each other as you scroll. The one you are looking at is heavy, the rest are light. On phones nothing is pinned.
-- **All services:** the first three (AI agents, automations, websites) are large, with a line each. The other nine are a plain list under them. `LEAD` in `services.ts` sets how many lead.
+- **Home, first screen:** the headline, “A little different changes everything.”, is painted across the boards, so it only reads from one place. One letter, the e in “different”, is the only orange tile and sits out of line. Phones have their own arrangement, `home-tall`. After One line, the tour names the six groups, one picture each.
+- **Home, six groups:** the names dock under each other as you scroll. The one you are looking at is heavy, the rest are light. On phones nothing is pinned.
+- **All services:** six groups in the owner’s words, with their services and starting prices under them.
+- **Studio page:** one ordinary shop page, `better-0` to `better-4`. Each of the owner’s four lines makes one change you can see: the headline, the facts, the grid, then the light. Every version has the same eight boards in the same order, so they move and are never swapped. At the end you can go back to the first page.
+- **Start:** a sheet of ruled paper. Pick a group, then a service, and the picture follows. Three short questions, and any one answer is enough.
 - **Animation sample:** one film drawn live in three shapes, wide, square and phone. You time its first line, the rest cuts itself, and it stops where the line doesn’t fit the phone. No video file.
-- **Pricing:** a price is four boards, a dollar sign and three figures. Under each figure is one thing that changes it, with a box to write in. Pick from one list of twelve, lowest price first. On phones it is one sliding row that starts at the chosen service. The notes go into the brief, inside the browser tab only. No totals and no ranges: nobody has given us those numbers. The boards fit three figures, so a price of $1,000 or more needs a new drawing.
+- **Pricing:** a price is four boards, a dollar sign and three figures. Under each figure is one thing that changes it, with ruled lines to write on. Pick from one list of twelve, lowest price first. On phones it is one sliding row that starts at the chosen service. The notes go into the brief, inside the browser tab only. No totals and no ranges: nobody has given us those numbers. The boards fit three figures, so a price of $1,000 or more needs a new drawing.
 - Other wide screens: words left, picture right. A scene is one screen tall, a little more when it stays while you scroll.
 - Phones: picture, words, next picture. The picture has its own space in the page (`data-spot`) and scrolls with it, so page text never sits on it. The next picture is hung before you reach it.
 - A gap has to separate two things. Nothing on a phone should leave half a screen empty.
@@ -116,13 +117,14 @@ Bricolage Grotesque, one variable file kept in the project (weight 200 to 800, w
 
 ## Shape
 
-- Everything has squircle corners: the bar, buttons, fields, panels and boards. Browsers without `corner-shape` get plain round corners with smaller numbers.
+- Everything has squircle corners: the header cards, buttons, fields, panels and boards. Browsers without `corner-shape` get plain round corners with smaller numbers.
 - Three sizes, in `globals.css`: `--radius` for buttons and fields, `--radius-s` for rows in a list, `--radius-l` for panels. Don’t type a new number. The exceptions are chat bubbles, which have one sharp corner, the sample website, which has its own style, and dots, which stay round.
-- A box round other boxes adds its padding to their radius. The bar does this.
+- Forms: `.picks` for choosing and `textarea.ruled` for writing, both in `globals.css`. No dropdowns, because every browser draws its own. Inside a sample, fields keep a box.
+- A box round other boxes adds its padding to their radius.
 
-## The bar
+## The header
 
-A paper bar that floats 14px from the top, as wide as the page content. Logo, three pages, Start. The page you are on has a grey tile and heavier type. When a service is on screen, the bar names it with its price, and Start carries that service into the brief. Hidden below 900px, where there is no room.
+A row of cards hanging from the top edge, the way the name stands on the bottom one in the footer. Logo on the left, three pages and Start on the right, each in a colour from the logo. The page you are on is pulled down and heavier. Point at a card and it comes down a little. When a service is on screen, one more card names it with its price, and Start carries that service into the brief. That card is left out below 1160px, where there is no room.
 
 ## Motion
 

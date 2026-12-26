@@ -15,8 +15,8 @@
 /* The same gap as between the boards. */
 .under { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 0.84%; }
 .under p { padding-inline-end: 1rem; }
-.under label { display: grid; grid-template-rows: 1fr auto; gap: 0.6rem; font-weight: 600; line-height: 1.25; }
-.under textarea { font-weight: 400; line-height: 1.4; }
+.under label { display: grid; padding-inline-end: 1.25rem; grid-template-rows: 1fr auto; gap: 0.6rem; font-weight: 600; line-height: 1.25; }
+.under textarea { min-height: 5rem; font-size: 1.1875rem; font-weight: 400; }
 .end { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
 @media (hover: hover) { .pick label:not(:has(:checked)):hover { background: rgb(24 33 29 / 0.08); } }
 
@@ -31,4 +31,5 @@
   .pick label:has(:checked) { border-color: var(--ink); }
   .quote { gap: 1rem; }
   .under { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .under label { padding: 0; }
 }

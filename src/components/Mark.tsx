@@ -19,15 +19,21 @@ export function Wordmark({ className = '', up }: { className?: string; up: numbe
   );
 }
 
-const Card = ({ c }: { c: (typeof cards)[number] }) => <><rect x="3" y="1" width={c.w - 6} height={CARD - 2} rx="26" fill={c.fill} stroke="#18211d" strokeOpacity="0.14" strokeWidth="2" /><path d={c.d} fill={c.ink} transform={`translate(${c.w / 2} 53) scale(0.8) translate(${-c.w / 2} -54)`} /></>;
-const replay = (el: Element) => { const all = el.getAnimations({ subtree: true }); if (all.every((a) => a.playState !== 'running')) all.forEach((a) => { a.currentTime = 0; a.play(); }); };
+// Like the name in the footer, upside down: the cards run off the top edge.
+const HANG = 122;
+const Card = ({ c }: { c: (typeof cards)[number] }) => <><rect x="2" y="-40" width={c.w - 4} height={HANG + 38} rx="26" fill={c.fill} stroke="#18211d" strokeOpacity="0.14" strokeWidth="2" /><path d={c.d} fill={c.ink} transform={`translate(${c.w * 0.07} 12) scale(0.86)`} /></>;
+const replay = (el: Element) => { const all = el.getAnimations({ subtree: true }).filter((a) => a.timeline === document.timeline); if (all.every((a) => a.playState !== 'running')) all.forEach((a) => { a.currentTime = 0; a.play(); }); };
 
-/** The bar: seven small cards. They read new, then newance, once. Point at them to see it again. Phones show the first card alone. */
+/** The header. It reads new, then the last four cards slide out from behind the w. Further down the page they slide back. Phones show the first card alone. */
 export const Mark = () => (
   <>
-    <svg className={css.mark} viewBox={`0 0 ${WIDTH} ${CARD}`} aria-hidden="true" onPointerEnter={(e) => { if (e.pointerType === 'mouse') replay(e.currentTarget); }}>
-      {cards.map((c, i) => <g key={i} className={i > 2 ? css.joins : undefined} style={{ '--x': `${c.x}px`, '--i': i - 3 } as CSSProperties}><Card c={c} /></g>)}
+    <svg className={css.mark} viewBox={`0 0 ${WIDTH} ${HANG}`} aria-hidden="true" onPointerEnter={(e) => { if (e.pointerType === 'mouse') replay(e.currentTarget); }}>
+      {cards.map((c, i) => ({ c, i })).reverse().map(({ c, i }) => (
+        <g key={i} transform={`translate(${c.x})`}>
+          {i > 2 ? <g className={css.folds} style={{ '--back': `${218 - c.x}px`, '--i': i - 3 } as CSSProperties}><g className={css.joins}><Card c={c} /></g></g> : <Card c={c} />}
+        </g>
+      ))}
     </svg>
-    <svg className={css.mark} viewBox={`0 0 ${cards[0].w} ${CARD}`} aria-hidden="true"><Card c={cards[0]} /></svg>
+    <svg className={css.mark} viewBox={`0 0 ${cards[0].w} ${HANG}`} aria-hidden="true"><Card c={cards[0]} /></svg>
   </>
 );

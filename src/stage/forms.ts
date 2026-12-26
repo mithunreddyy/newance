@@ -94,19 +94,37 @@ const arc = (p: Pen) => { const at = (t: number) => [p.w * (0.12 + t * 0.76), p.
 /** Shifts one board and what is painted on it. */
 const moved = (i: number, by: number, boards: Board[]) => boards.map((b, k) => (k === i ? { ...b, y: b.y + by } : b));
 
-// Find the odd card, and it turns over into the name.
-/** An n, or a u when it is turned over. */
-const nu = (p: Pen, turned: boolean, x: number, y: number, k: number, col: string) => { p.g.save(); if (turned) { p.g.translate(x * 2 + 100 * k, y * 2 + 106.4 * k); p.g.rotate(Math.PI); } p.path(deck.n, x, y, k, col); p.g.restore(); };
-/** Twenty-four cards say n and one says u. The odd one is always board 1, so it can become the second letter. */
-export const HIDING = [13, 8, 16, 21, 5, 18];
-const notice = (at: number): Form => { const cells = Array.from({ length: 25 }, (_, i) => i).filter((i) => i !== at); cells.splice(1, 0, at); return { ...FOG, w: 1000, h: 1000, boards: cells.map((c, i): Board => { const fill = [PAPER, BONE, MIST][+'0121020110210120210211020'[c]]; return { x: (c % 5) * 202, y: Math.floor(c / 5) * 202, w: 190, h: 190, z: [0, 5, 2, 8, 3][(c * 3) % 5], r: 44, edge: 1, fill, draw: (p) => nu(p, i === 1, 20, 15, 1.5, INK) }; }) }; };
-/** Slots are n, e, w, a, n, c, e. A slot with no place in the word has no size. */
-const name = (places: (number | null)[], colours: string[]): Form => ({ ...FOG, w: 1104, h: 250, boards: cards.map((c, i): Board => {
-  const x = places[i], total = Math.max(...places.map((v, k) => (v === null ? 0 : v + cards[k].w)));
-  return { x: x === null ? 552 : 552 + (x - total / 2) * 1.5, y: 45, w: x === null ? 0 : c.w * 1.5 - 8, h: x === null ? 0 : 160, z: i === 1 ? 34 : [6, 0, 12, 4, 16, 8, 0][i], fill: colours[i], edge: 1, lean: i === 1 ? [Math.PI * 2, 0] : undefined,
-    draw: (p) => p.path(c.d, -4, 0, 1.5, colours[i] === c.fill ? c.ink : INK) };
-}) });
-const own = cards.map((c) => c.fill), odd = own.map((c, i) => (i === 1 ? FLAME : c));
+// One shop page, five times. Every version has the same eight boards in the same order, so each change can be watched.
+/** A table lamp, off or on. */
+const reading = (p: Pen, x: number, y: number, k: number, on = false) => {
+  if (on) { const g = p.g.createRadialGradient(x, y + 90 * k, 0, x, y + 90 * k, 330 * k); g.addColorStop(0, 'rgb(255 214 140 / 0.75)'); g.addColorStop(1, 'rgb(255 214 140 / 0)'); p.g.fillStyle = g; p.g.fillRect(0, 0, p.w, p.h); }
+  p.box(x - 5 * k, y + 88 * k, 10 * k, 144 * k, on ? BONE : INK).box(x - 52 * k, y + 228 * k, 104 * k, 12 * k, on ? BONE : INK, 6 * k).path('M-46 0H46L84 92H-84Z', x, y, k, on ? '#ffdc9a' : '#a9853f');
+};
+type Fact = [big: string, small: string];
+const vague: Fact[] = [['Quality', 'We care about it'], ['Service', 'With a smile'], ['Value', 'For everyone']], facts: Fact[] = [['2.4 m', 'of cord, so it reaches'], ['32 cm', 'across the shade'], ['1 bulb', 'in the box, warm white']];
+/** x, y, width, height of: the page, its bar, headline, picture, three facts, button. */
+type Spot = [number, number, number, number];
+const shop = (spots: Spot[], { say, told = vague, press = 'Learn more', left = true, lit = false, close = 1.9 }: { say: string[]; told?: Fact[]; press?: string; left?: boolean; lit?: boolean; close?: number }): Form => {
+  const ink = lit ? BONE : INK, soft = lit ? MIST : SOFT, fills = lit ? [INK, INK, INK, '#2c3a33', PINE, PINE, PINE, FLAME] : [PAPER, PAPER, PAPER, MIST, BONE, BONE, BONE, left ? INK : MIST];
+  const size = left ? 118 : 72;
+  const draws: ((p: Pen) => void)[] = [
+    () => {},
+    (p) => p.say('Oak & Brass', 0, 38, { size: 26, weight: 600, col: ink }).say('Shop     Visit', p.w, 38, { size: 22, col: soft, align: 'right' }),
+    (p) => p.say(say, left ? 0 : p.w / 2, size * 0.86, { size, weight: 600, gap: size * 0.94, col: ink, align: left ? 'left' : 'center' }),
+    (p) => reading(p, p.w / 2, p.h / 2 - 118 * close, close, lit),
+    ...told.map(([big, small]) => (p: Pen) => p.say(big, left ? 26 : p.w / 2, 72, { size: told === facts ? 54 : 34, weight: 600, col: ink, align: left ? 'left' : 'center' }).say(small, left ? 26 : p.w / 2, 112, { size: 20, col: soft, align: left ? 'left' : 'center' })),
+    (p) => p.say(press, p.w / 2, p.h / 2 + 10, { size: 28, weight: 600, align: 'center', col: left && !lit ? PAPER : INK }),
+  ];
+  return { ...(lit ? DEEP : FOG), w: 1040, h: 960, boards: spots.map(([x, y, w, h], i): Board => ({ x, y, w, h, z: [0, 0.08, 0.08, 12, 9, 9, 9, 22][i], fill: fills[i], r: i ? 26 : 44, edge: i ? 0 : 1, draw: draws[i] })) };
+};
+const PAGE: Spot = [0, 0, 1040, 960], BAR: Spot = [44, 24, 952, 60];
+const better: Record<string, Form> = {
+  'better-0': shop([PAGE, BAR, [170, 116, 700, 160], [250, 296, 540, 316], [170, 640, 220, 150], [410, 640, 220, 150], [650, 640, 220, 150], [410, 830, 220, 78]], { say: ['Welcome to', 'our store'], left: false, close: 1.1 }),
+  'better-1': shop([PAGE, BAR, [44, 116, 640, 350], [700, 130, 270, 316], [60, 640, 220, 150], [310, 660, 220, 150], [560, 634, 220, 150], [70, 500, 220, 78]], { say: ['A lamp', 'for one', 'good chair.'], close: 1 }),
+  'better-2': shop([PAGE, BAR, [44, 116, 640, 350], [700, 130, 270, 316], [60, 620, 300, 150], [390, 650, 280, 150], [706, 610, 270, 150], [70, 500, 220, 78]], { say: ['A lamp', 'for one', 'good chair.'], told: facts, close: 1 }),
+  'better-3': shop([PAGE, BAR, [44, 116, 600, 350], [600, 100, 396, 640], [44, 756, 310, 160], [365, 756, 310, 160], [686, 756, 310, 160], [44, 650, 330, 90]], { say: ['A lamp', 'for one', 'good chair.'], told: facts, press: 'Buy it for $90', close: 2.1 }),
+  'better-4': shop([PAGE, BAR, [44, 116, 600, 350], [600, 100, 396, 640], [44, 756, 310, 160], [365, 756, 310, 160], [686, 756, 310, 160], [44, 650, 330, 90]], { say: ['A lamp', 'for one', 'good chair.'], told: facts, press: 'Buy it for $90', close: 2.1, lit: true }),
+};
 
 /** A price is a dollar sign and three figures, on four boards. Three things change it, one under each figure. No price yet, a line to fill in. */
 const prices: Record<string, Form> = Object.fromEntries(services.map((s) => [`price-${s.slug}`, { ...STONE, deck: true, w: 1190, h: 450, boards: across((p, col) => [...s.from].forEach((c, i) => p.say(c, 138 + i * 300, 388, { size: 440, weight: 600, align: 'center', col })), [
@@ -139,11 +157,11 @@ export const forms = {
     [0, 634, 440, 206, 6, BONE, INK], [440, 634, 340, 206, 18, INK, BONE], [0, 840, 330, 200, 10, SAND, INK, (p) => lamp(p, 0.7)], [330, 840, 450, 200, 0, BONE, INK, (p) => chat(p, 0.86, -18)],
   ])) },
   'ai-agents': { ...FOG, w: 1080, h: 960, boards: [
-    { x: 80, y: 60, w: 600, h: 130, z: 4, fill: PAPER, r: 28, draw: (p) => p.say(['Is the clinic open', 'on Saturday?'], 36, 58, { size: 32, gap: 42 }) },
-    { x: 330, y: 226, w: 660, h: 176, z: 16, fill: PINE, r: 28, draw: (p) => p.say(['Yes, from nine until one.', 'Shall I hold a time for you?'], 36, 62, { size: 32, gap: 42, col: PAPER }).say('From “Opening hours”, page 1', 36, 146, { size: 21, col: MIST }) },
-    { x: 80, y: 438, w: 660, h: 130, z: -2, fill: PAPER, r: 28, draw: (p) => p.say(['Can I give my daughter', 'paracetamol for a fever?'], 36, 58, { size: 32, gap: 42 }) },
-    { x: 250, y: 604, w: 740, h: 280, z: 34, fill: FLAME, r: 28, lean: [-0.05, 0.02], draw: (p) => p.say(['This one is for', 'the doctor'], 40, 82, { size: 54, weight: 600, gap: 56 }).say('The question and the notes have been passed on.', 40, 188, { size: 25 }).button('Answer it', 40, 212, 170) },
-    { x: 0, y: 330, w: 250, h: 330, z: -7, fill: SAND, lean: [0.08, 0], draw: (p) => { p.say('Opening hours', 24, 46, { weight: 600 }); for (let i = 0; i < 8; i++) p.line([[24, 84 + i * 26], [i % 3 === 2 ? 150 : 222, 84 + i * 26]], '#b7a994', 4); } },
+    { x: 80, y: 60, w: 600, h: 130, z: 4, fill: PAPER, r: 28, draw: (p) => p.say(['Is the brass lamp', 'back yet?'], 36, 58, { size: 32, gap: 42 }) },
+    { x: 330, y: 226, w: 660, h: 176, z: 16, fill: PINE, r: 28, draw: (p) => p.say(['Yes, six came in today.', 'Shall I keep one for you?'], 36, 62, { size: 32, gap: 42, col: PAPER }).say('From “Stock list”, line 14', 36, 146, { size: 21, col: MIST }) },
+    { x: 80, y: 438, w: 660, h: 130, z: -2, fill: PAPER, r: 28, draw: (p) => p.say(['My bowl arrived chipped.', 'Can I send it back?'], 36, 58, { size: 32, gap: 42 }) },
+    { x: 250, y: 604, w: 740, h: 280, z: 34, fill: FLAME, r: 28, lean: [-0.05, 0.02], draw: (p) => p.say(['This one', 'is for you'], 40, 82, { size: 54, weight: 600, gap: 56 }).say('Their photo and order 1042 are attached.', 40, 188, { size: 25 }).button('Answer it', 40, 212, 170) },
+    { x: 0, y: 330, w: 250, h: 330, z: -7, fill: SAND, lean: [0.08, 0], draw: (p) => { p.say('Stock list', 24, 46, { weight: 600 }); for (let i = 0; i < 8; i++) p.line([[24, 84 + i * 26], [i % 3 === 2 ? 150 : 222, 84 + i * 26]], '#b7a994', 4); } },
   ] },
   'brand-identity': { ...DEEP, w: 1140, h: 940, boards: [
     { x: 0, y: 90, w: 600, h: 640, z: 0, fill: PAPER, edge: 1, draw: (p) => { [122, 536].forEach((y) => p.line([[0, y], [600, y]], LINE)); [108, 500].forEach((x) => p.line([[x, 0], [x, 640]], LINE)); p.path(deck.n, 40, 47, 5.2, INK); } },
@@ -191,9 +209,7 @@ export const forms = {
     { x: 60, y: 660, w: 1000, h: 170, z: 14, fill: INK, lean: [0, -0.05], draw: (p) => { ['Rise', 'Turn', 'Land'].forEach((t, i) => p.box(130 + [0, 250, 480][i], 30 + i * 40, [330, 300, 360][i], 30, ['#5d7067', '#9fafa4', SAND][i], 6).say(t, 34, 53 + i * 40, { size: 20, col: '#c4cec7' })); } },
     { x: 690, y: 610, w: 10, h: 250, z: 30, fill: FLAME }, { x: 640, y: 560, w: 110, h: 56, z: 31, fill: FLAME, r: 14, draw: (p) => p.say('Hold', 55, 37, { size: 25, weight: 600, align: 'center' }) },
   ] },
-  ...Object.fromEntries(HIDING.map((at, i) => [`notice-${i}`, notice(at)])),
-  'name-new': name([0, 100, 200, null, null, null, null], odd),
-  'name-newance': name(cards.map((c) => c.x), own),
+  ...better,
   growth: { ...FOG, w: 1160, h: 900, boards: [
     { x: 0, y: 0, w: 1000, h: 124, z: 10, fill: PAPER, r: 44, draw: (p) => p.ring(44, 42, 32, 32, INK, 16, 4).line([[72, 72], [84, 84]], INK, 4).say('folding oak table for a small flat', 112, 76, { size: 34 }) },
     ...['Tables, all of them', 'Ten tables for flats', 'Oak, pine and ash', 'Furniture near you'].map((t, i): Board => ({ x: 40, y: 160 + i * 178, w: 860, h: 166, z: [0, -5, 3, -3][i], fill: i % 2 ? PAPER : BONE, draw: (p) => p.say(t, 36, 60, { size: 30, weight: 600, col: SOFT }).box(36, 88, 620, 12, LINE, 6).box(36, 116, 460, 12, LINE, 6) })),

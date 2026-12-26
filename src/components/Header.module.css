@@ -1,0 +1,34 @@
+/* Each card is taller than it shows. Pulling it down brings out the rest. */
+.header { --show: 3.5rem; --pull: 0.875rem; position: fixed; inset: 0 var(--gutter) auto; z-index: 10; display: flex; align-items: flex-start; gap: 0.3125rem; height: 0; color: var(--ink); }
+.header a { text-decoration: none; white-space: nowrap; }
+.home { flex-shrink: 0; height: var(--show); margin-inline-end: auto; border-radius: 0 0 var(--radius-s) var(--radius-s); }
+.header nav { display: flex; gap: 0.3125rem; }
+.card { display: flex; align-items: center; justify-content: center; height: calc(var(--show) + var(--pull)); padding: var(--pull) 1.25rem 0; border-radius: 0 0 var(--radius-s) var(--radius-s); background: var(--fill); font-weight: 500; box-shadow: 0 0 0 1px rgb(24 33 29 / 0.1), 0 10px 22px -12px rgb(24 33 29 / 0.4); transform: translateY(calc(var(--pull) * -1)); transition: transform 300ms var(--ease); }
+.header nav .card:nth-child(1) { --fill: var(--sage); }
+.header nav .card:nth-child(2) { --fill: var(--honey); }
+.header nav .card:nth-child(3) { --fill: var(--sheet); }
+.header .start { flex-shrink: 0; --fill: var(--ink); color: var(--bone); font-weight: 600; box-shadow: 0 0 0 1px rgb(243 241 234 / 0.16), 0 10px 22px -12px rgb(24 33 29 / 0.4); }
+.header .card[aria-current] { transform: none; font-weight: 700; }
+.header .card:focus-visible { transform: none; outline-offset: -5px; }
+.home:focus-visible { outline-offset: 3px; }
+/* The bold width is always kept, so nothing moves when the page changes. */
+.header nav span { display: grid; text-align: center; }
+.header nav span::after { content: attr(data-name) / ''; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
+.now { --fill: var(--bone); gap: 0.6rem; min-width: 0; animation: now 400ms var(--ease) both; }
+.now b { overflow: hidden; font-weight: 600; text-overflow: ellipsis; }
+.now b + * { flex-shrink: 0; color: var(--soft); }
+@keyframes now { from { transform: translateY(-110%); } }
+@media (hover: hover) { .header .card:not([aria-current]):hover { transform: translateY(calc(var(--pull) * -0.4)); } }
+.header .card:active { transform: none; }
+@media (max-width: 1160px) { .now { display: none; } }
+@media (max-width: 960px) { .header { --show: 3rem; } .card { padding-inline: 0.875rem; } }
+@media (max-width: 760px) {
+  .header { --show: 3.25rem; --pull: 0.625rem; inset-inline: 0.625rem; gap: 0.25rem; }
+  .home { margin: 0; }
+  .header nav { flex: 1; gap: 0.25rem; }
+  .header nav .card { flex: auto; padding-inline: 0.25rem; }
+  .start { padding-inline: 1rem; }
+  .start span { display: none; }
+}
+@media (max-width: 350px) { .header .card { font-size: 0.9375rem; } .header nav .card { padding-inline: 0; } .start { padding-inline: 0.625rem; } }
+@media (forced-colors: active) { .card { border: 1px solid; } .header [aria-current] { text-decoration: underline; } }

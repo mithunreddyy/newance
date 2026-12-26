@@ -23,8 +23,6 @@ let engine: StageEngine | null = null;
 export const walk = () => engine?.walk();
 /** Sets the hour the room is lit for. Null goes back to the visitor’s own time. */
 export const setHour = (h: number | null) => engine?.hour(h);
-/** The board under a point on the screen, or -1. */
-export const pick = (x: number, y: number) => engine?.pick(x, y) ?? -1;
 let now = ''; const told = new Set<() => void>();
 const tell = (name: string) => { if (name !== now) { now = name; told.forEach((f) => f()); } };
 /** The picture you are looking at. Empty once you have scrolled past it. */
