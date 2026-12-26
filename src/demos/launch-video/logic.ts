@@ -483,38 +483,38 @@ export function cutFilm(input: {
   if (isEmpty) {
     nuances.push({
       kind: 'empty',
-      title: 'Scene 1 has no headline',
-      text: `The opening card is blank for ${formatSeconds(baseScene1)} before Scene 2 starts.`,
+      title: 'The first line is empty',
+      text: `The film would open on nothing for ${formatSeconds(baseScene1)}.`,
       choices: [
-        { id: 'sample', label: 'Restore the sample headline' },
-        { id: 'logo', label: 'Use Pocket Prompter title' },
+        { id: 'sample', label: 'Use the sample line' },
+        { id: 'logo', label: 'Open on the app’s name' },
       ],
     });
   } else {
     if (rawNeeded > baseScene1) {
       nuances.push({
         kind: 'pace',
-        title: 'Headline needs more reading time',
-        text: `At ${rawWords.length} words, viewers need ${formatSeconds(rawNeeded)} to read Scene 1. It is on screen for ${formatSeconds(baseScene1)}.`,
+        title: 'Too long to read in time',
+        text: `${rawWords.length} words take ${formatSeconds(rawNeeded)} to read. The line is up for ${formatSeconds(baseScene1)}.`,
         choices: [
-          { id: 'lengthen', label: `Lengthen Scene 1 to ${formatSeconds(rawNeeded)}` },
-          { id: 'shorten', label: `Shorten to ${MAX_WORDS_IN_BASE_SCENE} words for ${formatSeconds(baseScene1)}` },
+          { id: 'lengthen', label: `Keep it up for ${formatSeconds(rawNeeded)}` },
+          { id: 'shorten', label: `Cut it to ${MAX_WORDS_IN_BASE_SCENE} words for ${formatSeconds(baseScene1)}` },
         ],
       });
     }
 
     if (!rawFits['9:16'].fits) {
-      const otherCropped = !rawFits['1:1'].fits ? ' and 1:1' : '';
+      const where = rawFits['1:1'].fits ? 'the phone' : 'the phone and square films';
       const snippet = rawFits['9:16'].croppedText.length > 34
         ? `${rawFits['9:16'].croppedText.slice(0, 31)}…`
         : rawFits['9:16'].croppedText;
       nuances.push({
         kind: 'crop',
-        title: 'Headline would be cropped at 9:16',
-        text: `At 9:16${otherCropped}, “${snippet}” falls outside the phone title frame.`,
+        title: 'The line doesn’t fit the phone',
+        text: `On ${where}, “${snippet}” is hidden behind the camera.`,
         choices: [
-          { id: 'smaller', label: 'Use smaller type on 9:16' },
-          { id: 'lower', label: 'Move the phone lower on 9:16' },
+          { id: 'smaller', label: 'Make the type smaller' },
+          { id: 'lower', label: 'Move the camera down' },
         ],
       });
     }

@@ -2,6 +2,7 @@
 import * as payout from './workflow-automation/logic.ts';
 import * as support from './support-agent/logic.ts';
 import * as site from './business-website/logic.ts';
+import * as film from './launch-video/logic.ts';
 
 export type Check = [name: string, passes: () => boolean];
 
@@ -22,6 +23,13 @@ export const checks: Record<string, Check[]> = {
     ['An emergency goes to a person', () => goesTo('My father has chest pain') === 'emergency'],
     ['With no policy to quote, it never invents an answer', () => support.answerQuestion('Is the clinic open on Saturday?', []).kind !== 'answer'],
     ['An empty question gets no answer', () => goesTo('   ') === 'empty'],
+  ],
+  'launch-video': [
+    ['A nine-word line needs three and a half seconds', () => film.readingSeconds(9) === 3.5],
+    ['A short line needs no decision', () => film.cutFilm({ headline: 'Keep your eyes on the lens' }).nuances.length === 0],
+    ['A line too long for a phone comes to you', () => film.cutFilm({ headline: film.sampleHeadline }).nuances.some((n) => n.kind === 'crop')],
+    ['Smaller type keeps every word', () => film.cutFilm({ headline: film.sampleHeadline, ratio: '9:16', decisions: { crop: 'smaller' } }).layout.croppedText === ''],
+    ['An empty line is asked about, never left blank', () => film.cutFilm({ headline: ' ' }).nuances[0]?.kind === 'empty'],
   ],
   'business-website': [
     ['Black on white measures 21 to 1', () => Math.round(site.contrastRatio('#000000', '#ffffff') ?? 0) === 21],

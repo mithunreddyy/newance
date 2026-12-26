@@ -7,20 +7,20 @@ import { Big, Scene } from '@/stage/Scene';
 import css from './page.module.css';
 
 const chapters = [
-  { form: 'brand-identity', word: 'Brands', text: 'A mark that holds up on an app icon and on the side of a van.', link: 'See brand identity' },
-  { form: 'website', word: 'Websites', text: 'Ones people remember, and can still use with one thumb.', link: 'See websites' },
-  { form: 'mobile-app', word: 'Apps', text: 'Software for the phone in your hand and the screen on your desk.', link: 'See mobile apps' },
   { form: 'ai-agents', word: 'Agents', text: 'They answer from your own documents, and know when to call a person.', link: 'See AI agents' },
   { form: 'automations', word: 'Automations', text: 'The copying and chasing between your tools, done without anyone.', link: 'See automations' },
+  { form: 'website', word: 'Websites', text: 'Ones people remember, and can still use with one thumb.', link: 'See websites' },
+  { form: 'mobile-app', word: 'Apps', text: 'Software for the phone in your hand and the screen on your desk.', link: 'See mobile apps' },
+  { form: 'brand-identity', word: 'Brands', text: 'A mark that holds up on an app icon and on the side of a van.', link: 'See brand identity' },
 ];
 
 export default function Home() {
   return (
     <>
       <section className={css.hero} data-form="home" data-tall="home-tall" data-first>
-        <div className={css.wall} data-spot><h1>Anything you can picture, built.</h1></div>
+        <div className={css.wall} data-spot><h1>Software that knows when to ask.</h1></div>
         <div className={css.foot}>
-          <p>Newance is a studio for brands, software and AI&nbsp;agents.</p>
+          <p>Newance is a studio for AI agents, software and brands. Routine work runs itself. The odd case comes to&nbsp;you.</p>
           <div><Walk /><Link className="btn decide" href="/services">See what we make</Link></div>
         </div>
       </section>
@@ -35,9 +35,9 @@ export default function Home() {
       </div>
       <div className="sheet" data-solid>
         <section className="inner" aria-labelledby="all">
-          <h2 id="all" className="rise" style={{ marginBottom: 'clamp(1.25rem, 2.5vw, 2.25rem)' }}>Twelve things we&nbsp;make</h2>
+          <h2 id="all" className="rise" style={{ marginBottom: 'clamp(1.25rem, 2.5vw, 2.25rem)' }}>Three you can try&nbsp;now</h2>
+          <Index />
         </section>
-        <Index />
         <section className="inner" aria-labelledby="try" style={{ paddingTop: 'clamp(3.25rem, 6vw, 6rem)' }}>
           <h2 id="try" className="rise">Go on, ask it&nbsp;something</h2>
           <p style={{ margin: '0.75rem 0 clamp(1.25rem, 2.5vw, 2.25rem)', fontSize: '1.25rem', lineHeight: 1.35 }}>A sample agent for a clinic. It answers what it’s allowed to, and stops at the&nbsp;rest.</p>

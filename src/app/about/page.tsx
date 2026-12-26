@@ -14,12 +14,10 @@ const ways = [
 export default function Studio() {
   return (
     <>
-      <Scene form="mark" first>
-        <Big as="h1" lines={['Seven', 'cards']} />
-        <p>Each letter of our name is a card. Pull one up and it shows you something we&nbsp;make.</p>
-        <ul className={css.deck}>
-          {deck.map(([letter, shows], i) => <li key={shows}><button type="button" data-row data-form={`card-${i + 1}`}><b aria-hidden="true">{letter}</b>{shows}</button></li>)}
-        </ul>
+      <Scene form="studio" first>
+        <Big as="h1" lines={['The odd', 'case is', 'yours']} />
+        <p>Newance is new and nuance. The nuance is the one case software shouldn’t decide alone. We build so everything else is done, and that one reaches&nbsp;you.</p>
+        <Link className="btn decide" href="/start">Start a project</Link>
       </Scene>
       <div className="sheet" data-solid>
         <ol className={css.ways}>
@@ -33,6 +31,13 @@ export default function Studio() {
           </div>
         </section>
       </div>
+      <Scene form="mark">
+        <Big lines={['Seven', 'cards']} />
+        <p>Each letter of our name is a card. Pull one up and it shows you something we&nbsp;make.</p>
+        <ul className={css.deck}>
+          {deck.map(([letter, shows], i) => <li key={shows}><button type="button" data-row data-form={`card-${i + 1}`}><b aria-hidden="true">{letter}</b>{shows}</button></li>)}
+        </ul>
+      </Scene>
     </>
   );
 }

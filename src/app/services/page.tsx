@@ -4,7 +4,7 @@ import { services } from '@/data/services';
 import { Big } from '@/stage/Scene';
 import css from './page.module.css';
 
-export const metadata = { title: 'Services', description: 'AI agents, automations, brand, product design and software.' };
+export const metadata = { title: 'Services', description: 'AI agents, automations and websites first. Then brand, animation, design systems and software.' };
 
 export default function Services() {
   return (

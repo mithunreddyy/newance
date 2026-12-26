@@ -88,6 +88,7 @@ const across = (paint: (p: Pen, col: string) => void, tiles: Tile[]): Board[] =>
   x, y, w: w - 10, h: h - 10, z, fill, r: 44, draw: (p) => { p.g.save(); p.g.translate(-x, -y); paint(p, col); p.g.restore(); extra?.(p); },
 }));
 const lamp = (p: Pen, k = 1) => { const X = p.w / 2, n = (v: number) => v * k; p.box(X - n(5), n(120), n(10), n(112), INK).box(X - n(52), n(228), n(104), n(12), INK, n(6)).path('M-46 0H46L84 92H-84Z', X, n(38), k, '#a9853f'); };
+const vase = (p: Pen) => p.path('M-22 0H22V34C22 62 58 84 58 128C58 168 34 184 0 184C-34 184 -58 168 -58 128C-58 84 -22 62 -22 34Z', p.w / 2, 46, 1, PINE);
 const rows = (p: Pen, from: number, to: number) => orders.slice(from, to).forEach(([id, item, sum], i) => { const y = 38 + i * 72; if (i) p.line([[34, y], [446, y]], '#d3cfc2'); p.say(id, 34, y + 44, { col: SOFT }).say(item, 108, y + 44, { weight: 600 }).say(sum, 392, y + 44, { align: 'right' }).path(tick, 420, y + 32, 1.1, PINE, 3); });
 const short = (p: Pen) => p.say(['Order 1047 was', 'paid $490 short'], 40, 82, { size: 60, weight: 600, gap: 62 }).button('Record a part refund', 40, 192, 250).button('Ask them', 304, 192, 140, false);
 /** A price is a dollar sign and three figures, on four boards. Three things change it, one under each figure. No price yet, a line to fill in. */
@@ -95,21 +96,30 @@ const prices: Record<string, Form> = Object.fromEntries(services.map((s) => [`pr
   [0, 0, 300, 460, 0, PINE, BONE], [300, 0, 300, 460, 34, FLAME, INK], [600, 0, 300, 460, 8, PAPER, INK], [900, 0, 300, 460, 22, SAND, INK],
 ]) }]));
 
+const passed: Form = { ...DEEP, w: 1180, h: 820, boards: [
+    { x: -30, y: 290, w: 1240, h: 8, z: -6, fill: '#7d8b84' },
+    ...([['Order arrives', '9:02', 'M4 10h40l-5 26H10z', PAPER], ['Payment found', '9:02', 'M4 24l12 12L44 8', MIST], ['Invoice sent', '9:03', 'M6 6h36v36H6zM14 18h20M14 28h12', SAND], ['Sheet filled in', '9:03', 'M4 8h40v32H4zM4 24h40M24 8v32', BONE]] as const).map(([t, at, d, fill], i): Board => ({
+      x: [0, 296, 592, 888][i], y: [150, 90, 170, 110][i], w: 290, h: 300, z: [4, 16, -2, 10][i], fill, edge: 1, lean: [[0.05, 0], [0, 0.04], [-0.04, 0], [-0.07, 0]][i] as [number, number],
+      draw: (p) => p.path(d, 34, 40, 1.5, INK, 5).say(t, 34, 214, { size: 32, weight: 600 }).say(at, 34, 254, { size: 23, col: i % 2 ? '#4c5751' : SOFT }),
+    })),
+    { x: 210, y: 470, w: 560, h: 300, z: 36, fill: FLAME, lean: [-0.05, 0.03], draw: (p) => p.say(['Paid $490 short.', 'Did you agree?'], 38, 86, { size: 52, weight: 600, gap: 58 }).say('Everything else is done.', 38, 188, { size: 24 }).button('Yes, I did', 38, 218, 160).button('No, ask them', 214, 218, 190, false) },
+  ] };
+
 export const forms = {
   mark: deal([0, 0, 1, 0, 0, 0.5, 0]),
   'card-1': only(0), 'card-2': only(1), 'card-3': only(2), 'card-4': only(3), 'card-5': only(4), 'card-6': only(5), 'card-7': only(6),
 
-  // The headline is painted across the boards, so it only reads from one place. Between the words is one shop, start to finish.
-  home: { ...CHALK, w: 1830, h: 830, boards: across((p, col) => p.say(['Anything', 'you can picture,', 'built.'], 44, 214, { size: 236, weight: 600, gap: 268, col }), [
-    [0, 0, 432, 560, -6, PINE, BONE], [432, 0, 608, 290, 14, PAPER, INK], [1040, 0, 320, 290, 22, SAND, INK, lamp], [1360, 0, 480, 290, 2, BONE, INK, (p) => rows(p, 0, 3)],
-    [432, 290, 416, 270, 20, MIST, INK], [848, 290, 488, 270, 10, PAPER, INK], [1336, 290, 504, 270, 18, INK, BONE],
-    [0, 560, 342, 280, 20, BONE, INK], [342, 560, 378, 280, 4, SAND, INK], [720, 560, 440, 280, 12, MIST, INK, (p) => p.box(34, 40, 300, 62, PAPER, 18).say('Is the brass lamp back?', 56, 79, { size: 22 }).box(110, 120, 296, 122, PINE, 18).say(['Yes, six of them.', 'Shall I keep one', 'for you?'], 132, 156, { size: 22, col: BONE, gap: 31 })],
+  // The headline is painted across the boards, so it only reads from one place. Between the words is one shop. "ask." runs into the order that asks.
+  home: { ...CHALK, w: 1830, h: 830, boards: across((p, col) => p.say(['Software that', 'knows when to', 'ask.'], 34, 214, { size: 236, weight: 600, gap: 268, col }), [
+    [0, 0, 448, 290, -6, PINE, BONE], [448, 0, 498, 290, 14, PAPER, INK], [946, 0, 424, 290, 22, MIST, INK], [1370, 0, 470, 290, 2, BONE, INK, (p) => rows(p, 0, 3)],
+    [0, 290, 404, 270, 18, SAND, INK], [404, 290, 294, 270, 6, PAPER, INK], [698, 290, 824, 270, 12, INK, BONE], [1522, 290, 318, 270, 24, SAND, INK, (p) => lamp(p, 0.94)],
+    [0, 560, 500, 280, 10, BONE, INK], [500, 560, 220, 280, 4, PAPER, INK, (p) => vase(p)], [720, 560, 440, 280, 12, MIST, INK, (p) => p.box(34, 40, 300, 62, PAPER, 18).say('Is the brass lamp back?', 56, 79, { size: 22 }).box(110, 122, 290, 118, PINE, 18).say(['Yes, six of them.', 'Shall I keep one', 'for you?'], 132, 158, { size: 22, col: PAPER, gap: 30 })],
     [1160, 560, 680, 280, 36, FLAME, INK, short],
   ]) },
-  'home-tall': { ...CHALK, w: 770, h: 1030, boards: across((p, col) => p.say(['Anything', 'you can', 'picture,', 'built.'], 26, 166, { size: 188, weight: 600, gap: 206, col }), [
-    [0, 0, 340, 428, -6, PINE, BONE], [340, 0, 440, 222, 14, PAPER, INK], [340, 222, 440, 206, 26, MIST, INK],
-    [0, 428, 424, 210, 16, PAPER, INK], [424, 428, 356, 210, 0, INK, BONE], [0, 638, 270, 210, 4, SAND, INK], [270, 638, 510, 210, 22, BONE, INK],
-    [0, 848, 220, 192, 12, SAND, INK, (p) => lamp(p, 0.66)], [220, 848, 560, 192, 34, FLAME, INK, (p) => p.say(['Order 1047 was', 'paid $490 short'], 32, 78, { size: 52, weight: 600, gap: 58 })],
+  'home-tall': { ...CHALK, w: 770, h: 1030, boards: across((p, col) => p.say(['Software', 'that knows', 'when to', 'ask.'], 26, 166, { size: 158, weight: 600, gap: 206, col }), [
+    [0, 0, 314, 428, -6, PINE, BONE], [314, 0, 466, 222, 14, PAPER, INK], [314, 222, 466, 206, 26, MIST, INK],
+    [0, 428, 408, 210, 16, PAPER, INK], [408, 428, 372, 210, 0, INK, BONE], [0, 638, 400, 210, 4, SAND, INK], [400, 638, 380, 210, 22, BONE, INK, (p) => lamp(p, 0.72)],
+    [0, 848, 780, 192, 34, FLAME, INK, (p) => p.say(['Order 1047 was', 'paid $490 short'], 40, 86, { size: 62, weight: 600, gap: 66 })],
   ]) },
   'ai-agents': { ...FOG, w: 1080, h: 960, boards: [
     { x: 80, y: 60, w: 600, h: 130, z: 4, fill: PAPER, r: 28, draw: (p) => p.say(['Is the clinic open', 'on Saturday?'], 36, 58, { size: 32, gap: 42 }) },
@@ -153,14 +163,9 @@ export const forms = {
     { x: 400, y: 0, w: 420, h: 860, z: 17, fill: PAPER, r: 62, draw: (p) => { p.box(0, 0, 420, 470, MIST); p.line([[-20, 330], [130, 290], [210, 130], [450, 90]], PAPER, 26).line([[90, -10], [140, 290], [300, 500]], PAPER, 18).line([[70, 306], [130, 290], [210, 130], [300, 114]], PINE, 8).dot(70, 306, 14, PINE).dot(300, 114, 20, PAPER).dot(300, 114, 12, PINE); p.say(['Flowers for', 'number nine'], 38, 548, { size: 44, weight: 600, gap: 48 }).say('Three streets away', 38, 640, { size: 24, col: SOFT }); p.box(28, 684, 364, 72, INK, 24).say('Delivered', 210, 729, { size: 26, weight: 600, col: PAPER, align: 'center' }); } },
     { x: 200, y: 790, w: 520, h: 176, z: 40, fill: FLAME, r: 34, lean: [-0.05, 0.03], draw: (p) => p.say(['Nobody is home', 'at number nine'], 34, 66, { size: 40, weight: 600, gap: 44 }).say('Leave it, or ring them?', 34, 146, { size: 23 }) },
   ] },
-  automations: { ...DEEP, w: 1180, h: 820, boards: [
-    { x: -30, y: 290, w: 1240, h: 8, z: -6, fill: '#7d8b84' },
-    ...([['Order arrives', '9:02', 'M4 10h40l-5 26H10z', PAPER], ['Payment found', '9:02', 'M4 24l12 12L44 8', MIST], ['Invoice sent', '9:03', 'M6 6h36v36H6zM14 18h20M14 28h12', SAND], ['Sheet filled in', '9:03', 'M4 8h40v32H4zM4 24h40M24 8v32', BONE]] as const).map(([t, at, d, fill], i): Board => ({
-      x: [0, 296, 592, 888][i], y: [150, 90, 170, 110][i], w: 290, h: 300, z: [4, 16, -2, 10][i], fill, edge: 1, lean: [[0.05, 0], [0, 0.04], [-0.04, 0], [-0.07, 0]][i] as [number, number],
-      draw: (p) => p.path(d, 34, 40, 1.5, INK, 5).say(t, 34, 214, { size: 32, weight: 600 }).say(at, 34, 254, { size: 23, col: i % 2 ? '#4c5751' : SOFT }),
-    })),
-    { x: 210, y: 470, w: 560, h: 300, z: 36, fill: FLAME, lean: [-0.05, 0.03], draw: (p) => p.say(['Paid $490 short.', 'Did you agree?'], 38, 86, { size: 52, weight: 600, gap: 58 }).say('Everything else is done.', 38, 188, { size: 24 }).button('Yes, I did', 38, 218, 160).button('No, ask them', 214, 218, 190, false) },
-  ] },
+  automations: passed,
+  // The same picture in daylight. It has its own name so the bar doesn't take the Studio page for a service.
+  studio: { ...passed, ...FOG, dark: false },
   animation: { ...FOG, w: 1200, h: 880, boards: [
     ...[0, 1, 2, 3, 4].map((i): Board => ({ x: i * 236, y: 60, w: 256, h: 560, z: -4 + i * 8, fill: [BONE, '#e3e2d6', MIST, '#8fa197', PINE][i], edge: 1, draw: (p) => {
       const at = (t: number) => [118 + (t - i) * 236, 430 - Math.sin((t / 4.6 + 0.02) * Math.PI) * 330];

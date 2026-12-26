@@ -10,7 +10,7 @@ const bricolage = localFont({ src: './fonts/bricolage-grotesque-latin.woff2', we
 
 export const metadata: Metadata = {
   title: { default: 'Newance | Design, software and AI agents', template: '%s | Newance' },
-  description: 'Newance is a studio for brand, product design, software, AI agents and automations.',
+  description: 'Software that knows when to ask. A studio for AI agents, automations, websites, product design and brand.',
 };
 export const viewport: Viewport = { themeColor: '#e6e4dc' };
 

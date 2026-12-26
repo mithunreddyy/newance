@@ -46,7 +46,8 @@ What the owner’s favourites had in common: heavy, flat, upright letters you ca
 | Where | Form |
 | --- | --- |
 | Stage | The name as seven boards, some pulled up. `mark` in `forms.ts`. |
-| Studio page | `card-1` to `card-7`. Pick a letter and that card slides up. The others stay where they are. |
+| Studio page, first | `studio`: routine work passed along a line, and one flame board asking you. It opens with what the studio believes, “The odd case is yours”. |
+| Studio page, last | `card-1` to `card-7`. Pick a letter and that card slides up. The others stay where they are. |
 | Last screen and Start | `turn`: the c card alone, up to its speech bubble. |
 | Footer | On Stone, so the pale cards show. Full colour, as wide as the screen at every size, standing on the bottom edge. One card, the flame c, stands up at rest. Point at another and it comes up instead. |
 | Header | Seven small rounded tiles in their own colours. On a phone, the n tile alone. |
@@ -103,8 +104,10 @@ Bricolage Grotesque, one variable file kept in the project (weight 200 to 800, w
 
 ## Layout
 
-- **Home, first screen:** the headline is painted across eleven boards, so it only reads from one place. Between the words is one shop: a lamp, its orders, a customer’s question, and the order that needs a person. Phones have their own version, `home-tall`. The real headline stays in the page for screen readers and shows until the boards are up.
-- **Home, five words:** Brands, Websites, Apps, Agents and Automations dock under each other as you scroll. The one you are looking at is heavy, the rest are light. On phones nothing is pinned.
+- **Home, first screen:** the headline, “Software that knows when to ask.”, is painted across twelve boards, so it only reads from one place. Between the words is one shop: a lamp, its orders, a customer’s question, and the order that needs a person. Phones have their own version, `home-tall`. The real headline stays in the page for screen readers and shows until the boards are up.
+- **Home, five words:** Agents, Automations, Websites, Apps and Brands dock under each other as you scroll. The one you are looking at is heavy, the rest are light. On phones nothing is pinned.
+- **All services:** the first three (AI agents, automations, websites) are large, with a line each. The other nine are a plain list under them. `LEAD` in `services.ts` sets how many lead.
+- **Animation sample:** one film drawn live in three shapes, wide, square and phone. You time its first line, the rest cuts itself, and it stops where the line doesn’t fit the phone. No video file.
 - **Pricing:** a price is four boards, a dollar sign and three figures. Under each figure is one thing that changes it, with a box to write in. Pick from one list of twelve, lowest price first. On phones it is one sliding row that starts at the chosen service. The notes go into the brief, inside the browser tab only. No totals and no ranges: nobody has given us those numbers. The boards fit three figures, so a price of $1,000 or more needs a new drawing.
 - Other wide screens: words left, picture right. A scene is one screen tall, a little more when it stays while you scroll.
 - Phones: picture, words, next picture. The picture has its own space in the page (`data-spot`) and scrolls with it, so page text never sits on it. The next picture is hung before you reach it.
