@@ -21,6 +21,8 @@ function flat(canvas: HTMLCanvasElement, name: string, p: Place) {
 
 let engine: StageEngine | null = null;
 export const walk = () => engine?.walk();
+/** Sets the hour the room is lit for. Null goes back to the visitor’s own time. */
+export const setHour = (h: number | null) => engine?.hour(h);
 let now = ''; const told = new Set<() => void>();
 const tell = (name: string) => { if (name !== now) { now = name; told.forEach((f) => f()); } };
 /** The picture you are looking at. Empty once you have scrolled past it. */

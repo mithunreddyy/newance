@@ -1,4 +1,5 @@
 import { corner, formOf, paint, type Board } from './forms';
+import { lightAt } from './light';
 
 // Thin boards hanging at different depths. From one point in the room they line up into a finished picture,
 // and from anywhere else you see the pieces. A change of form swings the camera off that point and back.
@@ -22,7 +23,7 @@ void main() {
 const FS = `#version 300 es
 precision highp float; precision highp sampler2DShadow; precision highp sampler2D; precision mediump sampler2DArray;
 in vec3 N, W, C; in vec2 T, P; flat in vec4 A; flat in vec2 S; flat in float front; in vec4 L; out vec4 o;
-uniform vec3 sun, ground; uniform sampler2DShadow map; uniform sampler2D depth; uniform sampler2DArray pics; uniform bool shadow, wall; uniform float texel;
+uniform vec3 sun, ground; uniform sampler2DShadow map; uniform sampler2D depth; uniform sampler2DArray pics; uniform bool shadow, wall; uniform float texel; uniform vec3 tint; uniform vec4 pane; // lean, strength, across, lamp
 vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
 float grain(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); } // even noise: hides sampling in shadows and steps in flat colour
 float lit() { // the further a board is from what it shades, the softer its shadow
@@ -34,16 +35,23 @@ float lit() { // the further a board is from what it shades, the softer its shad
   for (int i = 0; i < 64; i++) { float r = sqrt((float(i) + .5) / 64.) * wide, t = float(i) * 2.4 + a; sum += texture(map, vec3(s.xy + vec2(cos(t), sin(t)) * r * texel, s.z - bias)); }
   return sum / 64.;
 }
+// Light from a window with six panes, or at night from one lamp. It lies on the wall and on the boards alike.
+vec3 room(vec3 w) {
+  vec2 p = vec2(w.x - pane.z + pane.x * (w.y + w.z * .5), w.y - 4. - w.z * .3), q = abs(vec2(mod(p.x + 81., 54.) - 27., mod(p.y + 74., 74.) - 37.));
+  float soft = 1.6, glass = smoothstep(25.5 + soft, 25.5 - soft, q.x) * smoothstep(35.5 + soft, 35.5 - soft, q.y) * step(abs(p.x), 81.) * step(abs(p.y), 74.);
+  float lamp = 1. - smoothstep(20., 210., length((w.xy - vec2(-30., 40.)) * vec2(.8, 1.)));
+  return mix(vec3(1.), tint, .55) * (1. - .05 * pane.y - .2 * pane.w) + tint * (glass * pane.y * .16 + lamp * pane.w * .24);
+}
 void main() {
   float cover = 1.;
   if (A.z > 0.) { vec2 q = abs(P) - S + A.z; vec2 k = max(q, 0.); k *= k; float d = sqrt(length(k)) + min(max(q.x, q.y), 0.) - A.z; cover = clamp(.5 - d / max(fwidth(d), 1e-4), 0., 1.); if (cover < .02) discard; }
   if (shadow) { if (cover < .5) discard; o = vec4(1.); return; }
-  if (wall) { float s = lit(), far = length((W.xy - vec2(-40., 50.)) / vec2(300., 210.)); o = vec4(pow(lin(ground) * mix(.58, 1., s) * mix(1.03, .92, smoothstep(.1, 1., far)), vec3(1. / 2.2)) + (grain(gl_FragCoord.yx + 41.) - .5) / 255., 1.); return; }
+  if (wall) { float s = lit(), far = length((W.xy - vec2(-40., 50.)) / vec2(300., 210.)); o = vec4(pow(lin(ground) * room(W) * mix(.58, 1., s) * mix(1.03, .92, smoothstep(.1, 1., far)), vec3(1. / 2.2)) + (grain(gl_FragCoord.yx + 41.) - .5) / 255., 1.); return; }
   vec3 n = normalize(N), a = lin(C);
   if (front > .5) a = mix(a, lin(texture(pics, vec3(T, A.x)).rgb), A.y);
   else a = mix(a * .8, lin(vec3(.93, .376, .22)), A.w);
   float key = pow(max(dot(n, sun), 0.) / sun.z, 1.5), sky = n.y * .5 + .5;
-  o = vec4(pow(a * (mix(.3, .46, sky) + .6 * key * mix(.45, 1., lit())), vec3(1. / 2.2)), cover);
+  o = vec4(pow(a * room(W) * (mix(.3, .46, sky) + .6 * key * mix(.45, 1., lit())), vec3(1. / 2.2)), cover);
 }`;
 
 type M = Float32Array;
@@ -54,7 +62,6 @@ const look = (e: number[], t: number[]) => {
   const z = norm(e.map((v, i) => v - t[i])), x = norm(cross([0, 1, 0], z)), y = cross(z, x), d = (a: number[]) => -(a[0] * e[0] + a[1] * e[1] + a[2] * e[2]);
   return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, d(x), d(y), d(z), 1]);
 };
-const SUN = norm([-0.3, 0.42, 0.86]);
 const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 
 /** Where the picture sits on screen: centre from -1 to 1, size as a share of the window. */
@@ -73,7 +80,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { if (!gl.isContextLost()) console.warn(gl.getProgramInfoLog(prog)); return null; }
   gl.useProgram(prog);
   const u = (n: string) => gl.getUniformLocation(prog, n);
-  const U = { view: u('view'), light: u('light'), shadow: u('shadow'), sun: u('sun'), ground: u('ground'), wall: u('wall'), texel: u('texel') };
+  const U = { view: u('view'), light: u('light'), shadow: u('shadow'), sun: u('sun'), ground: u('ground'), wall: u('wall'), texel: u('texel'), tint: u('tint'), pane: u('pane') };
   gl.uniform1i(u('map'), 0); gl.uniform1i(u('depth'), 1); gl.uniform1i(u('pics'), 2);
 
   const box: number[] = [];
@@ -116,6 +123,9 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
 
   let ground = [0, 0, 0], groundTo = [0, 0, 0], form = '', place: Place = { x: 0, y: 0, w: 0.8, h: 0.8 }, at = { ...place };
   let size = { w: 1, h: 1 }, frameTo = { w: 120, h: 90 }, framed = { ...frameTo }, sweep = 0, sweepAt = 0, up = 0, rest = [0, 0], side = 1, held = 0;
+  // The light eases to the hour once, then stays.
+  const clock = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
+  let hour: number | null = null, lit = lightAt(opts.calm ? clock() : 12);
   const swing = [0, 0], speed = [0, 0], mouse = { x: 9, y: 9, on: 0 };
   let raf = 0, last = 0, awake = 0, dead = false, view: M = new Float32Array(16);
   const wake = (s = 1.2) => { awake = Math.max(awake, s); if (!raf && !dead && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } };
@@ -161,6 +171,8 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
     at.x += (place.x - at.x) * ease(5); at.y += (place.y - at.y) * ease(5); at.w += (place.w - at.w) * ease(5); at.h += (place.h - at.h) * ease(5);
     framed.w += (frameTo.w - framed.w) * ease(5); framed.h += (frameTo.h - framed.h) * ease(5); sweepAt += (sweep - sweepAt) * ease(9);
     let still = true;
+    const sun = lightAt(hour ?? clock()), was = lit; lit = lit.map((v, i) => v + (sun[i] - v) * ease(2.2)) as typeof lit;
+    if (lit.some((v, i) => Math.abs(v - was[i]) > 0.0004)) still = false;
     for (let a = 0; a < 2; a++) {
       const goal = held > 0 ? (a ? 0.2 : side * 0.66) : rest[a];
       if (opts.calm) swing[a] = rest[a];
@@ -198,10 +210,10 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
 
   function draw() {
     if (!gl) return;
-    const z = SUN, x = norm(cross([0, 1, 0], z)), y = cross(z, x), s = 118, D = 150;
+    const sun = norm(lit.slice(0, 3)), z = sun, x = norm(cross([0, 1, 0], z)), y = cross(z, x), s = 118, D = 150;
     const light = mul(new Float32Array([1 / s, 0, 0, 0, 0, 1 / s, 0, 0, 0, 0, -1 / D, 0, 0, 0, -1, 1]), new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, 0, 0, -D, 1]));
     gl.bindBuffer(gl.ARRAY_BUFFER, inst); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
-    gl.uniformMatrix4fv(U.light, false, light); gl.uniformMatrix4fv(U.view, false, view); gl.uniform1f(U.texel, 1 / MAPSIZE); gl.uniform3fv(U.sun, SUN); gl.uniform3fv(U.ground, ground);
+    gl.uniformMatrix4fv(U.light, false, light); gl.uniformMatrix4fv(U.view, false, view); gl.uniform1f(U.texel, 1 / MAPSIZE); gl.uniform3fv(U.sun, sun); gl.uniform3fv(U.tint, lit.slice(3, 6)); gl.uniform4fv(U.pane, lit.slice(6)); gl.uniform3fv(U.ground, ground);
     const bind = (t: WebGLTexture | null) => [gl.TEXTURE0, gl.TEXTURE1].forEach((k) => { gl.activeTexture(k); gl.bindTexture(gl.TEXTURE_2D, t); });
     bind(null); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, MAPSIZE, MAPSIZE); gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.uniform1i(U.shadow, 1); gl.uniform1i(U.wall, 0); aim(0); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, MAX);
@@ -230,6 +242,8 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
       if (x < 5 && mouse.x < 5) { speed[0] += Math.max(-0.12, Math.min(0.12, (x - mouse.x) * 1.5)); speed[1] += Math.max(-0.06, Math.min(0.06, (mouse.y - y) * 0.7)); }
       mouse.x = x; mouse.y = y; wake(0.8);
     },
+    /** Light the room for this hour, or for the real time again with null. */
+    hour: (h: number | null) => { hour = h; wake(0.2); },
     /** Walks round to the side for a moment, then back to the spot. */
     walk: () => { if (opts.calm) return; side = -side; held = 1.25; wake(3); },
     destroy: () => { dead = true; cancelAnimationFrame(raf); watch.disconnect(); document.removeEventListener('visibilitychange', seen); },
