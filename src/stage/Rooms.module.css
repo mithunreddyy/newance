@@ -1,8 +1,11 @@
 /* Words stay at the foot of the screen while the room behind them changes. */
-.rooms { position: relative; }
+/* Clipped: a browser can leave pinned words behind in a fast scroll, and they must never land on the next section. */
+.rooms { position: relative; overflow: clip; }
 .over { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.hold { position: sticky; top: 0; height: 100svh; }
+.hold { position: sticky; top: 0; height: 100svh; transition: opacity 250ms ease-out; }
 .hold a { pointer-events: auto; }
+.hold[data-away]:not(:focus-within) { opacity: 0; }
+.hold[data-away]:not(:focus-within) :is(a, nav) { pointer-events: none; }
 :global(html[data-dark]) .rooms { color: var(--bone); --press: var(--bone); --on-press: var(--ink); }
 .step { height: 100svh; }
 .step, .step span { scroll-margin-top: calc(-1 * var(--bar)); }

@@ -12,17 +12,19 @@ const name = (slug: string) => services.find((s) => s.slug === slug)!.name.repla
 export function Rooms({ short }: { short?: boolean }) {
   const steps = groups.flatMap((g) => (short || !g.slugs.length ? [g.form] : g.slugs).map((slug) => ({ g, slug, s: services.find((s) => s.slug === slug) })));
   const now = useNow(), [i, set] = useState(0), { g } = steps[i];
+  // Past the last room, or before the first: the words and cards leave with it.
+  const away = !!now && steps.every((s) => s.slug !== now);
   // The address keeps up, so going back, or sharing it, returns to the same room.
   useEffect(() => { const n = steps.findIndex((s) => s.slug === now); if (n < 0 || n === i) return; set(n); if (!short) history.replaceState(null, '', `#${now}`); }, [now]); // eslint-disable-line react-hooks/exhaustive-deps
   const rail = useRef<HTMLElement>(null);
   useEffect(() => { const r = rail.current!, a = r.children[groups.indexOf(g)] as HTMLElement; r.scrollTo({ left: a.offsetLeft - (r.clientWidth - a.offsetWidth) / 2 }); }, [g]);
   // Straight there: rolling past every room would build each one on the way.
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
-  const reach = (e: FocusEvent, slug: string) => { if (slug !== steps[i].slug && e.target.matches(':focus-visible')) go(slug); };
+  const reach = (e: FocusEvent, slug: string) => { if ((away || slug !== steps[i].slug) && e.target.matches(':focus-visible')) go(slug); };
   return (
     <div className={css.rooms}>
       <div className={css.over}>
-        <div className={css.hold}>
+        <div className={css.hold} data-away={away || undefined}>
           {steps.map(({ g, slug, s }, k) => (
             <article key={slug} className={css.about} data-on={k === i || undefined} onFocus={(e) => reach(e, slug)}>
               <h2>{short || !s ? g.name : s.name}</h2>
