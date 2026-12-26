@@ -4,7 +4,7 @@ export type Service = {
   /** The name broken into lines for the big heading. */
   title: string[];
   line: string; gives: string[]; price: string[];
-  /** Lowest price, in US dollars. Always a dollar sign and three figures: the price picture has four boards. */
+  /** Lowest price, in US dollars. The pieces on the pricing page take their size from it. */
   from: `$${number}`;
   /** Folder in src/demos with a working sample. */
   sample?: 'workflow-automation' | 'business-website' | 'launch-video';

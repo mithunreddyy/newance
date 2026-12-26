@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Built } from '@/components/Built';
 import { Big, Scene } from '@/stage/Scene';
 import { Price } from '@/components/Price';
 import { services } from '@/data/services';
@@ -46,7 +45,6 @@ export default async function ServicePage({ params }: Props) {
             <section id="sample" className={css.sample} aria-label="Working sample">
               {sample.title && <><h2>{sample.title}</h2><p>{sample.text}</p></>}
               <sample.Demo />
-              <div className={css.built}><Built slug={s.sample!} /></div>
             </section>
           )}
         </div>

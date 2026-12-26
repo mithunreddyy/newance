@@ -1,5 +1,4 @@
 import { CARD, LIFT, WIDTH, cards, deck } from '@/components/cards';
-import { services } from '@/data/services';
 import type { Line } from './line';
 
 // Each form is a picture cut into boards. A board has a place in the picture, a depth in the room, and its own drawing.
@@ -126,11 +125,6 @@ const better: Record<string, Form> = {
   'better-4': shop([PAGE, BAR, [44, 116, 600, 350], [600, 100, 396, 640], [44, 756, 310, 160], [365, 756, 310, 160], [686, 756, 310, 160], [44, 650, 330, 90]], { say: ['A lamp', 'for one', 'good chair.'], told: facts, press: 'Buy it for $90', close: 2.1, lit: true }),
 };
 
-/** A price is a dollar sign and three figures, on four boards. Three things change it, one under each figure. No price yet, a line to fill in. */
-const prices: Record<string, Form> = Object.fromEntries(services.map((s) => [`price-${s.slug}`, { ...STONE, deck: true, w: 1190, h: 450, boards: across((p, col) => [...s.from].forEach((c, i) => p.say(c, 138 + i * 300, 388, { size: 440, weight: 600, align: 'center', col })), [
-  [0, 0, 300, 460, 0, PINE, BONE], [300, 0, 300, 460, 34, FLAME, INK], [600, 0, 300, 460, 8, PAPER, INK], [900, 0, 300, 460, 22, SAND, INK],
-]) }]));
-
 const passed: Form = { ...DEEP, w: 1180, h: 820, boards: [
     { x: -30, y: 290, w: 1240, h: 8, z: -6, fill: '#7d8b84' },
     ...([['Order arrives', '9:02', 'M4 10h40l-5 26H10z', PAPER], ['Payment found', '9:02', 'M4 24l12 12L44 8', MIST], ['Invoice sent', '9:03', 'M6 6h36v36H6zM14 18h20M14 28h12', SAND], ['Sheet filled in', '9:03', 'M4 8h40v32H4zM4 24h40M24 8v32', BONE]] as const).map(([t, at, d, fill], i): Board => ({
@@ -247,7 +241,6 @@ export const forms = {
     { x: 0, y: 430, w: 940, h: 420, z: 24, fill: PAPER, edge: 1, draw: (p) => { p.say('Screen', 40, 72, { size: 40, weight: 600 }); p.box(300, 40, 600, 340, BONE, 18).say('Your membership', 334, 98, { size: 34, weight: 600 }).say('Renews on 1 June', 334, 136, { col: SOFT }).button('Pause it', 334, 172, 150).button('Change plan', 500, 172, 170, false); } },
     { x: 610, y: 672, w: 480, h: 250, z: 42, fill: FLAME, lean: [-0.05, 0.03], draw: (p) => p.say(['The card was', 'refused twice'], 34, 76, { size: 46, weight: 600, gap: 50 }).say('Wait, or write to them?', 34, 164, { size: 24 }).button('Write', 34, 182, 120) },
   ] },
-  ...prices,
   // The empty sheet you draw on.
   sheet: { ...CHALK, w: 1830, h: 770, boards: [{ x: 0, y: 0, w: 1820, h: 770, z: 6, r: 44, fill: PAPER }] },
   'tall:sheet': { ...CHALK, w: 770, h: 1000, boards: [{ x: 0, y: 0, w: 770, h: 1000, z: 6, r: 44, fill: PAPER }] },
@@ -255,6 +248,8 @@ export const forms = {
     { x: 260, y: 0, w: 640, h: 700, z: -6, fill: SAND }, { x: 130, y: 60, w: 680, h: 700, z: 8, fill: PINE },
     { x: 0, y: 130, w: 740, h: 680, z: 24, fill: PAPER, edge: 1, lean: [0.03, 0], draw: (p) => { p.say(['I’m picturing'], 56, 130, { size: 68, weight: 600 }); p.box(58, 176, 5, 68, FLAME); for (let i = 0; i < 5; i++) p.line([[56, 330 + i * 70], [684, 330 + i * 70]]); } },
   ] },
+  // Nothing standing on the ground yet: pricing, before you lift a piece out.
+  wall: { ...STONE, w: 1000, h: 800, boards: [{ x: 500, y: 400, w: 1, h: 1, z: -10, fill: STONE.ground }] },
   lost: { ...DEEP, w: 1240, h: 620, view: [0.4, 0.1], boards: ([['4', PAPER, INK], ['0', FLAME, INK], ['4', MIST, INK]] as const).flatMap(([t, fill, col], i): Board[] => [0, 1].map((k) => ({
     x: 40 + i * 366, y: k * 310, w: 366, h: 310, z: [[-6, 26], [38, 6], [2, 32]][i][k], fill, draw: (p) => p.say(t, 183, 520 - k * 310, { size: 580, weight: 700, col, align: 'center' }),
   }))) },
@@ -284,4 +279,5 @@ export function draw(l: Line) {
   lines.set(`tall:${name}`, cut(l, 770, 1000, [[site, 0, 0, 780, 370, 6], [poster, 0, 370, 430, 400, 34], [icon, 430, 370, 350, 400, 14], [film, 0, 770, 430, 240, 20], [pattern, 430, 770, 350, 240, -4]]));
   return name;
 }
-export const formOf = (name: string): Form => (forms as Record<string, Form>)[name] ?? lines.get(name) ?? forms.home;
+/** `price-website` is the website picture on the pricing page's own ground, so the page never changes colour as you pick. */
+export const formOf = (name: string): Form => name.startsWith('price-') ? { ...formOf(name.slice(6)), ...STONE, dark: false } : (forms as Record<string, Form>)[name] ?? lines.get(name) ?? forms.home;

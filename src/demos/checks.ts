@@ -1,4 +1,4 @@
-// Checks that run in two places: `npm test`, and in the visitor's browser under "See how it's built".
+// One plain list of checks for each sample. `npm test` runs them.
 import * as payout from './workflow-automation/logic.ts';
 import * as site from './business-website/logic.ts';
 import * as film from './launch-video/logic.ts';
