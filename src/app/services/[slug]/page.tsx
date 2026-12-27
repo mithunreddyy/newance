@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Big, Scene } from '@/stage/Scene';
+import { Sample } from '@/app/studio/table/Controls';
 import { Price } from '@/components/Price';
 import { preview } from '@/data/site';
 import { services } from '@/data/services';
@@ -46,6 +47,7 @@ export default async function ServicePage({ params }: Props) {
             <section id="sample" className={css.sample} aria-label="Working sample">
               {sample.title && <><h2>{sample.title}</h2><p>{sample.text}</p></>}
               <sample.Demo />
+              <Sample slug={slug} />
             </section>
           )}
         </div>

@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Signature } from '@/app/studio/table/session';
 import Image from 'next/image';
 import { useStay } from '@/components/useStay';
 import { auditSite, formatDate, resolvePreview, sampleSite, type Choice } from '@/demos/business-website/logic';
@@ -26,7 +27,7 @@ export default function BusinessWebsite() {
       <div className={css.site} data-shown={shown}>
         <Image src="/forma.png" alt="" width={1122} height={1402} preload sizes="(max-width: 600px) 120vw, (max-width: 1240px) 90vw, 980px" />
         <div className={css.top}>
-          <p className={css.brand}>{site.name}</p>
+          <p className={css.brand}><Signature width={36} />{site.name}</p>
           <button type="button" className={`btn ${css.toggle}`} aria-expanded={shown} aria-controls="forma-roles" onClick={() => setShown(!shown)}>
             {shown ? 'Close roles' : 'View open roles'}
           </button>

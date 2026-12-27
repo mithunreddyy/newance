@@ -1,5 +1,7 @@
 'use client';
+import { Signature } from '@/app/studio/table/session';
 import Link from 'next/link';
+import { keepNotes } from '@/app/start/notes';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FocusEvent, type FormEvent } from 'react';
 import { Shop } from '@/app/studio/Shop';
@@ -37,7 +39,7 @@ export function Table() {
   };
   const start = (e: FormEvent) => {
     e.preventDefault();
-    try { if (job.trim()) sessionStorage.setItem('brief', job.trim()); } catch { /* storage is off: the brief opens empty */ }
+    keepNotes(job.trim());
     router.push('/start');
   };
 
@@ -52,7 +54,7 @@ export function Table() {
             <p className={css.lead}>Newance is an independent design and technology studio. This is how we work, shown on a lamp shop we made&nbsp;up.</p>
             <figure className={css.note}>
               <blockquote>Our page looks like everyone else’s.</blockquote>
-              <figcaption>Oak &amp; Brass, lamp shop</figcaption>
+              <figcaption><Signature /> Oak &amp; Brass, lamp shop</figcaption>
             </figure>
           </div>
 

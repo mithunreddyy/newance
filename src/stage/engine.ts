@@ -124,7 +124,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
 
   let ground = [0, 0, 0], groundTo = [0, 0, 0], form = '', place: Place = { x: 0, y: 0, w: 0.8, h: 0.8 }, at = { ...place };
   let size = { w: 1, h: 1 }, frameTo = { w: 120, h: 90 }, framed = { ...frameTo }, sweep = 0, sweepAt = 0, up = 0, rest = [0, 0], side = 1, held = 0;
-  // The light eases to the hour once, then stays.
+  // Refresh daylight even if the visitor leaves the same sheet open.
   const clock = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
   let hour: number | null = null, lit = lightAt(opts.calm ? clock() : 12);
   const swing = [0, 0], speed = [0, 0], mouse = { x: 9, y: 9, on: 0 };
@@ -150,7 +150,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
     if (name === form) return;
     const first = !form, f = formOf(name); form = name;
     groundTo = rgb(f.ground); frameTo = { w: f.w / 10, h: f.h / 10 }; rest = f.view ?? [0, 0]; opts.onGround(f.ground, !!f.dark);
-    const prints = print(name), n = f.boards.length;
+    const prints = print(name.startsWith('lost-') ? 'lost' : name), n = f.boards.length;
     for (let i = 0; i < MAX; i++) {
       const o = i * V, used = i < n, b: Board = f.boards[i % n], s = (EYE - b.z) / EYE; // nearer boards are smaller, so from the eye every edge meets
       to.set([((b.x + b.w / 2 - f.w / 2) / 10) * s, ((f.h / 2 - b.y - b.h / 2) / 10) * s, used ? b.z : b.z - 2, used ? (b.w / 10) * s : 0, used ? (b.h / 10) * s : 0, b.lean?.[1] ?? 0, b.lean?.[0] ?? 0], o);
@@ -160,7 +160,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
       else if (!pos[o + 3] && used) { pos.set(to.subarray(o, o + 3), o); pos[o + 2] -= 6; fill.set(fillTo.subarray(i * 3, i * 3 + 3), i * 3); }
     }
     if (first || now) { ground = [...groundTo]; framed = { ...frameTo }; swing[0] = rest[0]; swing[1] = rest[1]; }
-    if (!now) { side = -side; if (first) { swing[0] = -0.75; swing[1] = 0.16; } else { speed[0] += side * 3; speed[1] += 0.6; } }
+    if (!now && !name.startsWith('lost-')) { side = -side; if (first) { swing[0] = -0.75; swing[1] = 0.16; } else { speed[0] += side * 3; speed[1] += 0.6; } }
     wake(3);
   }
 
@@ -230,6 +230,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
     canvas.width = Math.round(size.w * scale); canvas.height = Math.round(size.h * scale); wake(0.3);
   };
   const seen = () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else wake(0.5); };
+  const daylight = setInterval(() => { if (hour === null) wake(0.2); }, 300000);
   const watch = new ResizeObserver(resize); watch.observe(canvas); document.addEventListener('visibilitychange', seen); resize();
 
   return {
@@ -249,7 +250,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
     hour: (h: number | null) => { hour = h; wake(0.2); },
     /** Walks round to the side for a moment, then back to the spot. */
     walk: () => { if (opts.calm) return; side = -side; held = 1.25; wake(3); },
-    destroy: () => { dead = true; cancelAnimationFrame(raf); watch.disconnect(); document.removeEventListener('visibilitychange', seen); },
+    destroy: () => { clearInterval(daylight); dead = true; cancelAnimationFrame(raf); watch.disconnect(); document.removeEventListener('visibilitychange', seen); },
   };
 }
 export type StageEngine = NonNullable<ReturnType<typeof createStage>>;

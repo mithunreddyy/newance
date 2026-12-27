@@ -18,3 +18,7 @@ test('unreadable lines are surfaced, never dropped', () => {
 test('an empty file reports every order as unpaid', () => {
   assert.equal(reconcile(parsePayout('')).nuances.length, orders.length);
 });
+test('only the full header may be discarded', () => {
+  assert.deepEqual(parsePayout('order,990'), [{ bad: 'order,990' }]);
+  assert.deepEqual(parsePayout('Order, Amount'), []);
+});

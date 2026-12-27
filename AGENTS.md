@@ -21,7 +21,7 @@ src/scenes/Moment.tsx       the frame for a full-screen thing to play with: Pull
 src/demos/letters.ts        our font’s letters as outlines, for the moments
 src/data/services.ts        services, prices, copy
 src/data/site.ts            the site's address and link previews
-src/demos/<sample>/         logic.ts, logic.test.ts, Demo.tsx, Demo.module.css
+src/demos/<sample>/         logic.ts and logic.test.ts, plus Demo.tsx and Demo.module.css for workflow-automation
 src/demos/index.ts          connects a sample to the services that show it
 ```
 
@@ -34,7 +34,7 @@ Next.js may be newer than your training. Its docs are in `node_modules/next/dist
 2. Results are computed from input the visitor can change. Never play back a fixed script.
 3. `logic.ts` is pure, has no imports, and keeps every item: what it can't handle is shown, never dropped.
 4. `logic.test.ts` covers the normal case, the odd case and empty input. It uses `node:test` and imports `./logic.ts` with the extension.
-5. `Demo.tsx` starts with `'use client'`, has a default export and uses `DemoFrame`. `note` says plainly what is simulated. If no AI model runs, say so.
+5. Interactive samples are client components with a default export. Use `DemoFrame` for workflow automation, `Room` for new service samples and `Moment` for full-screen interactions in `src/scenes/`. Say plainly what is simulated. If no AI model runs, say so.
 6. Every choice can be undone, and the sample can be restored.
 7. Same first render on server and client: no `Date.now()`, `Math.random()` or `window` while rendering.
 
@@ -43,7 +43,7 @@ Next.js may be newer than your training. Its docs are in `node_modules/next/dist
 - Buttons say what happens: "Record a part refund".
 - No em dashes, emoji, exclamation marks, or "not X but Y" lines.
 - Never: seamless, powerful, effortless, revolutionary, cutting-edge, unlock, elevate, supercharge, Get started, Learn more.
-- Rupees as ₹1,50,000. Use curly apostrophes in visible text.
+- Use US dollars for service prices, as in `src/data/services.ts`. Use curly apostrophes in visible text.
 
 ## Do not
 - Invent anything listed as undecided in `PRODUCT.md`.
@@ -54,6 +54,12 @@ Next.js may be newer than your training. Its docs are in `node_modules/next/dist
 
 ## Accessibility
 Real buttons, links, labels and table headers. Everything works by keyboard with visible focus. Results that change are in `role="status"`. Colour is never the only signal. Text contrast is 4.5:1 or better.
+
+## Release checks
+
+The build reads the public site origin from `SITE_URL` and the owner’s calendar link from `NEXT_PUBLIC_BOOKING_URL`. Use the owner’s HTTPS addresses. Leave both unset when unknown. Rebuild after changing them. Never commit local environment files.
+
+GitHub Actions runs tests, typecheck and build. For browser regressions, run `npm run start -- --hostname 127.0.0.1 --port 3381` after building. In a second terminal run `node tests/browser.cjs` with an existing Playwright installation on `NODE_PATH` and its Chromium browser available.
 
 ## Before you finish
 Run `npm test`, `npm run typecheck` and `npm run build`. Open the page at 1440px and 390px. Click every control, trigger the odd case, then empty the input. If you can't run something, say so. Finish by listing what you changed, what you didn't check, and any fact you need from the owner.

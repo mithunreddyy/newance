@@ -20,7 +20,7 @@ const room = (tall: number, phone: boolean): Place => {
 // Without WebGL the same boards are painted flat, back to front.
 function flat(canvas: HTMLCanvasElement, name: string, p: Place) {
   const g = canvas.getContext('2d'), f = formOf(name); if (!g) return;
-  const W = (canvas.width = innerWidth), H = (canvas.height = innerHeight), k = Math.min((W * p.w) / f.w, (H * p.h) / f.h) * 0.94;
+  const W = (canvas.width = innerWidth), H = (canvas.height = canvas.clientHeight), k = Math.min((W * p.w) / f.w, (H * p.h) / f.h) * 0.94;
   g.fillStyle = f.ground; g.fillRect(0, 0, W, H); g.translate(W * (0.5 + p.x / 2) - (f.w * k) / 2, H * (0.5 - p.y / 2) - (f.h * k) / 2); g.scale(k, k);
   [...f.boards].sort((a, b) => a.z - b.z).forEach((b) => { g.save(); g.translate(b.x, b.y); board(g, b, true); g.restore(); });
 }
@@ -68,15 +68,15 @@ export function Stage() {
         const s = spot.getBoundingClientRect(), y = s.top - r.top + s.height / 2;
         p = { x: ((s.left + s.width / 2) / innerWidth) * 2 - 1, y: 1 - (2 * y) / tall, w: s.width / innerWidth, h: s.height / tall };
       }
+      const enters = 'room' in el.dataset && !el.previousElementSibling?.matches('[data-room]') && r.top > 0; // the first room comes in with the page, under what is still above it
+      const away = inPage || enters ? -r.top : el.nextElementSibling ? 0 : Math.max(0, innerHeight - r.bottom);
       if (engine) {
-        const enters = 'room' in el.dataset && !el.previousElementSibling?.matches('[data-room]') && r.top > 0; // the first room comes in with the page, under what is still above it
-        const away = inPage || enters ? -r.top : el.nextElementSibling ? 0 : Math.max(0, innerHeight - r.bottom);
         engine.place(p, !placed); engine.lift((2 / tall) * away, (inPage || enters) && changed && placed); placed = true; engine.go(name);
         // Lined up while its scene is centred, or its own space is. The first one is lined up before you scroll.
         const off = 'first' in el.dataset ? Math.min(0, r.top) : inPage ? r.top + tall * (0.5 - p.y / 2) - innerHeight * 0.42 : r.top + r.height / 2 - mid;
         // A room opens less, so its name can be read wherever you stop. Less again on a phone, where the letters are half the size and hang just as far apart.
         engine.sweep(el.querySelector('form[data-solid]') || over ? 0 : Math.max(-0.7, Math.min(0.7, (off / innerHeight) * ('room' in el.dataset ? (phone ? 0.1 : 0.2) : 1))));
-      } else { flat(c, name, p); root.style.setProperty('--ground', formOf(name).ground); root.toggleAttribute('data-dark', !!formOf(name).dark); }
+      } else { flat(c, name, { ...p, y: p.y + (2 * away) / tall }); root.style.setProperty('--ground', formOf(name).ground); root.toggleAttribute('data-dark', !!formOf(name).dark); }
       root.dataset.stage = engine ? (calm.matches ? 'calm' : 'on') : 'flat';
     };
     const ask = () => { queued ||= requestAnimationFrame(update); };

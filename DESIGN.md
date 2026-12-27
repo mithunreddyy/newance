@@ -171,3 +171,9 @@ A brief can be saved, shared by link, or printed. The link carries the words aft
 
 ## Link previews
 One JPG per page in `public/share`, 1200 by 630, taken from the stage itself. When a picture on the stage changes, take that one again. They need the site’s address in `src/data/site.ts`.
+
+## Worktable and Editions
+
+Open the worktable from Studio or from a line you drew on Home. The twelve objects at `/studio/table` belong to one made-up lamp shop. Each service keeps its original sample and has a folded sheet for this shop. The same drawing is used for the table, service sheet and printed folder. Slats is an experimental type specimen in Editions only. Site text still uses Bricolage.
+
+The worktable remembers choices through client navigation. Reloading clears the artwork. The marked page goes to the brief only when you choose to take it along. The folder prints locally with its pictures. A shared link and the saved text file carry words only.

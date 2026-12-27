@@ -1,0 +1,66 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import { useStudio, changeJob } from './session';
+import { download, sign } from './Proof';
+import { plan } from './project';
+import css from './table.module.css';
+
+const formats = ['Poster', 'Card', 'Wallpaper', 'Calendar', 'Pattern'];
+const papers = ['#f3f1ea', '#d9cdbd', '#21392f'];
+export function Press() {
+  const { job, line } = useStudio(), { name } = plan(job);
+  const [format, setFormat] = useState(0), [paper, stock] = useState(0), [offset, shift] = useState(0), [spacing, track] = useState(-2), [coverage, ink] = useState(100), [depth, emboss] = useState(true);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = canvas.current!, g = c.getContext('2d')!;
+    const w = c.width = format === 1 ? 1600 : 1200, h = c.height = [1600, 900, 2400, 1600, 1200][format];
+    const colour = paper === 2 ? '#fdfcf6' : '#18211d';
+    g.fillStyle = papers[paper]; g.fillRect(0, 0, w, h);
+    g.font = '600 150px ' + getComputedStyle(document.body).fontFamily;
+    g.letterSpacing = spacing + 'px';
+    const plate = (x: number, y: number, fill: string) => {
+      g.save(); g.translate(x, y); g.fillStyle = fill;
+      if (format === 4) {
+        const inset = spacing + 2;
+        for (let i = 0; i < 36; i++) sign(g, line, 22 + inset + (i % 6) * 200, 30 + inset + Math.floor(i / 6) * 200, 150 - 2 * inset, 130 - 2 * inset, fill);
+      } else {
+        if (format === 1) sign(g, line, 90, 80, 525, 430, fill);
+        else sign(g, line, 110, h * 0.09, w - 220, h * (format === 3 ? 0.27 : 0.58), fill);
+        g.fillText(name, 72, format === 3 ? 775 : h - 128, w - 144);
+      }
+      g.restore();
+    };
+    if (depth) plate(3, 5, '#ffffff99');
+    if (offset) plate(offset, -offset, '#ee6038');
+    g.globalAlpha = coverage / 100; plate(0, 0, colour); g.globalAlpha = 1;
+    if (format === 3) {
+      const d = new Date(), month = d.getMonth(), year = d.getFullYear();
+      g.fillStyle = colour; g.letterSpacing = '0px'; g.font = '500 54px ' + getComputedStyle(document.body).fontFamily;
+      g.fillText(d.toLocaleString('en', { month: 'long', year: 'numeric' }), 76, 900);
+      const first = (new Date(year, month, 1).getDay() + 6) % 7;
+      Array.from('MTWTFSS').forEach((ch, i) => g.fillText(ch, 80 + 152 * i, 1000));
+      for (let n = 1; n <= new Date(year, month + 1, 0).getDate(); n++) {
+        const at = first + n - 1; g.fillText(String(n), 80 + at % 7 * 152, 1090 + 85 * Math.floor(at / 7));
+      }
+    }
+  }, [name, line, format, paper, offset, spacing, coverage, depth]);
+  return <section id="press" className={css.panel}>
+    <h2>Newance Editions</h2>
+    <p>Edition 01. Print your name and line. Move the second plate to see the inks slip out of register.</p>
+    <div className={css.split}>
+      <canvas className={css.print} ref={canvas} role="img" aria-label={format === 4 ? 'Pattern' : name + ' ' + formats[format]} />
+      <div className={css.controls}>
+        <label>Name on the print<input disabled={format === 4} value={job.name} maxLength={32} onChange={e => changeJob({ name: e.target.value })} /></label>
+        <div className="picks">{formats.map((v, i) => <label key={v}><input name="format" type="radio" checked={format === i} onChange={() => setFormat(i)} />{v}</label>)}</div>
+        <div className="picks">{['Bone', 'Sand', 'Pine'].map((v, i) => <label key={v}><input name="paper" type="radio" checked={paper === i} onChange={() => stock(i)} />{v}</label>)}</div>
+        <label>{format === 4 ? 'Pattern spacing' : 'Letter spacing'} · {spacing}<input type="range" min="-10" max="24" value={spacing} onChange={e => track(+e.target.value)} /></label>
+        <label>Registration · {offset}<input type="range" min="-30" max="30" value={offset} onChange={e => shift(+e.target.value)} /></label>
+        <label>Ink · {coverage}%<input type="range" min="40" max="100" value={coverage} onChange={e => ink(+e.target.value)} /></label>
+        <label><input type="checkbox" checked={depth} onChange={e => emboss(e.target.checked)} /> Emboss the paper</label>
+        <div className={css.bar}><button className="btn decide" onClick={() => download(canvas.current!, formats[format])}>Save {formats[format].toLowerCase()}</button>
+          <button className="btn" onClick={() => { setFormat(0); stock(0); shift(0); track(-2); ink(100); emboss(true); }}>Reset press</button></div>
+        <p role="status">{format !== 4 && name + ' · '}{formats[format]} · PNG</p>
+      </div>
+    </div>
+  </section>;
+}

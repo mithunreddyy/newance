@@ -310,4 +310,7 @@ function hang(name: string): Form {
 /** `wall-technology` is that group’s room with nothing in it. */
 const empty = (name: string) => { const r = rooms[name.slice(5)]; return r && bare(r.ground, r.dark); };
 /** `price-website` is the website picture on the pricing page's own ground, so the page never changes colour as you pick. */
-export const formOf = (name: string): Form => name.includes('/') ? hang(name) : name.startsWith('wall-') && empty(name) ? empty(name)! : name.startsWith('price-') ? { ...formOf(name.slice(6)), ...STONE, dark: false } : (forms as Record<string, Form>)[name] ?? lines.get(name) ?? forms.home;
+function lost(offset: number): Form {
+  return { ...forms.lost, view: [0, 0], boards: forms.lost.boards.map((b, i) => ({ ...b, x: b.x + (i % 2 ? 1 : -1) * offset * 7 })) };
+}
+export const formOf = (name: string): Form => name.startsWith('lost-') ? lost(Number(name.slice(5))) : name.includes('/') ? hang(name) : name.startsWith('wall-') && empty(name) ? empty(name)! : name.startsWith('price-') ? { ...formOf(name.slice(6)), ...STONE, dark: false } : (forms as Record<string, Form>)[name] ?? lines.get(name) ?? forms.home;

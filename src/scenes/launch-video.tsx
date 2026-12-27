@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
+import { Signature } from '@/app/studio/table/session';
 import { useStay } from '@/components/useStay';
 import { COLOURS, RATIOS, SCRIPT_LINES, WORDS_PER_SECOND, checkFit, cutFilm, readingSeconds, sampleHeadline, splitWords, type ColourId, type Decisions, type FilmPlan, type NuanceChoice } from '@/demos/launch-video/logic';
 import css from './launch-video.module.css';
@@ -57,6 +58,7 @@ function Film({ plan, t }: { plan: FilmPlan; t: number }) {
         {f.pace.phase === 'paused' && <text x={pad} y={h - pad - h * 0.12} fontSize={l.headlineSize * 0.8} fontWeight={500} fill={p.inkOnAccent}>It waits for a breath</text>}
       </>}
       {scene === 3 && <g opacity={f.close.cardOpacity} transform={`translate(${pad} ${h / 2}) scale(${f.close.cardScale})`}>
+        <g transform={`translate(${w * 0.28} ${-w * 0.24})`} color={p.inkOnAccent}><Signature width={w * 0.24} /></g>
         <Lens x={w * 0.09} y={-w * 0.17} r={w * 0.09} p={p} />
         <text fontSize={w * 0.135} fontWeight={600} letterSpacing="-0.035em" fill={p.inkOnAccent}><tspan x={-w * 0.006} y={w * 0.07}>Pocket</tspan><tspan x={-w * 0.006} y={w * 0.19}>Prompter</tspan></text>
         <text y={w * 0.19 + l.headlineSize * 1.5} fontSize={l.headlineSize * 0.72} fontWeight={500} opacity={f.close.detailOpacity} fill={p.inkOnAccent}>Your script, beside the lens</text>

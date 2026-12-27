@@ -15,3 +15,8 @@ test('damage, a person and unknown words go to a person', () => {
 });
 test('the unknown word is given back as it was typed', () => { const r = answer('Do you deliver to Canada?'); assert.deepEqual(r.kind === 'person' && r.about, ['Canada']); });
 test('empty input and an empty list', () => { assert.equal(text('  ?! '), 'empty'); assert.equal(text('Is the lamp back?', []), 'unknown'); });
+test('today qualifies stock questions as well as opening hours', () => {
+  assert.match(text('Do you have any lamps left today?'), /we have 6/);
+  assert.match(text('Any bowls today?'), /sold out/);
+  assert.match(text('Are you open today?'), /10 to 6/);
+});

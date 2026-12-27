@@ -25,7 +25,7 @@ export const samplePayout = `order,amount
 
 export function parsePayout(text: string): Row[] {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  if (/^order\s*,/i.test(lines[0] ?? '')) lines.shift();
+  if (/^order\s*,\s*amount$/i.test(lines[0] ?? '')) lines.shift();
   return lines.map((line) => {
     const m = line.match(/^#?(\d+)\s*,\s*\$?\s*(\d+(?:\.\d{1,2})?)$/);
     return m ? { order: m[1], amount: Number(m[2]) } : { bad: line };

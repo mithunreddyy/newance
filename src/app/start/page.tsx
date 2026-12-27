@@ -1,7 +1,8 @@
+import { preview } from '@/data/site';
 import Brief from './Brief';
 import { groups, services } from '@/data/services';
 
-export const metadata = { title: 'Start a project' };
+export const metadata = { title: 'Start a project', ...preview('start', 'Start a project with Newance. Three questions for your brief.') };
 
 export default async function Start({ searchParams }: { searchParams: Promise<{ service?: string }> }) {
   const { service } = await searchParams;

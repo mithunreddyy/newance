@@ -1,4 +1,6 @@
 'use client';
+import { remember } from '@/app/studio/table/session';
+import { keepNotes } from '@/app/start/notes';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { useStay } from '@/components/useStay';
@@ -58,7 +60,8 @@ export default function YourPage() {
     if (innerWidth <= 900) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
   function carry() {
-    try { sessionStorage.setItem('brief', ['On the page I have today:', ...said.map((n, i) => `${i + 1}. ${n.text.trim()}`)].join('\n')); } catch { /* storage is off: the brief opens empty */ }
+    remember({ picture: flatten(form).toDataURL('image/png') });
+    keepNotes(['On the page I have today:', ...said.map((n, i) => `${i + 1}. ${n.text.trim()}`)].join('\n'));
     router.push('/start');
   }
   const save = () => flatten(form).toBlob((b) => {

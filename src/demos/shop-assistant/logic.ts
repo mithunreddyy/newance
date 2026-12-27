@@ -23,7 +23,7 @@ const asks = {
 };
 const damage = ['chipped', 'chip', 'broken', 'broke', 'cracked', 'crack', 'damaged', 'scratched', 'faulty', 'wrong', 'missing', 'late', 'refund'];
 const human = ['person', 'human', 'someone', 'manager', 'complain', 'complaint', 'discount', 'cheaper'];
-const small = new Set('a an the is are was be do does did can could will would i you we it my your our me us of for to in on at and or if yet still please hi hello thanks thank how what when which there this that these those many with one ones shop store am today’s cm'.split(' '));
+const small = new Set('a an the is are was be do does did can could will would i you we it my your our me us of for to in on at and or if yet still please hi hello thanks thank how what when which there this that these those many with one ones shop store am today cm'.split(' '));
 const numbers: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
 const single = (w: string) => (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') && w !== 'brass' && w !== 'days' ? w.slice(0, -1) : w);
 
@@ -35,7 +35,8 @@ export function answer(question: string, list: Item[] = items): Reply {
   if (has(damage)) return { kind: 'person', reason: 'damage', about: words.filter((w) => damage.includes(w)) };
   if (has(human)) return { kind: 'person', reason: 'person', about: words.filter((w) => human.includes(w)) };
   const others = list.filter((i, k) => k !== at && i.words.some((w) => words.includes(w)));
-  const rule = rules.findIndex((r) => r.words.some((w) => words.includes(w))), item = list[at];
+  const item = list[at];
+  const rule = rules.findIndex((r) => r.words.some((w) => words.includes(w) && !(item && w === 'today')));
   const known = [...(item?.words ?? []), ...(rule >= 0 ? rules[rule].words : []), ...Object.values(asks).flat()];
   const strange = typed.filter((_, k) => { const w = words[k]; return !known.includes(w) && !small.has(w) && !Object.hasOwn(numbers, w) && !/^\d+$/.test(w); });
   if (strange.length || others.length || (!item && rule < 0)) return { kind: 'person', reason: 'unknown', about: strange };

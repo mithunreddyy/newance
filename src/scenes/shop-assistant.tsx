@@ -16,7 +16,7 @@ export default function ShopAssistant() {
   function ask(q: string) {
     if (!q.trim()) return;
     top.current = below.current!.getBoundingClientRect().top;
-    setTurns((t) => [...t.slice(-2), { id: Math.max(...t.map((x) => x.id)) + 1, q: q.trim() }]);
+    setTurns((t) => [...t, { id: t.length, q: q.trim() }]);
   }
   // The log can change height above the controls. Keep them where they were.
   useLayoutEffect(() => {

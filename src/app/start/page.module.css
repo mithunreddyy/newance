@@ -69,3 +69,20 @@
   .form .sheet label { font-size: 15pt; transition: none; }
   .form .sheets .sheet textarea:nth-child(n) { --rule: 2.5rem; position: static; height: auto; min-height: var(--rule); max-height: none; margin-top: 2mm; font-size: 1.375rem; field-sizing: content; overflow: visible; background: repeating-linear-gradient(transparent 0 calc(var(--rule) - 1.5px), var(--edge) calc(var(--rule) - 1.5px) var(--rule)); }
 }
+.extras { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.folder { width: min(100%,54rem); margin: 3rem auto; padding: clamp(1.5rem,5vw,4rem); background: var(--sheet); color: var(--ink); --press: var(--ink); --on-press: var(--bone); border-radius: var(--radius-l); box-shadow: 0 -9px var(--sage), 0 -16px var(--honey), 0 18px 35px -14px #18211d45; }
+.folder p { white-space: pre-wrap; overflow-wrap: anywhere; margin-block: 2rem; font-size: 1.25rem; }
+.folder p::first-line { font-weight: 600; }
+.folder img { display: block; width: 100%; margin-block: 2rem; break-inside: avoid; }
+.copied { font-size: .9375rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .folder { animation: file 400ms var(--ease); }
+  .copied { animation: duplicate 350ms var(--ease); }
+  @keyframes file { from { transform: translateY(2rem) rotate(-2deg); opacity: .2; } }
+  @keyframes duplicate { from { text-shadow: 0 1.4em #18211d55; transform: translateY(-.5em); } to { text-shadow: 0 0 transparent; transform: none; } }
+}
+@media print {
+  .page:has(.folder) .form, .extras { display: none; }
+  .folder { width: 100%; margin: 0; padding: 0; box-shadow: none; outline: none; animation: none; }
+  .folder img { max-height: 80vh; object-fit: contain; }
+}

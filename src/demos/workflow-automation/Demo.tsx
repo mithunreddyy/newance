@@ -11,9 +11,9 @@ export default function Demo() {
   const [text, setText] = useState(samplePayout);
   const [ran, setRan] = useState(false);
   const [miss, setMiss] = useState('');
-  const [done, setDone] = useState<Record<string, string>>({});
+  const [done, setDone] = useState<Record<number, string>>({});
   const { matched, nuances } = useMemo(() => reconcile(parsePayout(text)), [text]);
-  const waiting = nuances.filter((n) => !done[n.kind + n.order]);
+  const waiting = nuances.filter((_, i) => !done[i]);
   const open = waiting.length;
   const work = useStay<HTMLDivElement>(ran ? done : 'ask');
 
@@ -43,20 +43,20 @@ export default function Demo() {
           </p>
           <ul className={css.nuances}>
             {nuances.map((n, i) => {
-              const key = n.kind + n.order, now = n === waiting[0];
+              const now = n === waiting[0];
               const name = n.kind === 'unreadable' ? 'Unreadable line' : `Order ${n.order}`;
-              if (done[key]) return (
-                <li key={key + i} className={css.row}>
-                  <p>{name}: {done[key].toLowerCase()}</p>
-                  <button type="button" className="btn" aria-label={`Undo ${name}`} onClick={() => setDone(({ [key]: _, ...rest }) => rest)}>Undo</button>
+              if (done[i]) return (
+                <li key={i} className={css.row}>
+                  <p>{name}: {done[i].toLowerCase()}</p>
+                  <button type="button" className="btn" aria-label={`Undo ${name}`} onClick={() => setDone(({ [i]: _, ...rest }) => rest)}>Undo</button>
                 </li>
               );
-              if (!now) return <li key={key + i} className={css.row}><p>{name}</p></li>;
+              if (!now) return <li key={i} className={css.row}><p>{name}</p></li>;
               return (
-                <li key={key + i} data-now>
+                <li key={i} data-now>
                   <h3 className="waits">{name}{n.amount ? `, ${dollars(n.amount)}` : ''}</h3>
                   <p>{n.text}</p>
-                  <div className={css.choices}>{n.choices.map((c, j) => <button key={c} type="button" className={j ? 'btn' : 'btn decide'} onClick={() => setDone({ ...done, [key]: c })}>{c}</button>)}</div>
+                  <div className={css.choices}>{n.choices.map((c, j) => <button key={c} type="button" className={j ? 'btn' : 'btn decide'} onClick={() => setDone({ ...done, [i]: c })}>{c}</button>)}</div>
                 </li>
               );
             })}

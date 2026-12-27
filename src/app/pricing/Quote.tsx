@@ -1,5 +1,9 @@
 'use client';
 import Link from 'next/link';
+import { Scope } from '@/app/studio/table/Controls';
+import { scopeText } from '@/app/studio/table/project';
+import { useStudio } from '@/app/studio/table/session';
+import { keepNotes } from '@/app/start/notes';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
@@ -20,6 +24,7 @@ const grow = (n: number, extra = {}) => ({ '--grow': n, ...extra }) as CSSProper
 
 /** One sheet cut into twelve. A piece takes as much of it as it costs. Lift one out and the work stands in the gap. */
 export default function Quote({ first }: { first?: string }) {
+  const { job } = useStudio();
   const [open, setOpen] = useState(first), [notes, setNotes] = useState<Record<string, string>>({});
   const router = useRouter(), spot = useRef<HTMLDivElement>(null);
 
@@ -42,7 +47,8 @@ export default function Quote({ first }: { first?: string }) {
   function carry(e: FormEvent, slug: string, asks: string[]) {
     e.preventDefault();
     const text = asks.flatMap((p) => (notes[slug + p]?.trim() ? `${p}: ${notes[slug + p].trim()}` : [])).join('\n');
-    try { if (text) sessionStorage.setItem('brief', text); } catch { /* storage is off: the brief opens empty */ }
+    const include = slug === 'website' && (job.pages > 1 || job.features.length > 0);
+    keepNotes(include ? [scopeText(job), text].filter(Boolean).join('\n') : text);
     router.push(`/start?service=${slug}`);
   }
 
@@ -58,8 +64,9 @@ export default function Quote({ first }: { first?: string }) {
         {out && (
           <div className={css.gap}>
             <div className={css.spot} data-spot ref={spot} />
-            <form className={css.paper} action="/start" onSubmit={(e) => carry(e, slug, s.price)} data-solid>
+            <form id="pricing-brief" className={css.paper} action="/start" onSubmit={(e) => carry(e, slug, s.price)} data-solid>
               <p>That is where it starts. Three things change&nbsp;it.</p>
+              {slug === 'website' && <details><summary>Build a picture of the site</summary><Scope preview /></details>}
               {s.price.map((p) => <label key={p}>{p}<textarea className="ruled" rows={1} value={notes[slug + p] ?? ''} onChange={(e) => setNotes({ ...notes, [slug + p]: e.target.value })} /></label>)}
               <div><button className="btn decide">Put this in a brief</button><Link href={`/services/${slug}`}>See what you&nbsp;get</Link></div>
             </form>
@@ -82,7 +89,7 @@ export default function Quote({ first }: { first?: string }) {
           </div>
         ))}
       </div>
-      <p className={css.foot}>Prices are in US dollars. Hosting and other companies’ fees are separate. Growth and Evolution have no set price yet. <Link href="/start?service=growth">Tell us what you&nbsp;need</Link>.</p>
+      <p className={css.foot}>Prices are in US dollars. Hosting and other companies’ fees are separate. Growth and Evolution have no set price yet. <Link href="/start">Tell us what you&nbsp;need</Link>.</p>
     </div>
   );
 }
