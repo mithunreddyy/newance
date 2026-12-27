@@ -1,0 +1,20 @@
+.screens { display: grid; grid-template-columns: 1.15fr 1fr 1fr; align-items: end; gap: 14px; margin-top: 1rem; }
+.screen { display: grid; gap: 0.5rem; min-width: 0; padding: clamp(1.1rem, 2.2cqi, 2rem); border-radius: var(--radius-l); background: var(--sheet); box-shadow: 0 30px 50px -26px rgb(24 33 29 / 0.55); }
+.screen:nth-child(2) { background: var(--sage); }
+.screen:nth-child(3) { background: var(--honey); }
+.screen h3 { font-size: clamp(1.75rem, 3cqi, 2.625rem); font-weight: 600; font-stretch: 91%; line-height: 1; letter-spacing: -0.03em; }
+.screen p { margin-bottom: 0.5rem; }
+.one { display: grid; gap: 0.25rem; }
+/* The buttons change shape in the open, nearest first. That is the whole point of the sample. */
+.one button { width: 100%; padding: 0 1rem; border: 0; color: #fff; transition: height 400ms var(--ease), border-radius 400ms var(--ease), background-color 300ms ease-out, scale 150ms ease-out; }
+.one button:active { scale: 0.97; }
+.one button:focus-visible { outline-color: var(--ink); outline-offset: 2px; }
+.one small { font-variant-numeric: tabular-nums; }
+.one b { font-weight: 700; }
+.one[data-asked] { margin: 0 -8px; padding: 8px 8px 4px; border-radius: var(--radius); background: var(--flame); }
+.ask { display: grid; justify-content: end; margin-top: 14px; }
+@container (max-width: 760px) {
+  .screens { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .screen { border-radius: var(--radius); }
+  .ask { justify-content: stretch; }
+}

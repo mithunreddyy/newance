@@ -1,0 +1,8 @@
+.canvas, .shade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.shade { translate: clamp(8px, 1.8vw, 26px) clamp(12px, 2.4vw, 36px); opacity: 0.5; }
+.hit { position: relative; height: 100%; border-radius: var(--radius); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.hit:active { cursor: grabbing; }
+h2.news { max-width: 24em; font-size: clamp(1.5rem, 1rem + 1.9vw, 2.9rem); font-weight: 300; line-height: 1; }
+.news b { font-weight: 600; }
+.news span { display: inline-block; margin-right: 0.45em; }
+@media (max-height: 480px) { h2.news { font-size: 1.25rem; } }

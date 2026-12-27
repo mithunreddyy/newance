@@ -1,0 +1,10 @@
+.word { position: relative; display: grid; align-items: center; height: 100%; }
+.word > div { min-height: 0; height: 100%; }
+.word svg { display: block; width: 100%; height: 100%; fill: rgb(253 252 246 / 0.5); stroke: var(--ink); stroke-width: 3; stroke-dasharray: 14 10; }
+.note { position: absolute; right: 4%; bottom: 6%; padding: 1.1rem 1.4rem; border-radius: var(--radius-s); background: var(--flame); font-size: clamp(1.25rem, 2vw, 2rem); font-weight: 600; line-height: 1.02; letter-spacing: -0.02em; box-shadow: 0 1px 2px rgb(24 33 29 / 0.16), 0 16px 26px -8px rgb(24 33 29 / 0.4); }
+.tall.tall { display: none; }
+@media (max-aspect-ratio: 1) {
+  .wide.wide { display: none; }
+  .tall.tall { display: grid; grid-template-rows: 1.25fr 1fr; gap: 0.75rem; }
+  .word svg { stroke-width: 2; stroke-dasharray: 9 7; }
+}

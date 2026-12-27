@@ -7,7 +7,7 @@ import { Mark } from './Mark';
 import { Price } from './Price';
 import css from './Header.module.css';
 
-const pages = [['/services', 'Services'], ['/pricing', 'Pricing'], ['/about', 'Studio']];
+const pages = [['/services', 'Services'], ['/pricing', 'Pricing'], ['/studio', 'Studio'], ['/about', 'About']];
 
 /** Cards hanging from the top edge, the way the name stands on the bottom one. The page you are on is pulled down. One more card names the work in front of you, and Start takes it along. */
 export function Header() {

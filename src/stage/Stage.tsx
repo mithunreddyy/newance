@@ -74,8 +74,8 @@ export function Stage() {
         engine.place(p, !placed); engine.lift((2 / tall) * away, (inPage || enters) && changed && placed); placed = true; engine.go(name);
         // Lined up while its scene is centred, or its own space is. The first one is lined up before you scroll.
         const off = 'first' in el.dataset ? Math.min(0, r.top) : inPage ? r.top + tall * (0.5 - p.y / 2) - innerHeight * 0.42 : r.top + r.height / 2 - mid;
-        // A room opens less, so its name can be read wherever you stop.
-        engine.sweep(el.querySelector('form[data-solid]') || over ? 0 : Math.max(-0.7, Math.min(0.7, (off / innerHeight) * ('room' in el.dataset ? 0.6 : 1))));
+        // A room opens less, so its name can be read wherever you stop. Less again on a phone, where the letters are half the size and hang just as far apart.
+        engine.sweep(el.querySelector('form[data-solid]') || over ? 0 : Math.max(-0.7, Math.min(0.7, (off / innerHeight) * ('room' in el.dataset ? (phone ? 0.1 : 0.2) : 1))));
       } else { flat(c, name, p); root.style.setProperty('--ground', formOf(name).ground); root.toggleAttribute('data-dark', !!formOf(name).dark); }
       root.dataset.stage = engine ? (calm.matches ? 'calm' : 'on') : 'flat';
     };

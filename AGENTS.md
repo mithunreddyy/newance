@@ -12,8 +12,13 @@ src/app/services/[slug]/    one page for all twelve services
 src/app/OneLine.tsx         draw one line on the home page, and it becomes six pieces
 src/stage/                  the 3D stage: forms (the pictures, painted on boards), engine (WebGL), Stage, Scene and Big, Walk (see it from the side)
 src/components/             Header, Chrome (footer), cards and Mark (logo), Price, DemoFrame, useStay (keeps keyboard focus)
+src/app/studio/             the Studio page: six screens, each a thing made of letters
+src/app/about/              the About page: one long table with one job on it, start to finish
+src/app/start/              the brief, on three sheets
 src/app/your-page/          bring a picture of your page, mark it, and it stands on the stage
-src/scenes/                 working samples for the website, animation and AI agents services
+src/scenes/                 working samples for every service except automations, and Room, the coloured room new samples stand in
+src/scenes/Moment.tsx       the frame for a full-screen thing to play with: Pull, Slit, Wheels and Ripple
+src/demos/letters.ts        our font’s letters as outlines, for the moments
 src/data/services.ts        services, prices, copy
 src/data/site.ts            the site's address and link previews
 src/demos/<sample>/         logic.ts, logic.test.ts, Demo.tsx, Demo.module.css

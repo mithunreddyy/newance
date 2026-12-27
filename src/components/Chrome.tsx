@@ -3,12 +3,12 @@ import { CARD, cards } from './cards';
 import css from './Chrome.module.css';
 
 const words = [
-  <p key="what" className={css.what}>Independent design and technology studio.</p>,
-  ...[['/services', 'Services'], ['/pricing', 'Pricing'], ['/about', 'Studio'], ['/your-page', 'Your page'], ['/start', 'Start a project']].map(([href, name]) => <Link key={href} href={href}>{name}</Link>),
+  <Link key="what" href="/about" className={css.what}>About our independent design and technology&nbsp;studio</Link>,
+  ...[['/services', 'Services'], ['/pricing', 'Pricing'], ['/studio', 'Studio'], ['/your-page', 'Your page'], ['/start', 'Start a project']].map(([href, name]) => <Link key={href} href={href}>{name}</Link>),
   <p key="note" className={css.note}>The businesses, names and numbers in our samples are made up. The working parts are&nbsp;real.</p>,
 ];
 
-/** The logo is the footer. Seven cards stand level across the page, and five of them are the way back in. */
+/** The logo is the footer. Seven cards stand level across the page, and six of them are the way back in. */
 export function Footer() {
   return (
     <footer className={css.footer} data-solid>

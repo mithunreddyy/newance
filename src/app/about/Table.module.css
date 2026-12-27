@@ -1,0 +1,126 @@
+/* By default the table runs down the page. --u is a hundredth of its width. */
+.outer { --u: calc(min(100vw - 2.75rem, 58rem) / 100); padding: 5.5rem 0.625rem 2.5rem; color: var(--bone); overflow-x: clip; }
+.table { position: relative; display: grid; gap: clamp(5rem, 14vw, 8rem); padding: clamp(2.5rem, 8vw, 5rem) 0.75rem; border-radius: var(--radius-l); background: radial-gradient(120% 60rem at 20% 0, #2c4a3e, transparent) var(--pine); box-shadow: inset 0 0 0 1px rgb(243 241 234 / 0.07), 0 2px 3px rgb(24 33 29 / 0.3), 0 30px 50px -18px rgb(24 33 29 / 0.55); }
+.stop { position: relative; width: calc(100 * var(--u)); margin-inline: auto; }
+.stop h1 { font-size: clamp(3.5rem, calc(20 * var(--u)), 9rem); }
+.stop h2 { font-size: clamp(2.5rem, calc(12 * var(--u)), 6rem); }
+.cord { display: none; }
+.lead, .how, .foot p, .judge p { font-size: 1.1875rem; line-height: 1.4; }
+.lead { margin-top: 1.75rem; max-width: 26em; }
+.how { margin-top: 1rem; }
+.plain { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-height: 48px; padding: 0.5rem 1.15rem; border: 1.5px solid rgb(243 241 234 / 0.6); border-radius: var(--radius-s); background: none; color: var(--bone); font-weight: 600; line-height: 1.2; text-decoration: none; touch-action: manipulation; transition: background-color 150ms ease-out, color 150ms ease-out, scale 150ms ease-out; }
+.plain:active:not(:disabled) { scale: 0.96; }
+.plain:disabled { opacity: 0.45; cursor: default; }
+@media (hover: hover) { .plain:hover:not(:disabled) { background: var(--bone); color: var(--ink); } }
+
+.note { width: calc(68 * var(--u)); margin: 2.75rem 0 0 auto; padding: calc(7 * var(--u)) calc(6 * var(--u)); background: var(--sheet); color: var(--ink); rotate: 3deg; box-shadow: 0 1px 1px rgb(10 14 12 / 0.4), 0 14px 22px -8px rgb(10 14 12 / 0.6); }
+.note blockquote { margin: 0; font-size: calc(8.4 * var(--u)); font-weight: 500; line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+.note figcaption { margin-top: calc(6 * var(--u)); font-size: 1rem; color: var(--soft); }
+
+/* Three dropped pages. The sheet’s own width sizes everything printed on it. */
+.pile { position: relative; height: calc(128 * var(--u)); margin: 1.5rem 0; }
+.draft { position: absolute; width: calc(76 * var(--u)); aspect-ratio: 4 / 3; padding: 0; border: 0; background: none; color: var(--ink); text-align: start; container-type: inline-size; translate: var(--x) var(--y); rotate: var(--tilt); perspective: 1400px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.draft:active { cursor: grabbing; }
+.draft:focus-visible { outline: 3px solid var(--bone); }
+.draft:nth-child(1) { left: 1%; top: 2%; --tilt: -3deg; }
+.draft:nth-child(2) { left: 22%; top: 29%; --tilt: 2.5deg; }
+.draft:nth-child(3) { left: 4%; top: 53%; --tilt: -1.5deg; }
+.turner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 520ms var(--ease); }
+[data-turned] > .turner { transform: rotateY(180deg); }
+.front, .back { position: absolute; inset: 0; overflow: hidden; border-radius: 4px; background: var(--sheet); backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 1px 2px rgb(10 14 12 / 0.4), 0 16px 26px -10px rgb(10 14 12 / 0.6); }
+.back { display: flex; align-items: center; padding: 9cqw; background: var(--honey); font-size: 8.6cqw; font-weight: 600; font-stretch: 92%; line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; transform: rotateY(180deg); }
+.front > div { position: absolute; inset: 0; padding: 4cqw; font-size: 2.6cqw; line-height: 1.2; }
+.front p { font-weight: 600; font-stretch: 92%; letter-spacing: -0.035em; line-height: 0.86; }
+.front i { background: url('/room/day-1650.webp') 50% 91% / auto 157% #cfd3cd; }
+.twelve > span { float: right; }
+.twelve > div { position: absolute; inset: 11cqw 4cqw 4cqw; display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.4cqw; }
+.only p { position: absolute; inset: auto 4cqw 5cqw; max-width: none; font-size: 21cqw; }
+.only { background: var(--haze); }
+.sale { background: var(--tan); }
+.sale p { position: absolute; left: 4cqw; top: 15cqw; font-size: 27cqw; }
+.sale span { position: absolute; left: 4cqw; bottom: 4cqw; font-size: 3.4cqw; font-weight: 500; }
+.sale i { position: absolute; inset: 0 0 0 64%; }
+
+/* The old page, and the finished one. */
+.page { position: relative; height: calc(112 * var(--u)); margin: 1.75rem 0 1.25rem; border-radius: 10px; box-shadow: 0 1px 2px rgb(10 14 12 / 0.4), 0 20px 34px -12px rgb(10 14 12 / 0.7); user-select: none; -webkit-user-select: none; }
+.page > [role='img'], .page > [aria-hidden] { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.night { opacity: 0; transition: opacity 420ms ease-out; }
+[data-lit] > .night { opacity: 1; }
+.foot, .judge { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; }
+.foot p { flex: 1 1 12em; font-weight: 500; }
+
+.look .page { cursor: crosshair; }
+.glass { --wide: 0.44; position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: calc(var(--wide) * 100%); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; corner-shape: round; cursor: grab; touch-action: none; transition: left 600ms var(--ease), top 600ms var(--ease); }
+.glass[data-held] { cursor: grabbing; }
+.glass[data-held], .glass[data-held] .big { transition: none; }
+.glass:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+/* The handle */
+.glass::before { content: ''; position: absolute; left: 50%; top: 50%; width: 92%; height: 9%; rotate: 48deg; transform-origin: 0 50%; border-radius: 99px; corner-shape: round; background: linear-gradient(#36453e, var(--ink) 60%); box-shadow: 0 10px 14px -4px rgb(10 14 12 / 0.6); margin-top: -4.5%; }
+.lens { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; corner-shape: round; background: #cfd3cd; }
+.lens::after { content: ''; position: absolute; inset: 0; border-radius: 50%; corner-shape: round; box-shadow: inset 0 0 0 calc(1.1 * var(--u)) var(--ink), inset 0 0 0 calc(1.35 * var(--u)) rgb(255 255 255 / 0.5), inset 0 calc(2 * var(--u)) calc(4 * var(--u)) rgb(10 14 12 / 0.25); }
+/* The same page at the same size, then made bigger, so it lines up with what is under the glass. */
+.big { position: absolute; left: 50%; top: 50%; width: calc(100% / var(--wide)); height: var(--tall); transform-origin: 0 0; transform: scale(1.9) translate(calc(var(--x) * -100%), calc(var(--y) * -100%)); transition: transform 600ms var(--ease); }
+.look { --tall: calc(112 * var(--u)); }
+.tag { position: absolute; left: 50%; top: 25%; translate: -50% 0; padding: 0.1em 0.5em 0.15em; border-radius: 4px; background: var(--flame); color: var(--ink); font-size: calc(2.7 * var(--u)); font-weight: 700; line-height: 1.2; }
+
+/* A switch on the lamp’s cord. */
+.switch { display: inline-flex; align-items: center; gap: 0.9rem; min-height: 60px; margin-bottom: 1.5rem; padding: 0.4rem 1.4rem 0.4rem 0.5rem; border: 0; border-radius: 99px; corner-shape: round; background: var(--bone); color: var(--ink); font-size: 1.1875rem; font-weight: 600; box-shadow: 0 1px 2px rgb(10 14 12 / 0.5), 0 10px 18px -8px rgb(10 14 12 / 0.7); touch-action: manipulation; }
+.switch i { display: flex; width: 5rem; height: 2.75rem; padding: 0.25rem; border-radius: 99px; corner-shape: round; background: var(--edge); transition: background-color 200ms ease-out; }
+.switch i::before { content: ''; width: 2.25rem; border-radius: 50%; corner-shape: round; background: var(--sheet); box-shadow: 0 1px 3px rgb(10 14 12 / 0.5); transition: translate 200ms var(--ease); }
+.switch span::after { content: ' off'; }
+.switch[aria-pressed='true'] i { background: var(--ink); }
+.switch[aria-pressed='true'] i::before { translate: 2.25rem 0; }
+.switch[aria-pressed='true'] span::after { content: ' on'; }
+
+.yours { display: grid; justify-items: start; gap: 1rem; padding: clamp(1.75rem, 7vw, 4rem) clamp(1.25rem, 6vw, 3.5rem); border-radius: 4px; background: var(--sheet); color: var(--ink); box-shadow: 0 1px 2px rgb(10 14 12 / 0.4), 0 20px 34px -12px rgb(10 14 12 / 0.7); }
+.yours label { margin-top: 1rem; font-size: 1.1875rem; }
+.yours textarea { max-height: calc(var(--rule) * 5); overflow-y: auto; }
+.yours p { color: var(--soft); }
+
+/* Room for it: the table is as tall as the window and goes by sideways. --u is an 88th of its height. The same query is in Table.tsx. */
+@media (min-width: 1001px) and (min-height: 600px) and (min-aspect-ratio: 5/4) and (prefers-reduced-motion: no-preference) {
+  .outer { --u: calc((96svh - 4.75rem) / 88); --long: calc(610 * var(--u) + 2 * var(--gutter)); height: calc(var(--long) - 100vw + 100svh); padding: 0; overflow-x: visible; }
+  .window { position: sticky; top: 0; height: 100svh; overflow: clip; }
+  .table { position: absolute; left: var(--gutter); top: 4.75rem; display: block; width: calc(610 * var(--u)); height: calc(88 * var(--u)); padding: 0; border-radius: calc(4 * var(--u)); background: linear-gradient(100deg, #2c4a3e, var(--pine) 22% 70%, #1b3028); will-change: transform; }
+  .cord { position: absolute; inset: 0; display: block; width: 100%; height: 100%; fill: none; stroke: #101815; stroke-width: 0.9; stroke-linecap: round; filter: drop-shadow(0 0.5px 0.4px rgb(0 0 0 / 0.5)); }
+  .stop { position: absolute; top: 0; height: 100%; margin: 0; }
+  .stop h1 { font-size: calc(19 * var(--u)); }
+  .stop h2 { position: absolute; left: 0; top: calc(6 * var(--u)); font-size: calc(9 * var(--u)); white-space: nowrap; }
+  .lead, .how, .foot p, .judge p { font-size: clamp(1rem, calc(2.2 * var(--u)), 1.5rem); line-height: 1.35; }
+
+  .open { left: calc(6 * var(--u)); width: calc(112 * var(--u)); }
+  .open h1 { position: absolute; left: 0; top: calc(8 * var(--u)); }
+  .lead { position: absolute; left: 0; bottom: calc(7 * var(--u)); width: calc(58 * var(--u)); margin: 0; }
+  .note { position: absolute; left: calc(74 * var(--u)); top: calc(20 * var(--u)); width: calc(36 * var(--u)); margin: 0; padding: calc(4 * var(--u)); rotate: 5deg; }
+  .note blockquote { font-size: calc(5.4 * var(--u)); }
+  .note figcaption { margin-top: calc(6 * var(--u)); font-size: max(0.875rem, calc(1.8 * var(--u))); }
+
+  .drafts { left: calc(130 * var(--u)); width: calc(126 * var(--u)); }
+  .how { position: absolute; left: 0; bottom: calc(7 * var(--u)); margin: 0; }
+  .pile { position: absolute; inset: calc(17 * var(--u)) 0 calc(14 * var(--u)); height: auto; margin: 0; }
+  .draft { width: calc(54 * var(--u)); }
+  .draft:nth-child(1) { left: 1%; top: 6%; }
+  .draft:nth-child(2) { left: 29%; top: 21%; }
+  .draft:nth-child(3) { left: 55%; top: 8%; --tilt: -2deg; }
+  .drafts > .plain { position: absolute; right: 0; bottom: calc(5 * var(--u)); }
+
+  .page { position: absolute; left: 0; top: calc(17 * var(--u)); width: 100%; height: calc(57 * var(--u)); margin: 0; }
+  .look { left: calc(272 * var(--u)); width: calc(98 * var(--u)); --tall: calc(57 * var(--u)); }
+  .foot { position: absolute; inset: auto 0 calc(4.5 * var(--u)); flex-wrap: nowrap; }
+  .foot p { font-size: clamp(1.125rem, calc(2.7 * var(--u)), 1.75rem); }
+  .glass { --wide: 0.3; }
+  .lens::after { box-shadow: inset 0 0 0 calc(0.9 * var(--u)) var(--ink), inset 0 0 0 calc(1.1 * var(--u)) rgb(255 255 255 / 0.5), inset 0 var(--u) calc(3 * var(--u)) rgb(10 14 12 / 0.25); }
+  .tag { font-size: calc(1.8 * var(--u)); }
+
+  .done { left: calc(388 * var(--u)); width: calc(98 * var(--u)); }
+  .switch { position: absolute; left: calc(6 * var(--u)); bottom: calc(6 * var(--u)); translate: 0 50%; margin: 0; }
+  .judge { position: absolute; left: calc(36 * var(--u)); right: 0; bottom: calc(6 * var(--u)); translate: 0 50%; flex-wrap: nowrap; }
+  .judge p { font-size: clamp(0.9375rem, calc(1.8 * var(--u)), 1.25rem); }
+
+  .yours { left: calc(506 * var(--u)); top: calc(9 * var(--u)); width: calc(94 * var(--u)); height: calc(70 * var(--u)); align-content: center; gap: calc(2 * var(--u)); padding: calc(6 * var(--u)); rotate: -1deg; }
+  .yours h2 { position: static; }
+  .yours label { margin-top: calc(3 * var(--u)); }
+  .yours textarea { max-height: calc(var(--rule) * 3); }
+}
+@media (prefers-reduced-motion: reduce) { .turner, .night, .glass, .big, .switch i, .switch i::before { transition: none; } }
+@media (forced-colors: active) { .front, .back, .page, .note, .yours, .switch { border: 1px solid; } .tag, .switch i { forced-color-adjust: none; } }

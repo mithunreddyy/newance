@@ -1,0 +1,64 @@
+.desks { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) clamp(11.5rem, 21cqi, 19rem) minmax(0, 1fr); align-items: center; }
+.desk { display: grid; gap: 1.1rem; min-width: 0; margin: 0; padding: clamp(1.125rem, 2.4cqi, 2.25rem); border: 0; border-radius: var(--radius-l); background: var(--sheet); box-shadow: 0 30px 50px -26px rgb(24 33 29 / 0.55); transition: transform 450ms var(--ease); }
+.desk:nth-of-type(2) { grid-column: 3; }
+/* Cut loose, each sheet hangs a little out of true. */
+.desks[data-cut] .desk:nth-of-type(1) { transform: rotate(-1.4deg); }
+.desks[data-cut] .desk:nth-of-type(2) { transform: rotate(1.4deg); }
+.desk h3 { font-size: clamp(1.75rem, 3.2cqi, 2.75rem); font-weight: 600; font-stretch: 92%; line-height: 1; letter-spacing: -0.025em; }
+.desk h3 span { display: block; margin-bottom: 0.4rem; color: var(--soft); font-size: 1rem; font-weight: 400; font-stretch: 100%; letter-spacing: 0; }
+.desk p, .desk label { display: block; margin-bottom: 0.4rem; font-weight: 600; }
+.desk :is(p, label) span { color: var(--soft); font-weight: 400; }
+.days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.375rem; }
+.days button, .count { min-height: 50px; padding: 0; border: 0; border-radius: var(--radius-s); background: var(--wash); font-weight: 600; }
+.days button { transition: scale 150ms ease-out, background-color 150ms ease-out; }
+.days button[aria-pressed='true'] { background: var(--pine); color: var(--bone); }
+.count { display: grid; grid-template-columns: 50px minmax(0, 1fr) 50px; align-items: center; text-align: center; }
+.count output { font-size: 1.375rem; font-variant-numeric: tabular-nums; }
+.count button { height: 50px; padding: 0; border: 0; border-radius: var(--radius-s); background: none; font-size: 1.375rem; }
+.count button:disabled { color: var(--soft); cursor: not-allowed; }
+.desk button:not(:disabled):active { scale: 0.96; }
+.desk input { width: 100%; min-height: 50px; padding: 0 0.9rem; border: 1.5px solid var(--edge); border-radius: var(--radius-s); background: transparent; }
+
+.wire { position: relative; grid-row: 1; grid-column: 2; display: grid; place-items: center; align-self: stretch; }
+.wire::before, .wire::after { content: ''; position: absolute; top: calc(50% - 2px); width: 50%; height: 4px; background: var(--ink); transition: transform 350ms var(--ease); }
+.wire::before { inset-inline-start: 0; transform-origin: left; }
+.wire::after { inset-inline-end: 0; transform-origin: right; }
+.desks[data-cut] .wire::before, .desks[data-cut] .wire::after { transform: scaleX(0.16); }
+.plug { z-index: 1; }
+/* A change crossing from one desk to the other. */
+.slip { --way: 1; position: absolute; top: calc(50% - 0.8rem); inset-inline-start: calc(50% - 0.65rem); width: 1.3rem; height: 1.6rem; border-radius: 5px; background: var(--sheet); box-shadow: 0 4px 10px -3px rgb(24 33 29 / 0.6); opacity: 0; animation: cross 520ms cubic-bezier(0.77, 0, 0.175, 1); }
+.slip[data-from='1'] { --way: -1; }
+@keyframes cross {
+  0% { opacity: 1; transform: translateX(calc(var(--way) * -9.5cqi)); }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(calc(var(--way) * 9.5cqi)); }
+}
+/* Orange, because a person is needed. */
+.ask { z-index: 1; display: grid; gap: 0.5rem; width: calc(100% + 2rem); margin-inline: -1rem; padding: 1.25rem; border-radius: var(--radius); background: var(--flame); box-shadow: 0 30px 50px -26px rgb(24 33 29 / 0.7); transition: opacity 200ms ease-out, transform 250ms var(--ease); }
+@starting-style { .ask { opacity: 0; transform: scale(0.95); } }
+.ask h3 { margin-bottom: 0.35rem; font-size: clamp(1.375rem, 2.3cqi, 2rem); font-weight: 600; font-stretch: 92%; line-height: 1; letter-spacing: -0.025em; }
+.ask button { display: grid; min-height: 58px; padding: 0.5rem 1rem; border: 0; border-radius: var(--radius-s); background: var(--ink); color: var(--bone); line-height: 1.2; text-align: start; overflow-wrap: anywhere; transition: scale 150ms ease-out; }
+.ask button:active { scale: 0.97; }
+.ask b { font-weight: 600; }
+.ask button span:last-child { color: var(--sage); font-size: 0.9375rem; }
+@media (hover: hover) {
+  .days button:not(:disabled, [aria-pressed='true']):hover, .count button:not(:disabled):hover { background: var(--line); }
+}
+@container (max-width: 760px) {
+  .desks { grid-template-columns: minmax(0, 1fr); }
+  .desk, .desk:nth-of-type(2), .wire { grid-column: 1; grid-row: auto; }
+  .desk { gap: 0.75rem; }
+  .desk h3 span { display: inline; margin-inline-end: 0.5rem; }
+  .desk:nth-of-type(1) { order: 1; } .wire { order: 2; } .desk:nth-of-type(2) { order: 3; }
+  .wire { min-height: 6rem; }
+  .wire::before, .wire::after { inset-inline: calc(50% - 2px) auto; width: 4px; height: 50%; }
+  .wire::before { top: 0; transform-origin: top; } .wire::after { top: auto; bottom: 0; transform-origin: bottom; }
+  .desks[data-cut] .wire::before, .desks[data-cut] .wire::after { transform: scaleY(0.16); }
+  .ask { width: 100%; margin: 0.625rem 0; }
+  .slip { animation-name: drop; }
+}
+@keyframes drop {
+  0% { opacity: 1; transform: translateY(calc(var(--way) * -3rem)); }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(calc(var(--way) * 3rem)); }
+}

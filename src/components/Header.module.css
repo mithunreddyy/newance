@@ -7,6 +7,7 @@
 .header nav .card:nth-child(1) { --fill: var(--sage); }
 .header nav .card:nth-child(2) { --fill: var(--honey); }
 .header nav .card:nth-child(3) { --fill: var(--sheet); }
+.header nav .card:nth-child(4) { --fill: var(--tan); }
 .header .start { flex-shrink: 0; --fill: var(--ink); color: var(--bone); font-weight: 600; box-shadow: 0 0 0 1px rgb(243 241 234 / 0.16), 0 10px 22px -12px rgb(24 33 29 / 0.4); }
 .header .card[aria-current] { transform: none; font-weight: 700; }
 .header .card:focus-visible { transform: none; outline-offset: -5px; }
@@ -22,6 +23,7 @@
 .header .card:active { transform: none; }
 @media (max-width: 1160px) { .now { display: none; } }
 @media (max-width: 960px) { .header { --show: 3rem; } .card { padding-inline: 0.875rem; } }
+@media (max-width: 860px) { .card { padding-inline: 0.625rem; } .start span { display: none; } }
 @media (max-width: 760px) {
   .header { --show: 3.25rem; --pull: 0.625rem; inset-inline: 0.625rem; gap: 0.25rem; }
   .home { margin: 0; }
@@ -30,5 +32,8 @@
   .start { padding-inline: 1rem; }
   .start span { display: none; }
 }
+/* Five cards and the first letter of the name. On the narrowest phones About is in the footer only. */
+@media (max-width: 440px) { .header .card { font-size: 0.9375rem; } .header nav .card { padding-inline: 0; } .header .start { padding-inline: 0.625rem; } }
+@media (max-width: 374px) { .header nav .card:nth-child(4) { display: none; } }
 @media (max-width: 350px) { .header .card { font-size: 0.9375rem; } .header nav .card { padding-inline: 0; } .start { padding-inline: 0.625rem; } }
 @media (forced-colors: active) { .card { border: 1px solid; } .header [aria-current] { text-decoration: underline; } }

@@ -8,8 +8,8 @@ export const deck = {
   c: 'M35.2 92.2Q27.8 89.1 23 83.5Q18.3 77.9 16 70.6Q13.8 63.3 13.8 55Q13.8 46.6 16 39.1Q18.3 31.6 23 25.7Q27.6 19.7 35 16.4Q42.3 13.1 52.5 13.1Q64.6 13.1 72.1 17.6Q79.6 22.2 82.7 29.4Q85.8 36.7 84.7 45.1L65.6 46.7Q65.8 41.2 64.2 37.6Q62.6 34 59.5 32.2Q56.4 30.4 52.2 30.4Q48.5 30.4 45.5 31.7Q42.5 33.1 40.4 36Q38.2 38.8 37.1 43.3Q35.9 47.7 35.9 53.9Q35.9 61.9 37.9 67.5Q39.9 73.1 43.8 76Q47.7 78.8 53.2 78.8Q59 78.8 62.1 76.1Q65.2 73.4 66.3 69.1Q67.4 64.9 66.9 60.6L87.2 61.6Q88 68.2 86.4 74.3Q84.8 80.4 80.6 85.2Q76.3 89.9 69.4 92.6Q62.6 95.3 52.9 95.3Q42.6 95.3 35.2 92.2Z',
 };
 
-/** A closed card is 106 high and stands on the baseline. Pulled right up, it is 100 higher. */
-export const CARD = 106, LIFT = 100, WIDTH = 736;
+/** Each card is 106 high, and all seven together are 736 wide. */
+export const CARD = 106, WIDTH = 736;
 
 const seven: [keyof typeof deck, string, string, string][] = [
   ['n', '#21392f', '#fbfaf6', 'M27 133.2V190.8L78.8 162z'],

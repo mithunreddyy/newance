@@ -24,12 +24,13 @@
   .spot { display: block; height: clamp(15rem, 40svh, 23rem); }
   .scene[data-first] .hold { padding-top: 5.25rem; }
   .scene[data-first] .spot { height: clamp(14rem, 34svh, 20rem); }
-  .scene[data-form='mark'] .spot { height: clamp(10rem, 25svh, 14rem); } /* the name is wide and low */
-  .words { width: 100%; gap: 0.875rem; }
+  .words { grid-template-columns: minmax(0, 1fr); width: 100%; gap: 0.875rem; }
   :global(html[data-stage]) .scene:not([data-active]) .big span { font-weight: 600; transform: none; }
   .words p { max-width: 21em; }
   .big { --room: calc(100vw - 2 * var(--gutter)); font-size: clamp(2.25rem, min(var(--room) / (var(--n) * 0.5), 38svh / (var(--l) * 0.9)), 7rem); }
   .words :global(.btn) { min-height: 52px; }
+  /* Sized to fit on one line each. If you set wider letters, they wrap and stay on the screen. */
+  .big span { white-space: normal; }
   /* Everything is on screen as you scroll, so the words follow the ground, whichever scene owns it. */
   :global(html[data-stage]) .words { opacity: 1; color: var(--ink); --press: var(--ink); --on-press: var(--bone); transition: color 200ms ease-out; }
   :global(html[data-stage][data-dark]) .words { color: var(--bone); --press: var(--bone); --on-press: var(--ink); }

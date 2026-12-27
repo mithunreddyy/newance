@@ -13,3 +13,8 @@
   .wall { aspect-ratio: 780 / 1040; max-height: 74svh; }
   .wall h1 { font-size: 21vw; }
 }
+/* A phone on its side: the whole headline first, then the words. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .hero { grid-template-rows: auto; height: auto; padding-top: 4.5rem; }
+  .wall { height: calc(100svh - 5.5rem); }
+}

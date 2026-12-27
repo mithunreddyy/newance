@@ -1,4 +1,4 @@
-import { CARD, LIFT, WIDTH, cards, deck } from '@/components/cards';
+import { deck } from '@/components/cards';
 import type { Line } from './line';
 import { CARD as NOTE, onLeft, settle, type Note } from './notes';
 
@@ -12,7 +12,7 @@ type G = CanvasRenderingContext2D;
 export type Board = { x: number; y: number; w: number; h: number; z: number; fill: string; draw?: (p: Pen) => void; r?: number; lean?: [number, number]; edge?: number; /** One letter. The board is cut to its shape. */ cut?: string };
 /** Every board has squircle corners. A thin one is as round as it can be. */
 export const corner = (b: Board) => Math.min(b.r ?? 30, b.w / 2, b.h / 2);
-export type Form = { ground: string; dark?: boolean; w: number; h: number; view?: [number, number]; deck?: boolean; boards: Board[] };
+export type Form = { ground: string; dark?: boolean; w: number; h: number; view?: [number, number]; boards: Board[] };
 
 let family = 'sans-serif';
 export const useFont = (f: string) => { family = f; hung.clear(); };
@@ -79,15 +79,6 @@ const house = (p: Pen) => {
   [[0.1, 0.3, 0.5], [0.17, 0.42, 0.42], [0.95, 0.36, 0.5]].forEach(([x, y, l]) => { p.line([[X(x), Y(y)], [X(x), Y(y + l)]], '#33443b', 5); p.g.fillStyle = '#4d6357'; p.g.beginPath(); p.g.ellipse(X(x), Y(y), w * 0.036, h * 0.17, 0, 0, 7); p.g.fill(); });
 };
 const heads = (p: Pen, x: number, y: number, title: string, text?: string) => { p.say(title, x, y, { size: 28, weight: 600 }); if (text) p.say(text, x, y + 34, { size: 20, col: SOFT }); };
-/** Seven letters, seven cards. `up` says how far each one is pulled, from 0 to 1. */
-const deal = (up: number[]): Form => ({
-  ...CHALK, deck: true, w: 1104, h: 330, boards: cards.map((c, i) => ({
-    x: c.x * 1.5, y: 159 - up[i] * LIFT * 1.5, w: c.w * 1.5, h: (CARD + up[i] * LIFT) * 1.5 + 12, z: [6, 24, -4, 32, 12, 40, 0][i], fill: c.fill, edge: 1,
-    draw: (p) => { p.path(c.d, 0, 0, 1.5, c.ink); if (up[i]) p.path(c.art, 0, 0, 1.5, c.ink); },
-  })),
-});
-const only = (i: number) => deal(cards.map((_, k) => (k === i ? 1 : 0)));
-
 /** One drawing painted over many boards. Each board shows its own part, in its own colour, with a narrow gap between them. A tile is x, y, width, height, depth, board colour, paint colour and anything else on it. */
 type Tile = [number, number, number, number, number, string, string, ((p: Pen) => void)?];
 const across = (paint: (p: Pen, col: string) => void, tiles: Tile[]): Board[] => tiles.map(([x, y, w, h, z, fill, col, extra]) => ({
@@ -100,38 +91,19 @@ const arc = (p: Pen) => { const at = (t: number) => [p.w * (0.12 + t * 0.76), p.
 /** Shifts one board and what is painted on it. */
 const moved = (i: number, by: number, boards: Board[]) => boards.map((b, k) => (k === i ? { ...b, y: b.y + by } : b));
 
-// One shop page, five times. Every version has the same eight boards in the same order, so each change can be watched.
-/** A table lamp, off or on. */
-const reading = (p: Pen, x: number, y: number, k: number, on = false) => {
-  if (on) { const g = p.g.createRadialGradient(x, y + 90 * k, 0, x, y + 90 * k, 330 * k); g.addColorStop(0, 'rgb(255 214 140 / 0.75)'); g.addColorStop(1, 'rgb(255 214 140 / 0)'); p.g.fillStyle = g; p.g.fillRect(0, 0, p.w, p.h); }
-  p.box(x - 5 * k, y + 88 * k, 10 * k, 144 * k, on ? BONE : INK).box(x - 52 * k, y + 228 * k, 104 * k, 12 * k, on ? BONE : INK, 6 * k).path('M-46 0H46L84 92H-84Z', x, y, k, on ? '#ffdc9a' : '#a9853f');
-};
-type Fact = [big: string, small: string];
-const vague: Fact[] = [['Quality', 'We care about it'], ['Service', 'With a smile'], ['Value', 'For everyone']], facts: Fact[] = [['2.4 m', 'of cord, so it reaches'], ['32 cm', 'across the shade'], ['1 bulb', 'in the box, warm white']];
-/** x, y, width, height of: the page, its bar, headline, picture, three facts, button. */
-type Spot = [number, number, number, number];
-const shop = (spots: Spot[], { say, told = vague, press = 'Learn more', left = true, lit = false, close = 1.9 }: { say: string[]; told?: Fact[]; press?: string; left?: boolean; lit?: boolean; close?: number }): Form => {
-  const ink = lit ? BONE : INK, soft = lit ? MIST : SOFT, fills = lit ? [INK, INK, INK, '#2c3a33', PINE, PINE, PINE, FLAME] : [PAPER, PAPER, PAPER, MIST, BONE, BONE, BONE, left ? INK : MIST];
-  const size = left ? 118 : 72;
-  const draws: ((p: Pen) => void)[] = [
-    () => {},
-    (p) => p.say('Oak & Brass', 0, 38, { size: 26, weight: 600, col: ink }).say('Shop     Visit', p.w, 38, { size: 22, col: soft, align: 'right' }),
-    (p) => p.say(say, left ? 0 : p.w / 2, size * 0.86, { size, weight: 600, gap: size * 0.94, col: ink, align: left ? 'left' : 'center' }),
-    (p) => reading(p, p.w / 2, p.h / 2 - 118 * close, close, lit),
-    ...told.map(([big, small]) => (p: Pen) => p.say(big, left ? 26 : p.w / 2, 72, { size: told === facts ? 54 : 34, weight: 600, col: ink, align: left ? 'left' : 'center' }).say(small, left ? 26 : p.w / 2, 112, { size: 20, col: soft, align: left ? 'left' : 'center' })),
-    (p) => p.say(press, p.w / 2, p.h / 2 + 10, { size: 28, weight: 600, align: 'center', col: left && !lit ? PAPER : INK }),
-  ];
-  return { ...(lit ? DEEP : FOG), w: 1040, h: 960, boards: spots.map(([x, y, w, h], i): Board => ({ x, y, w, h, z: [0, 0.08, 0.08, 12, 9, 9, 9, 22][i], fill: fills[i], r: i ? 26 : 44, edge: i ? 0 : 1, draw: draws[i] })) };
-};
-const PAGE: Spot = [0, 0, 1040, 960], BAR: Spot = [44, 24, 952, 60];
-const better: Record<string, Form> = {
-  'better-0': shop([PAGE, BAR, [170, 116, 700, 160], [250, 296, 540, 316], [170, 640, 220, 150], [410, 640, 220, 150], [650, 640, 220, 150], [410, 830, 220, 78]], { say: ['Welcome to', 'our store'], left: false, close: 1.1 }),
-  'better-1': shop([PAGE, BAR, [44, 116, 640, 350], [700, 130, 270, 316], [60, 640, 220, 150], [310, 660, 220, 150], [560, 634, 220, 150], [70, 500, 220, 78]], { say: ['A lamp', 'for one', 'good chair.'], close: 1 }),
-  'better-2': shop([PAGE, BAR, [44, 116, 640, 350], [700, 130, 270, 316], [60, 620, 300, 150], [390, 650, 280, 150], [706, 610, 270, 150], [70, 500, 220, 78]], { say: ['A lamp', 'for one', 'good chair.'], told: facts, close: 1 }),
-  'better-3': shop([PAGE, BAR, [44, 116, 600, 350], [600, 100, 396, 640], [44, 756, 310, 160], [365, 756, 310, 160], [686, 756, 310, 160], [44, 650, 330, 90]], { say: ['A lamp', 'for one', 'good chair.'], told: facts, press: 'Buy it for $90', close: 2.1 }),
-  'better-4': shop([PAGE, BAR, [44, 116, 600, 350], [600, 100, 396, 640], [44, 756, 310, 160], [365, 756, 310, 160], [686, 756, 310, 160], [44, 650, 330, 90]], { say: ['A lamp', 'for one', 'good chair.'], told: facts, press: 'Buy it for $90', close: 2.1, lit: true }),
-};
-
+/** A table lamp. */
+const reading = (p: Pen, x: number, y: number, k: number) => p.box(x - 5 * k, y + 88 * k, 10 * k, 144 * k, INK).box(x - 52 * k, y + 228 * k, 104 * k, 12 * k, INK, 6 * k).path('M-46 0H46L84 92H-84Z', x, y, k, '#a9853f');
+/** An ordinary shop page, to try Your page with. */
+const ordinary: Form = { ...FOG, w: 1040, h: 960, boards: [
+  { x: 0, y: 0, w: 1040, h: 960, z: 0, fill: PAPER, r: 44, edge: 1, draw: () => {} },
+  { x: 44, y: 24, w: 952, h: 60, z: 0.08, fill: PAPER, r: 26, edge: 0, draw: (p) => p.say('Oak & Brass', 0, 38, { size: 26, weight: 600, col: INK }).say('Shop     Visit', p.w, 38, { size: 22, col: SOFT, align: 'right' }) },
+  { x: 170, y: 116, w: 700, h: 160, z: 0.08, fill: PAPER, r: 26, edge: 0, draw: (p) => p.say(['Welcome to', 'our store'], p.w / 2, 62, { size: 72, weight: 600, gap: 68, col: INK, align: 'center' }) },
+  { x: 250, y: 296, w: 540, h: 316, z: 12, fill: MIST, r: 26, edge: 0, draw: (p) => reading(p, p.w / 2, p.h / 2 - 130, 1.1) },
+  ...[['Quality', 'We care about it'], ['Service', 'With a smile'], ['Value', 'For everyone']].map(([big, small], i): Board => ({ x: 170 + i * 240, y: 640, w: 220, h: 150, z: 9, fill: BONE, r: 26, edge: 0, draw: (p) => p.say(big, p.w / 2, 72, { size: 34, weight: 600, col: INK, align: 'center' }).say(small, p.w / 2, 112, { size: 20, col: SOFT, align: 'center' }) })),
+  { x: 410, y: 830, w: 220, h: 78, z: 22, fill: MIST, r: 26, edge: 0, draw: (p) => p.say('Learn more', p.w / 2, p.h / 2 + 10, { size: 28, weight: 600, align: 'center', col: INK }) },
+] };
+/** A wall with nothing on it. */
+const bare = (ground: string, dark?: boolean): Form => ({ ground, dark, w: 1000, h: 800, boards: [{ x: 500, y: 400, w: 1, h: 1, z: -10, fill: ground }] });
 const passed: Form = { ...DEEP, w: 1180, h: 820, boards: [
     { x: -30, y: 290, w: 1240, h: 8, z: -6, fill: '#7d8b84' },
     ...([['Order arrives', '9:02', 'M4 10h40l-5 26H10z', PAPER], ['Payment found', '9:02', 'M4 24l12 12L44 8', MIST], ['Invoice sent', '9:03', 'M6 6h36v36H6zM14 18h20M14 28h12', SAND], ['Sheet filled in', '9:03', 'M4 8h40v32H4zM4 24h40M24 8v32', BONE]] as const).map(([t, at, d, fill], i): Board => ({
@@ -142,8 +114,6 @@ const passed: Form = { ...DEEP, w: 1180, h: 820, boards: [
   ] };
 
 export const forms = {
-  mark: deal([0, 0, 1, 0, 0, 0.5, 0]),
-  'card-1': only(0), 'card-2': only(1), 'card-3': only(2), 'card-4': only(3), 'card-5': only(4), 'card-6': only(5), 'card-7': only(6),
 
   // The headline is painted across the boards, so it only reads from one place. One letter of "different" is out of line.
   home: { ...CHALK, w: 1830, h: 830, boards: moved(2, -24, across((p, col) => (p.fill === FLAME ? p.say('e', 972, 214, { size: 236, weight: 600, col }) : p.say(['A little different', 'changes', 'everything.'], 34, 214, { size: 236, weight: 600, gap: 268, col })), [
@@ -210,7 +180,7 @@ export const forms = {
     { x: 60, y: 660, w: 1000, h: 170, z: 14, fill: INK, lean: [0, -0.05], draw: (p) => { ['Rise', 'Turn', 'Land'].forEach((t, i) => p.box(130 + [0, 250, 480][i], 30 + i * 40, [330, 300, 360][i], 30, ['#5d7067', '#9fafa4', SAND][i], 6).say(t, 34, 53 + i * 40, { size: 20, col: '#c4cec7' })); } },
     { x: 690, y: 610, w: 10, h: 250, z: 30, fill: FLAME }, { x: 640, y: 560, w: 110, h: 56, z: 31, fill: FLAME, r: 14, draw: (p) => p.say('Hold', 55, 37, { size: 25, weight: 600, align: 'center' }) },
   ] },
-  ...better,
+  'better-0': ordinary,
   growth: { ...FOG, w: 1160, h: 900, boards: [
     { x: 0, y: 0, w: 1000, h: 124, z: 10, fill: PAPER, r: 44, draw: (p) => p.ring(44, 42, 32, 32, INK, 16, 4).line([[72, 72], [84, 84]], INK, 4).say('folding oak table for a small flat', 112, 76, { size: 34 }) },
     ...['Tables, all of them', 'Ten tables for flats', 'Oak, pine and ash', 'Furniture near you'].map((t, i): Board => ({ x: 40, y: 160 + i * 178, w: 860, h: 166, z: [0, -5, 3, -3][i], fill: i % 2 ? PAPER : BONE, draw: (p) => p.say(t, 36, 60, { size: 30, weight: 600, col: SOFT }).box(36, 88, 620, 12, LINE, 6).box(36, 116, 460, 12, LINE, 6) })),
@@ -256,7 +226,7 @@ export const forms = {
     { x: 0, y: 130, w: 740, h: 680, z: 24, fill: PAPER, edge: 1, lean: [0.03, 0], draw: (p) => { p.say(['I’m picturing'], 56, 130, { size: 68, weight: 600 }); p.box(58, 176, 5, 68, FLAME); for (let i = 0; i < 5; i++) p.line([[56, 330 + i * 70], [684, 330 + i * 70]]); } },
   ] },
   // Nothing standing on the ground yet: pricing, before you lift a piece out.
-  wall: { ...STONE, w: 1000, h: 800, boards: [{ x: 500, y: 400, w: 1, h: 1, z: -10, fill: STONE.ground }] },
+  wall: bare(STONE.ground), 'wall-clay': bare(CLAY.ground), 'wall-fog': bare(FOG.ground), 'wall-tan': bare('#cdb89c'),
   // Waiting for a page of your own.
   'blank-page': { ...STONE, w: 1200, h: 860, boards: [
     { x: 60, y: 40, w: 1000, h: 660, z: 4, fill: PAPER, edge: 1, draw: (p) => { p.box(0, 0, 1000, 78, BONE); p.box(36, 28, 330, 22, LINE, 11); p.say(['Your page', 'stands here'], 64, 250, { size: 118, weight: 600, gap: 112 }); [0, 1, 2].forEach((i) => p.box(64 + i * 296, 470, 280, 130, BONE, 22)); } },
@@ -337,5 +307,7 @@ function hang(name: string): Form {
   const form: Form = { ...room, w: W, h: H, boards: [...letters, ...f.boards.map((b) => ({ ...b, x: x + b.x * k, y: top + b.y * k, w: b.w * k, h: b.h * k, r: (b.r ?? 30) * k, draw: b.draw && ((p: Pen) => { p.g.scale(k, k); b.draw!(new Pen(p.g, b.w, b.h, b.fill)); }) }))] };
   hung.set(name, form); return form;
 }
+/** `wall-technology` is that group’s room with nothing in it. */
+const empty = (name: string) => { const r = rooms[name.slice(5)]; return r && bare(r.ground, r.dark); };
 /** `price-website` is the website picture on the pricing page's own ground, so the page never changes colour as you pick. */
-export const formOf = (name: string): Form => name.includes('/') ? hang(name) : name.startsWith('price-') ? { ...formOf(name.slice(6)), ...STONE, dark: false } : (forms as Record<string, Form>)[name] ?? lines.get(name) ?? forms.home;
+export const formOf = (name: string): Form => name.includes('/') ? hang(name) : name.startsWith('wall-') && empty(name) ? empty(name)! : name.startsWith('price-') ? { ...formOf(name.slice(6)), ...STONE, dark: false } : (forms as Record<string, Form>)[name] ?? lines.get(name) ?? forms.home;

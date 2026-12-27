@@ -1,20 +1,20 @@
 'use client';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { booking } from '@/data/booking';
 import { groups, services } from '@/data/services';
 import { look } from '@/stage/Stage';
-import { Big } from '@/stage/Scene';
+import { formOf } from '@/stage/forms';
 import { fold, unfold } from './share';
 import css from './page.module.css';
 
 const unsure = 'Not sure yet';
 const questions = [['brief', 'What is it?'], ['who', 'Who will use it?'], ['now', 'What isn’t working today?']] as const;
 
-/** A sheet of ruled paper. Pick the work, answer three short questions. `first` is a service or a group. */
+/** Three sheets, one for each question. The one you are answering opens wide and the others wait, with your words on them. `first` is a service or a group. */
 export default function Brief({ first }: { first: string }) {
-  const [error, setError] = useState(false), [done, setDone] = useState<'' | 'saved' | 'stuck' | 'linked' | 'nolink'>(''), [chosen, setChosen] = useState(first), [kept, setKept] = useState(''), [shared, setShared] = useState(false);
+  const [error, setError] = useState(false), [done, setDone] = useState<'' | 'saved' | 'stuck' | 'linked' | 'nolink'>(''), [chosen, setChosen] = useState(first), [kept, setKept] = useState(''), [shared, setShared] = useState(false), [open, setOpen] = useState(0);
   const service = services.find((s) => s.slug === chosen), group = groups.find((g) => g.id === chosen || g.slugs.includes(chosen));
-  const form = service?.slug ?? group?.form ?? 'turn', sheet = useRef<HTMLFormElement>(null);
+  const form = group ? `wall-${group.id}` : 'wall-clay', wall = formOf(form), sheet = useRef<HTMLFormElement>(null);
   useEffect(look, [form]);
   // A brief someone shared is in the end of the link. Open it once, then leave the address clean.
   useEffect(() => {
@@ -59,40 +59,43 @@ export default function Brief({ first }: { first: string }) {
 
   const pick = (name: string, value: string, label: string, on: boolean) => <label key={value}><input type="radio" name={name} value={value} checked={on} onChange={() => setChosen(value)} />{label}</label>;
   return (
-    <section className={css.page} data-form={form}>
-      <div className={css.words}>
-        <Big as="h1" lines={['Start a', 'project']} />
-        <p>{booking ? 'A few lines are enough. Then pick a time to talk it through.' : 'A few lines are enough. Save them as a file you can share. Nothing is sent from this page.'}</p>
-      </div>
-      <div className={css.spot} data-spot />
-      <form ref={sheet} className={css.form} data-solid noValidate onSubmit={send} onChange={() => { setError(false); setDone(''); }}>
+    <section className={css.page} data-form={form} data-tone={wall.dark ? 'dark' : 'light'} style={{ '--here': wall.ground } as CSSProperties}>
+      <form ref={sheet} className={css.form} noValidate onSubmit={send} onChange={() => { setError(false); setDone(''); }}>
         <p className={css.paper}>Newance brief<b>{service?.name ?? group?.name ?? unsure}</b></p>
-        {shared && <p className={css.shared}>Someone shared this brief with you. Change what you like, then save it or pass it&nbsp;on.</p>}
-        <fieldset>
-          <legend>What do you need?</legend>
-          <div className="picks">{groups.map((g) => pick('group', g.id, g.name, g === group))}{pick('group', '', unsure, !group)}</div>
-        </fieldset>
-        {!!group?.slugs.length && (
-          <fieldset key={group.id} className={css.which}>
-            <legend>Which part of {group.name.toLowerCase()}?</legend>
-            <div className="picks">{group.slugs.map((slug) => pick('service', slug, services.find((s) => s.slug === slug)!.name, slug === chosen))}{pick('service', group.id, unsure, !service)}</div>
+        <div className={css.top}>
+          <h1>Start a project</h1>
+          <fieldset>
+            <legend className="sr">What do you need?</legend>
+            <div className="picks">{groups.map((g) => pick('group', g.id, g.name, g === group))}{pick('group', '', unsure, !group)}</div>
           </fieldset>
-        )}
-        {kept && <div><label htmlFor="kept">What you’ve written so far</label><textarea id="kept" className="ruled" rows={1} value={kept} onChange={(e) => setKept(e.target.value)} /></div>}
-        {questions.map(([id, ask], i) => (
-          <div key={id}>
-            <label htmlFor={id}>{ask}</label>
-            <textarea id={id} name={id} className="ruled" rows={1} aria-invalid={(!i && error) || undefined} aria-describedby={!i && error ? 'error' : undefined} />
-            {!i && <p id="error" role="alert" className={css.error}>{error && 'Write a line about what it is, then try again.'}</p>}
-          </div>
-        ))}
-        <div className={css.end}>
-          <button className="btn decide">{booking ? 'Choose a time' : 'Save brief'}</button>
-          {booking && <button className="btn" name="keep">Save as a file</button>}
-          <button type="button" className="btn" onClick={share}>Copy a link</button>
-          <button type="button" className="btn" onClick={() => { if (!empty()) print(); }}>Print it</button>
-          {booking && <p className="small">Choosing a time copies your brief and opens our calendar. Paste it into the booking&nbsp;notes.</p>}
-          <p role="status" className="soft">{done === 'saved' && 'Download started. Nothing was sent.'}{done === 'linked' && 'Link copied. Your words are inside the link itself, so give it only to people who should read them.'}{done === 'nolink' && 'That link is broken or cut short. Ask for it again, or write your own here.'}{done === 'stuck' && <>Your browser didn’t let us copy it. {booking ? <>Copy your brief yourself, then <a href={booking}>open the&nbsp;calendar</a>.</> : 'Save the brief as a file instead.'}</>}</p>
+          {!!group?.slugs.length && (
+            <fieldset key={group.id} className={css.which}>
+              <legend className="sr">Which part of {group.name.toLowerCase()}?</legend>
+              <div className="picks">{group.slugs.map((slug) => pick('service', slug, services.find((s) => s.slug === slug)!.name, slug === chosen))}{pick('service', group.id, unsure, !service)}</div>
+            </fieldset>
+          )}
+        </div>
+        {shared && <p className={css.shared}>Someone shared this brief with you. Change what you like, then save it or pass it&nbsp;on.</p>}
+        {kept && <div className={css.kept}><label htmlFor="kept">What you’ve written so far</label><textarea id="kept" className="ruled" rows={1} value={kept} onChange={(e) => setKept(e.target.value)} /></div>}
+        <div className={css.sheets}>
+          {questions.map(([id, ask], i) => (
+            // A sheet opens when its question is focused and stays open after, so a button never moves away as you press it.
+            <div key={id} className={css.sheet} data-open={open === i || undefined} data-solid onClick={(e) => { if (open !== i && !(e.target as Element).closest('button, a')) e.currentTarget.querySelector('textarea')!.focus(); }}>
+              <label htmlFor={id}>{ask}</label>
+              <textarea id={id} name={id} className="ruled" rows={1} placeholder=" " onFocus={() => setOpen(i)} aria-invalid={(!i && error) || undefined} aria-describedby={!i && error ? 'error' : undefined} />
+              {!i && <p id="error" role="alert" className={css.error}>{error && 'Write a line about what it is, then try again.'}</p>}
+              {i === 2 && (
+                <div className={css.end}>
+                  <button className="btn decide">{booking ? 'Choose a time' : 'Save brief'}</button>
+                  {booking && <button className="btn" name="keep">Save as a file</button>}
+                  <button type="button" className="btn" onClick={share}>Copy a link</button>
+                  <button type="button" className="btn" onClick={() => { if (!empty()) print(); }}>Print it</button>
+                  {!done && <p className="small">{booking ? <>Choosing a time copies your brief and opens our calendar. Paste it into the booking&nbsp;notes.</> : 'Nothing is sent from this page.'}</p>}
+                  <p role="status" className="small">{done === 'saved' && 'Download started. Nothing was sent.'}{done === 'linked' && 'Link copied. Your words are inside the link itself, so give it only to people who should read them.'}{done === 'nolink' && 'That link is broken or cut short. Ask for it again, or write your own here.'}{done === 'stuck' && <>Your browser didn’t let us copy it. {booking ? <>Copy your brief yourself, then <a href={booking}>open the&nbsp;calendar</a>.</> : 'Save the brief as a file instead.'}</>}</p>
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       </form>
     </section>

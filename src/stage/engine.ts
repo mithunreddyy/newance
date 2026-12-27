@@ -148,7 +148,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
 
   function go(name: string, now = false) {
     if (name === form) return;
-    const first = !form, f = formOf(name), slide = !!f.deck && !!formOf(form || 'home').deck; form = name;
+    const first = !form, f = formOf(name); form = name;
     groundTo = rgb(f.ground); frameTo = { w: f.w / 10, h: f.h / 10 }; rest = f.view ?? [0, 0]; opts.onGround(f.ground, !!f.dark);
     const prints = print(name), n = f.boards.length;
     for (let i = 0; i < MAX; i++) {
@@ -160,7 +160,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
       else if (!pos[o + 3] && used) { pos.set(to.subarray(o, o + 3), o); pos[o + 2] -= 6; fill.set(fillTo.subarray(i * 3, i * 3 + 3), i * 3); }
     }
     if (first || now) { ground = [...groundTo]; framed = { ...frameTo }; swing[0] = rest[0]; swing[1] = rest[1]; }
-    if (!now) { side = -side; if (first) { swing[0] = -0.75; swing[1] = 0.16; } else { speed[0] += side * (slide ? 0.9 : 3); speed[1] += slide ? 0 : 0.6; } }
+    if (!now) { side = -side; if (first) { swing[0] = -0.75; swing[1] = 0.16; } else { speed[0] += side * 3; speed[1] += 0.6; } }
     wake(3);
   }
 

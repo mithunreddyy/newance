@@ -5,7 +5,7 @@ import { Big, Scene } from '@/stage/Scene';
 import { Price } from '@/components/Price';
 import { preview } from '@/data/site';
 import { services } from '@/data/services';
-import { demos } from '@/demos';
+import { demos, moments } from '@/demos';
 import css from './page.module.css';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -23,7 +23,7 @@ export default async function ServicePage({ params }: Props) {
   const at = services.findIndex((x) => x.slug === slug);
   if (at < 0) notFound();
   const s = services[at], next = services[(at + 1) % services.length];
-  const sample = s.sample && demos[s.sample];
+  const sample = s.sample && demos[s.sample], Moment = moments[slug];
   return (
     <>
       <Scene form={slug} first>
@@ -50,6 +50,7 @@ export default async function ServicePage({ params }: Props) {
           )}
         </div>
       </div>
+      {Moment && <Moment />}
       <Scene form={next.slug}>
         <p>Next</p>
         <Big lines={next.title} />
