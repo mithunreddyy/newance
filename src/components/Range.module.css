@@ -1,0 +1,144 @@
+/* The register sits above the paper so the entire width is available to drag. */
+.fader {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  column-gap: .625rem;
+  width: 100%;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.label { overflow-wrap: anywhere; text-wrap: balance; }
+.readout {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  border-radius: var(--radius-s);
+}
+.readout b { min-width: 3.5em; text-align: center; font-weight: 600; white-space: nowrap; }
+.readout button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  touch-action: manipulation;
+}
+.readout button::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: translateX(2px) rotate(45deg);
+}
+.readout button:last-child::before { transform: translateX(-2px) rotate(-135deg); }
+.readout button:disabled { opacity: .35; cursor: default; }
+.readout button:enabled:active { background: var(--flame); color: var(--ink); transform: scale(.96); }
+.rail {
+  --grip: 40px;
+  grid-column: 1/-1;
+  position: relative;
+  height: 48px;
+  margin-top: .125rem;
+}
+.rail input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  touch-action: pan-y;
+}
+.paper, .tab { display: none; }
+
+@media (forced-colors: none) {
+  /* The native thumb and the visible tab share the same travel and hit area. */
+  .rail input {
+    position: relative;
+    appearance: none;
+    background: transparent;
+    border-radius: var(--radius-s);
+    cursor: grab;
+  }
+  .rail input::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--grip);
+    height: 44px;
+    background: transparent;
+  }
+  .rail input::-moz-range-thumb {
+    width: var(--grip);
+    height: 44px;
+    border: none;
+    background: transparent;
+  }
+  .rail input::-moz-range-track { background: transparent; }
+  .rail input:active { cursor: grabbing; }
+  .paper, .tab { display: block; position: absolute; pointer-events: none; }
+  .paper {
+    inset: 8px calc(var(--grip) / 2);
+  }
+  /* The leaves rise at the grip. Only the native input handles pointer events. */
+  .paper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    --at: calc(var(--position) * 100%);
+    clip-path: polygon(0 32%, calc(var(--at) - 62px) 32%, calc(var(--at) - 38px) 24%,
+      var(--at) -8%, calc(var(--at) + 38px) 24%, calc(var(--at) + 62px) 32%, 100% 32%,
+      100% 64%, calc(var(--at) + 62px) 64%, calc(var(--at) + 38px) 72%, var(--at) 104%,
+      calc(var(--at) - 38px) 72%, calc(var(--at) - 62px) 64%, 0 64%);
+    background: linear-gradient(to right, currentColor calc(var(--position) * 100%), color-mix(in srgb,currentColor 28%,transparent) 0);
+    mask: repeating-linear-gradient(90deg, black 0 2px, transparent 2px 6px);
+  }
+  .paper i {
+    position: absolute;
+    top: 6px;
+    width: 2px;
+    height: 19px;
+    background: currentColor;
+    transform: translateX(-50%);
+  }
+  .tab {
+    left: calc(var(--position) * (100% - var(--grip)));
+    top: 4px;
+    width: var(--grip);
+    height: 38px;
+    border-radius: var(--radius-s);
+    background: var(--press);
+    color: var(--on-press);
+    box-shadow: 0 2px 0 var(--ink), 0 5px 9px -3px #18211d70;
+    outline: 1px solid var(--on-press);
+  }
+  .tab::before {
+    content: '';
+    position: absolute;
+    inset: 10px calc(50% - 1px);
+    background: currentColor;
+    box-shadow: -5px 0 currentColor, 5px 0 currentColor;
+  }
+  .rail input:is(:active,:focus-visible) + .tab {
+    background: var(--flame);
+    color: var(--ink);
+    transform: translateY(-2px);
+  }
+  .rail:has(input:disabled) { opacity: .45; }
+  .rail input:disabled { cursor: default; }
+  @media (hover:hover) {
+    .readout button:enabled:not(:active):hover { background: var(--press); color: var(--on-press); }
+    .rail input:enabled:hover + .tab { background: var(--flame); color: var(--ink); }
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .tab, .readout button { transition: background-color 130ms, color 130ms, transform 130ms var(--ease); }
+}

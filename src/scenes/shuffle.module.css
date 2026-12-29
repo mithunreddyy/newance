@@ -13,7 +13,7 @@
 .grip { cursor: grab; touch-action: none; }
 .grip:active { cursor: grabbing; }
 .strip[data-last] .grip { background: var(--flame); color: var(--ink); }
-.off { width: 46px; font-size: 1.5rem; line-height: 1; }
+.off { box-shadow: var(--key-shadow); background: var(--sheet); color: var(--ink); width: 46px; font-size: 1.5rem; line-height: 1; }
 .off:disabled { opacity: 0.5; cursor: not-allowed; }
 .grip:focus-visible, .off:focus-visible { outline-offset: -3px; }
 .strip[data-last] .grip:focus-visible { outline-color: var(--ink); }
@@ -23,7 +23,7 @@
 .fit { display: grid; font-size: 1.5rem; font-weight: 600; font-stretch: 91%; line-height: 1.05; letter-spacing: -0.025em; transition: font-size 350ms var(--ease); }
 .fit::after { content: attr(data-text); visibility: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
 .fit::after, .fit textarea { grid-area: 1 / 1; min-width: 0; min-height: 0; padding: 0.08em 0.5rem; }
-.fit textarea { height: 100%; border: 0; border-radius: 0; outline: 0; background: none; line-height: inherit; overflow: hidden; overflow-wrap: anywhere; resize: none; }
+.fit textarea { height: 100%; border: 0; border-radius: var(--radius-s); outline: 0; background: #ffffff24; color: inherit; line-height: inherit; overflow: hidden; overflow-wrap: anywhere; resize: none; }
 .fit textarea::placeholder { color: inherit; opacity: 0.8; }
 .strip[data-first] .fit { font-size: clamp(1.5rem, calc((100cqi - 280px) * 2 / var(--long)), 4rem); }
 .strip[data-ask] { z-index: 2; display: block; height: var(--ask); padding: 0; background: var(--flame); color: var(--ink); }
@@ -35,6 +35,6 @@
   .page { --first: 116px; --rest: 68px; --ask: 128px; }
   .strip { grid-template-columns: 48px minmax(0, 1fr) 46px; gap: 0.25rem; padding: 0 0.35rem; }
   .kind { display: none; }
-  .fit { font-size: clamp(0.9375rem, calc((100cqi - 130px) * 3.2 / var(--long)), 1.0625rem); }
+  .fit { font-size: clamp(1rem, calc((100cqi - 130px) * 3.2 / var(--long)), 1.0625rem); }
   .strip[data-first] .fit { font-size: clamp(1.25rem, calc((100cqi - 130px) * 3.2 / var(--long)), 2.25rem); }
 }

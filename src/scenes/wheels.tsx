@@ -56,7 +56,13 @@ export default function Wheels() {
     };
     const hush = () => { if (intro) { cancelAnimationFrame(intro); intro = 0; line = { travel: start, speed: 0 }; } };
 
-    const place = (b: HTMLElement | undefined, c: Wheel | undefined) => { if (!b) return; b.hidden = !c; if (c) b.style.cssText = `left:${c.x - c.r}px;top:${c.y - c.r}px;width:${c.r * 2}px;height:${c.r * 2}px`; };
+    const place = (b: HTMLElement | undefined, c: Wheel | undefined) => {
+      if (!b) return;
+      b.hidden = !c;
+      if (!c) return;
+      const r = b instanceof HTMLButtonElement ? Math.max(c.r, 22) : c.r;
+      b.style.cssText = `left:${c.x - r}px;top:${c.y - r}px;width:${r * 2}px;height:${r * 2}px`;
+    };
     const lay = (w: number, h: number, d: number) => {
       const fresh = !W, was = start ? line.travel / start : 1; W = w; H = h; D = d; cv.width = w * d; cv.height = h * d;
       write(); row = train(w, h); start = tangle(row); line = { travel: fresh ? start : was * start, speed: 0 };

@@ -9,15 +9,15 @@ const Card = ({ c }: { c: (typeof cards)[number] }) => <><rect x="2" y="-40" wid
 const replay = (el: Element) => { const all = el.getAnimations({ subtree: true }).filter((a) => a.timeline === document.timeline); if (all.every((a) => a.playState !== 'running')) all.forEach((a) => { a.currentTime = 0; a.play(); }); };
 
 /** The header. It reads new, then the last four cards slide out from behind the w. Further down the page they slide back. Phones show the first card alone. */
-export const Mark = () => (
+export const Mark = ({ full = false }: { full?: boolean }) => (
   <>
-    <svg className={css.mark} viewBox={`0 0 ${WIDTH} ${HANG}`} aria-hidden="true" onPointerEnter={(e) => { if (e.pointerType === 'mouse') replay(e.currentTarget); }}>
+    <svg className={full ? css.full : css.mark} viewBox={`0 0 ${WIDTH} ${HANG}`} aria-hidden="true" onPointerEnter={(e) => { if (e.pointerType === 'mouse') replay(e.currentTarget); }}>
       {cards.map((c, i) => ({ c, i })).reverse().map(({ c, i }) => (
         <g key={i} transform={`translate(${c.x})`}>
-          {i > 2 ? <g className={css.folds} style={{ '--back': `${218 - c.x}px`, '--i': i - 3 } as CSSProperties}><g className={css.joins}><Card c={c} /></g></g> : <Card c={c} />}
+          {!full && i > 2 ? <g className={css.folds} style={{ '--back': `${218 - c.x}px`, '--i': i - 3 } as CSSProperties}><g className={css.joins}><Card c={c} /></g></g> : <Card c={c} />}
         </g>
       ))}
     </svg>
-    <svg className={css.mark} viewBox={`0 0 ${cards[0].w} ${HANG}`} aria-hidden="true"><Card c={cards[0]} /></svg>
+    {!full && <svg className={css.mark} viewBox={`0 0 ${cards[0].w} ${HANG}`} aria-hidden="true"><Card c={cards[0]} /></svg>}
   </>
 );

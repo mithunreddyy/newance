@@ -1,4 +1,5 @@
 'use client';
+import { Adjust } from '@/components/Range';
 import Link from 'next/link';
 import { useLayoutEffect, useState } from 'react';
 import { usePlan, useStudio, changeJob, remember } from './session';
@@ -11,7 +12,7 @@ export function Scope({ preview = false }: { preview?: boolean }) {
   return <fieldset className={css.controls}>
     <legend className="sr">Website scope</legend>
     {preview && <Proof slug="website" />}
-    <label>Pages · {job.pages}<input type="range" min="1" max="12" value={job.pages} onChange={e => changeJob({ pages: +e.target.value })} /></label>
+    <Adjust label="Pages" min={1} max={12} value={job.pages} onValue={pages => changeJob({ pages })} />
     <div className="picks">{scope.map(name => <label key={name}><input type="checkbox" checked={job.features.includes(name)} onChange={e => changeJob({ features: e.target.checked ? [...job.features, name] : job.features.filter(v => v !== name) })} />{name}</label>)}</div>
     <p role="status">{scopeText(job)}</p>
     <button type="button" className="btn" onClick={() => changeJob({ pages: 1, features: [] })}>Clear scope</button>
@@ -28,7 +29,7 @@ export function Customer() {
 export function Controls({ slug }: { slug: string }) {
   const { job, previous } = useStudio(), q = usePlan(job);
   const range = (key: 'size' | 'radius' | 'gap' | 'speed' | 'count' | 'stock', label: string, min: number, max: number) =>
-    <label>{label} · {job[key]}<input type="range" min={min} max={max} step={key === 'speed' ? 50 : 1} value={job[key]} onChange={e => changeJob({ [key]: +e.target.value })} /></label>;
+    <Adjust label={label} min={min} max={max} step={key === 'speed' ? 50 : 1} value={job[key]} onValue={value => changeJob({ [key]: value })} />;
   const type = <>{range('size', 'Type in pixels', 18, 44)}{range('gap', 'Spacing', 6, 34)}{range('radius', 'Corner radius', 0, 34)}
     <div className="picks">{(Object.keys(inks) as (keyof typeof inks)[]).map(ink => <label key={ink}><input type="radio" name="ink" checked={job.ink === ink} onChange={() => changeJob({ ink })} />{ink}</label>)}</div></>;
   const [play, replay] = useState(0);

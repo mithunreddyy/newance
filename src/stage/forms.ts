@@ -113,8 +113,45 @@ const passed: Form = { ...DEEP, w: 1180, h: 820, boards: [
     { x: 210, y: 470, w: 560, h: 300, z: 36, fill: FLAME, lean: [-0.05, 0.03], draw: (p) => p.say(['Paid $490 short.', 'Did you agree?'], 38, 86, { size: 52, weight: 600, gap: 58 }).say('Everything else is done.', 38, 188, { size: 24 }).button('Yes, I did', 38, 218, 160).button('No, ask them', 214, 218, 190, false) },
   ] };
 
-export const forms = {
+// Six sockets, one per studio group. Only the plug and handset change position.
+function telephone(route: number, lifted: boolean): Form {
+  const rise = lifted ? 72 : 0;
+  const sockets = Array.from({ length: 6 }, (_, i) => {
+    const angle = (i - 2.5) * Math.PI / 3.5;
+    return [410 + 103 * Math.sin(angle), 375 - 103 * Math.cos(angle)];
+  });
+  const [x, y] = sockets[route] ?? [410, 478];
+  const body = 'M20 298L89 54Q101 14 144 14H436Q479 14 491 54L560 298Q576 355 512 355H68Q4 355 20 298Z';
+  const handle = 'M10 125Q13 61 78 43C220 4 420 4 562 43Q627 61 630 125L633 156Q635 183 609 183H488Q464 183 464 159V132Q464 113 441 110Q320 95 199 110Q176 113 176 132V159Q176 183 152 183H31Q5 183 7 156Z';
+  return { ...CLAY, w: 820, h: 580, view: [-.09, .055], boards: [
+    { x: 0, y: 108, w: 256, h: 430, z: -8, fill: PINE, cut: 'call-cord', draw: p => {
+      p.path('M208 66C37 66 42 113 42 130' + 'c-24 -3 -22 -21 0 -17s21 38 0 38'.repeat(9) + 'C42 414 91 411 240 411', 0, 0, 1, PINE, 9);
+    } },
+    { x: 120, y: 191, w: 580, h: 360, z: -4, fill: INK, cut: 'call-foot', draw: p => p.path(body, 0, 0, 1, INK) },
+    { x: 120, y: 171, w: 580, h: 360, z: 2, fill: PINE, cut: 'call-case', draw: p => p.path(body, 0, 0, 1, PINE) },
+    ...[223, 539].map((x): Board => ({ x, y: 165, w: 58, h: 120, z: 5, r: 19, fill: INK })),
+    { x: 260, y: 225, w: 300, h: 300, z: 7, fill: INK, cut: 'call-seat', draw: p => p.dot(150, 150, 147, INK) },
+    { x: 270, y: 235, w: 280, h: 280, z: 12, fill: BONE, cut: 'call-dial', draw: ({ g }) => {
+      g.fillStyle = BONE; g.beginPath(); g.arc(140, 140, 136, 0, 2 * Math.PI);
+      for (const [x, y] of sockets) { g.moveTo(x - 270 + 21, y - 235); g.arc(x - 270, y - 235, 21, 0, 2 * Math.PI); }
+      g.fill('evenodd');
+    } },
+    { x: 343, y: 308, w: 134, h: 134, z: 15, fill: PINE, cut: 'call-centre', draw: p => p.dot(67, 67, 64, PINE) },
+    { x: 365, y: 319, w: 90, h: 102, z: 17, fill: PAPER, cut: 'call-n', draw: p => p.say('n', 45, 84, { size: 108, weight: 700, col: PAPER, align: 'center' }) },
+    { x: x - 18, y: y - 18, w: 36, h: 36, z: 16, fill: PINE, cut: 'call-plug', draw: p => p.dot(18, 18, 16, PINE) },
+    { x: x - 8, y: y - 8, w: 16, h: 16, z: 17, fill: PAPER, cut: 'call-pin', draw: p => p.dot(8, 8, 7, PAPER) },
+    ...[109, 573].map((x): Board => ({ x, y: 216 - rise, w: 138, h: 46, z: 20, fill: INK, r: 16 })),
+    { x: 90, y: 76 - rise, w: 640, h: 190, z: 23, fill: '#a43c21', cut: 'call-back', draw: p => p.path(handle, 0, 0, 1, p.fill) },
+    { x: 90, y: 61 - rise, w: 640, h: 190, z: 26, fill: FLAME, cut: 'call-grip', draw: p => {
+      p.g.fillStyle = FLAME;
+      const shape = new Path2D(handle);
+      for (const x of [65, 79, 93, 107, 121]) shape.rect(x - 3, 139, 6, 21);
+      p.g.fill(shape, 'evenodd');
+    } },
+  ] };
+}
 
+export const forms = {
   // The headline is painted across the boards, so it only reads from one place. One letter of "different" is out of line.
   home: { ...CHALK, w: 1830, h: 830, boards: moved(2, -24, across((p, col) => (p.fill === FLAME ? p.say('e', 972, 214, { size: 236, weight: 600, col }) : p.say(['A little different', 'changes', 'everything.'], 34, 214, { size: 236, weight: 600, gap: 268, col })), [
     [0, 0, 628, 290, -4, PINE, BONE], [628, 0, 336, 290, 12, PAPER, INK], [964, 0, 132, 290, 40, FLAME, INK], [1096, 0, 406, 290, 8, MIST, INK], [1502, 0, 338, 290, 0, BONE, INK, (p) => lamp(p)],
@@ -313,4 +350,4 @@ const empty = (name: string) => { const r = rooms[name.slice(5)]; return r && ba
 function lost(offset: number): Form {
   return { ...forms.lost, view: [0, 0], boards: forms.lost.boards.map((b, i) => ({ ...b, x: b.x + (i % 2 ? 1 : -1) * offset * 7 })) };
 }
-export const formOf = (name: string): Form => name.startsWith('lost-') ? lost(Number(name.slice(5))) : name.includes('/') ? hang(name) : name.startsWith('wall-') && empty(name) ? empty(name)! : name.startsWith('price-') ? { ...formOf(name.slice(6)), ...STONE, dark: false } : (forms as Record<string, Form>)[name] ?? lines.get(name) ?? forms.home;
+export const formOf = (name: string): Form => name.startsWith('call-') ? telephone(Number(name.split('-')[1]), name.endsWith('-up')) : name.startsWith('lost-') ? lost(Number(name.slice(5))) : name.includes('/') ? hang(name) : name.startsWith('wall-') && empty(name) ? empty(name)! : name.startsWith('price-') ? { ...formOf(name.slice(6)), ...STONE, dark: false } : (forms as Record<string, Form>)[name] ?? lines.get(name) ?? forms.home;

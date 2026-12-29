@@ -1,4 +1,5 @@
 'use client';
+import { track } from '@/data/events';
 import { useMemo, useState } from 'react';
 import { DemoFrame } from '@/components/DemoFrame';
 import { useStay } from '@/components/useStay';
@@ -56,7 +57,7 @@ export default function Demo() {
                 <li key={i} data-now>
                   <h3 className="waits">{name}{n.amount ? `, ${dollars(n.amount)}` : ''}</h3>
                   <p>{n.text}</p>
-                  <div className={css.choices}>{n.choices.map((c, j) => <button key={c} type="button" className={j ? 'btn' : 'btn decide'} onClick={() => setDone({ ...done, [i]: c })}>{c}</button>)}</div>
+                  <div className={css.choices}>{n.choices.map((c, j) => <button key={c} type="button" className={j ? 'btn' : 'btn decide'} onClick={() => { setDone({ ...done, [i]: c }); if (open === 1) track('demo_completed'); }}>{c}</button>)}</div>
                 </li>
               );
             })}

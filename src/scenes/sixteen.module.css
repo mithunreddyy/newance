@@ -12,8 +12,8 @@
 .type label { font-size: 1.625rem; font-weight: 600; font-stretch: 92%; line-height: 1.05; letter-spacing: -0.025em; }
 .side .type > input[id] { width: 5.5rem; height: 5.5rem; padding: 0; border: 0; border-radius: var(--radius); background: var(--sheet); color: var(--ink); font-size: 3.375rem; font-weight: 700; line-height: 1; text-align: center; }
 .type div { display: flex; gap: 4px; }
-.type button { width: 44px; height: 44px; padding: 0; border: 1.5px solid var(--moss); border-radius: var(--radius-s); background: none; font-size: 1.125rem; font-weight: 700; transition: scale 150ms ease-out; }
-.type button:active { scale: 0.96; }
+.type button { box-shadow: var(--key-shadow); width: 44px; height: 44px; padding: 0; border: 1.5px solid var(--pine); border-radius: var(--radius-s); background: var(--sheet); color: var(--ink); font-size: 1.125rem; font-weight: 700; transition: scale 150ms ease-out; }
+.type button:active { background: var(--flame); box-shadow: var(--well); scale: 0.96; }
 .proof { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
 .proof figure { display: grid; align-content: start; gap: 0.6rem; }
 .proof figcaption { font-weight: 600; line-height: 1.25; }

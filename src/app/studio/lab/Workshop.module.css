@@ -1,0 +1,30 @@
+.lab { padding:var(--bar) var(--gutter) 2rem; background:#dcd2c2; min-height:100svh; }
+.header { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding-block:.8rem 2rem; }
+.header h1 { font-size:clamp(3rem,6vw,7rem); letter-spacing:-.045em; }
+.stations { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; width:min(54%,44rem); }
+.stations button { border:0; min-height:52px; padding:.65rem .1rem; font-weight:600; background:var(--sheet); border-radius:var(--radius-s); box-shadow:var(--key-shadow); transition:var(--key-motion); }
+.stations button:nth-child(2) { background:var(--sage); }
+.stations button:nth-child(3) { background:var(--tan); }
+.stations button:nth-child(4) { background:var(--bone); }
+.stations button[aria-pressed=true] { background:var(--ink); color:var(--sheet); text-decoration:underline 3px var(--flame); text-underline-offset:.22em; }
+.proof { position:sticky; top:var(--bar); display:grid; grid-template-rows:1fr auto; height:min(72svh,49vw,52rem); border-radius:var(--radius-l); overflow:hidden; box-shadow:var(--key-shadow); }
+.mark { display:grid; place-items:center; min-height:0; padding:3%; }
+.mark svg { width:100%; height:100%; min-height:0; }
+.scale { display:grid; grid-template-columns:repeat(5,1fr); }
+.scale span { display:grid; place-items:center; min-height:clamp(3.5rem,7vw,8rem); font:clamp(.75rem,1vw,1rem) var(--mono); }
+.plot { width:100%; height:clamp(7rem,16svh,12rem); background:var(--bone); padding:.3rem; }
+.ink { display:flex; align-items:center; gap:1rem; text-transform:capitalize; }
+.ink code { margin-left:auto; font:1rem var(--mono); text-transform:uppercase; }
+.ink input[type=color] { width:32%; height:3.4rem; border:1px solid var(--edge); padding:.2rem; margin:0; cursor:pointer; }
+@media(max-width:780px), (orientation:portrait) and (max-width:1100px) {
+  .header { flex-direction:column; padding-block:0 1.25rem; }
+  .header h1 { font-size:clamp(2.5rem,10vw,5rem); }
+  .stations,.proof { width:min(100%,38rem); }
+  .stations button { min-height:46px; font-size:clamp(.94rem,4.1vw,1.15rem); }
+  .proof { z-index:2; height:clamp(14rem,36svh,26rem); }
+  .scale span { font-size:clamp(.68rem,2.7vw,1rem); min-height:3.25rem; }
+  .proof:has(.plot) { grid-template-rows: 68% 32%; }
+  .plot { height:100%; }
+}
+@media(max-height:530px) { .proof { position:relative; top:auto; } }
+@media(hover:hover) { .stations button:hover { translate:0 -2px; } }

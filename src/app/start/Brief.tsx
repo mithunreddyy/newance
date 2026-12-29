@@ -1,21 +1,25 @@
 'use client';
+import { track } from '@/data/events';
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Signature, remember, usePlan, useStudio } from '@/app/studio/table/session';
 import { initial, summary } from '@/app/studio/table/project';
 import { presentation } from '@/app/studio/table/Proof';
+import { Enquiry } from '../contact/Enquiry';
 import { booking } from '@/data/booking';
 import { groups, services } from '@/data/services';
 import { look } from '@/stage/Stage';
 import { formOf } from '@/stage/forms';
 import { takeNotes } from './notes';
-import { fold, unfold } from './share';
+import { fold, unfold, type Shared } from './share';
 import css from './page.module.css';
 
+let draft: Shared | undefined;
+const draftKey = 'newance.brief.v1';
 const unsure = 'Not sure yet';
 const questions = [['brief', 'What is it?'], ['who', 'Who will use it?'], ['now', 'What isn’t working today?']] as const;
 
 /** Three sheets, one for each question. The one you are answering opens wide and the others wait, with your words on them. `first` is a service or a group. */
-export default function Brief({ first }: { first: string }) {
+export default function Brief({ first, canSend }: { first: string; canSend: boolean }) {
   const { line, picture, job } = useStudio();
   const choices = summary(job, usePlan(job));
   const [folder, setFolder] = useState<string[]>([]);
@@ -24,6 +28,32 @@ export default function Brief({ first }: { first: string }) {
   const [error, setError] = useState(false), [done, setDone] = useState<'' | 'saved' | 'stuck' | 'linked' | 'copied' | 'nolink'>(''), [chosen, setChosen] = useState(first), [kept, setKept] = useState<string | undefined>(), [shared, setShared] = useState(false), [open, setOpen] = useState(0);
   const service = services.find((s) => s.slug === chosen), group = groups.find((g) => g.id === chosen || g.slugs.includes(chosen));
   const form = group ? `wall-${group.id}` : 'wall-clay', wall = formOf(form), sheet = useRef<HTMLFormElement>(null);
+  const [notice, inform] = useState('');
+  const [more, setMore] = useState<string[]>([]);
+  const snapshot = (): Shared => ({ service: chosen, answers: Object.fromEntries(written().map(t => [t.id, t.value.trim()])) });
+  function load(got: Shared) {
+    setChosen(services.some(s => s.slug === got.service) || groups.some(g => g.id === got.service) ? got.service : '');
+    questions.forEach(([id]) => { sheet.current!.querySelector<HTMLTextAreaElement>('#' + id)!.value = got.answers[id] ?? ''; });
+    const notes = Object.entries(got.answers).filter(([id]) => /^kept\d*$/.test(id)).map(([, text]) => text);
+    setKept(notes[0]); setMore(notes.slice(1)); setFolder([]); setDone(''); setError(false);
+  }
+  function local(action: 'save' | 'restore' | 'erase') {
+    try {
+      if (action === 'save') {
+        if (empty()) return;
+        localStorage.setItem(draftKey, fold(snapshot()));
+        inform('Text saved on this device. Saving again replaces this copy.');
+      } else if (action === 'erase') {
+        localStorage.removeItem(draftKey); inform('Saved copy removed. The open sheets are unchanged.');
+      } else {
+        const copy = unfold(localStorage.getItem(draftKey) || '');
+        if (!copy) return inform('No readable draft on this device.');
+        if (written().length && !confirm('Replace the open sheets with your saved text?')) return;
+        load(copy); setShared(false); inform('Saved text restored.');
+      }
+    } catch { inform('Storage unavailable. Save a file instead.'); }
+  }
+  const initialized = useRef(false);
   useEffect(look, [form]);
   // A brief someone shared is in the end of the link. Open it once, then leave the address clean.
   useEffect(() => {
@@ -32,40 +62,56 @@ export default function Brief({ first }: { first: string }) {
       if (!location.hash.startsWith('#brief=')) return;
       const got = unfold(location.hash.slice(7)); history.replaceState(history.state, '', location.pathname + location.search);
       if (!got) { setDone('nolink'); return; }
-      if (got.service === '' || services.some((s) => s.slug === got.service) || groups.some((g) => g.id === got.service)) setChosen(got.service);
-      questions.forEach(([id]) => { sheet.current!.querySelector<HTMLTextAreaElement>(`#${id}`)!.value = got.answers[id] ?? ''; });
-      setFolder([]); setKept(got.answers.kept); setShared(true);
+      load(got); setShared(true); inform('');
     };
-    const notes = takeNotes();
-    if (notes) setKept(notes);
-    open(); addEventListener('hashchange', open); return () => removeEventListener('hashchange', open);
+    if (!initialized.current) {
+      initialized.current = true;
+      const notes = takeNotes();
+      const saved = draft ?? { service: '', answers: {} };
+      const answers = { ...saved.answers };
+      if (notes && !Object.entries(answers).some(([id, text]) => id.startsWith('kept') && text === notes)) {
+        let id = 'kept';
+        for (let i = 1; id in answers; i++) id = 'kept' + i;
+        answers[id] = notes;
+      }
+      load({ service: first || saved.service, answers });
+      open();
+    }
+    addEventListener('hashchange', open); return () => removeEventListener('hashchange', open);
   }, []);
+  useEffect(() => {
+    if (ready && !shared) draft = snapshot();
+  }, [ready, shared, chosen, kept, more]);
+  const started = useRef(false);
   const written = () => [...sheet.current!.querySelectorAll('textarea')].filter((t) => t.value.trim());
+  const answers = () => written().map(t => t.labels![0].textContent + '\n' + t.value.trim());
+  const briefText = () => [service?.name ?? group?.name ?? unsure, ...answers()].join('\n\n');
   const empty = () => { if (written().length) return false; setError(true); sheet.current!.querySelector('textarea')!.focus(); return true; };
   const collect = () => {
     if (empty()) return;
-    const pages = written().map(t => t.labels![0].textContent + '\n' + t.value.trim());
+    const pages = answers();
     const missing = questions.filter(([id]) => !sheet.current!.querySelector<HTMLTextAreaElement>('#' + id)!.value.trim());
     if (missing.length) pages.push('Still to discuss\n' + missing.map(([, ask]) => ask).join('\n'));
+    if (service) pages.push('Scope to review\n' + service.gives.join('\n') + '\nStarting at ' + service.from + ' USD. This isn’t a quote.\n\nQuestions for our call\n' + service.price.join('\n'));
     setFolder(pages);
     setArt(!shared && (line || job !== initial) ? presentation(job, line).toDataURL() : '');
     requestAnimationFrame(() => document.getElementById('folder')?.focus());
   };
   async function share() {
     if (empty()) return;
-    const link = `${location.origin}/start#brief=${fold({ service: chosen, answers: Object.fromEntries(written().map((t) => [t.id, t.value.trim()])) })}`;
+    const link = `${location.origin}/start#brief=${fold(snapshot())}`;
     try { await navigator.clipboard.writeText(link); setDone('linked'); } catch { setDone('stuck'); }
   }
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (empty()) return;
-    const said = written().map((t) => `${t.labels![0].textContent}\n${t.value.trim()}`);
-    const text = [service?.name ?? group?.name ?? unsure, ...said].join('\n\n');
+    const text = briefText();
     const file = (event.nativeEvent as SubmitEvent).submitter?.getAttribute('name') === 'keep';
     if (booking && !file) {
       try { await navigator.clipboard.writeText(text); } catch { setDone('stuck'); return; }
-      try { sessionStorage.setItem('brief', said.join('\n\n')); } catch { setDone('copied'); return; }
+      try { sessionStorage.setItem('brief', answers().join('\n\n')); } catch { setDone('copied'); return; }
+      track('calendar_opened');
       location.assign(booking);
       return;
     }
@@ -78,12 +124,16 @@ export default function Brief({ first }: { first: string }) {
   const pick = (name: string, value: string, label: string, on: boolean) => <label key={value}><input type="radio" name={name} value={value} checked={on} onChange={() => setChosen(value)} />{label}</label>;
   return (
     <section className={css.page} data-form={form} data-tone={wall.dark ? 'dark' : 'light'} style={{ '--here': wall.ground } as CSSProperties}>
-      <form ref={sheet} className={css.form} noValidate onSubmit={send} onChange={() => { setError(false); setDone(''); setFolder([]); }}>
+      <form ref={sheet} className={css.form} noValidate onSubmit={send} onChange={() => {
+        if (!shared) draft = snapshot();
+        inform('');
+        if (!started.current) { started.current = true; track('brief_started'); }
+        setError(false); setDone(''); setFolder([]); }}>
         <noscript>Turn on JavaScript to save, share or print your brief.</noscript>
         <p className={css.paper}>Newance brief<b>{service?.name ?? group?.name ?? unsure}</b></p>
         <div className={css.top}>
           <h1>Start a project</h1>
-          <fieldset>
+          <fieldset data-arrive="after">
             <legend className="sr">What do you need?</legend>
             <div className="picks">{groups.map((g) => pick('group', g.id, g.name, g === group))}{pick('group', '', unsure, !group)}</div>
           </fieldset>
@@ -95,13 +145,37 @@ export default function Brief({ first }: { first: string }) {
           )}
         </div>
         {shared && <p className={css.shared}>Someone shared this brief with you. Change what you like, then save it or pass it&nbsp;on.</p>}
-        {kept !== undefined && <div className={css.kept}><label htmlFor="kept">What you’ve written so far</label><textarea id="kept" className="ruled" rows={1} value={kept} onChange={(e) => setKept(e.target.value)} /></div>}
+        {kept !== undefined && [kept, ...more].map((text, i, all) => {
+          const id = 'kept' + (i || '');
+          return <div key={id} className={css.kept}>
+            <label htmlFor={id}>{i ? 'Project note ' + (i + 1) : 'What you’ve written so far'}</label>
+            <textarea id={id} className="ruled" rows={1} value={text} onChange={e => i ? setMore(more.map((v,j) => j === i - 1 ? e.target.value : v)) : setKept(e.target.value)} />
+            <button type="button" className="btn" onClick={() => {
+              const left = all.filter((_, j) => j !== i);
+              setKept(left[0]); setMore(left.slice(1)); setFolder([]); setDone('');
+            }}>Remove note {i + 1}</button>
+          </div>;
+        })}
+        <details className={css.drafts}>
+          <summary>Draft on this device</summary>
+          <p>Notes follow you between pages until you reload. Save one text copy here. Anyone using this browser can restore it. Pictures stay in this tab.</p>
+          <div className="picks">
+            <button type="button" className="btn" onClick={() => local('save')}>Save draft here</button>
+            <button type="button" className="btn" onClick={() => local('restore')}>Restore draft</button>
+            <button type="button" className="btn" onClick={() => local('erase')}>Delete saved draft</button>
+            <button type="button" className="btn" onClick={() => {
+              if (written().length && !confirm('Clear the open sheets? A saved copy stays on this device.')) return;
+              load({ service: '', answers: {} }); setShared(false); inform('Open sheets cleared.');
+            }}>Clear open sheets</button>
+          </div>
+          <p role="status">{notice}</p>
+        </details>
         {!shared && (picture || line || job !== initial) && <div className={css.extras}>
           <Signature width={78} />
           <p>Artwork stays in this tab. Open the folder to print it. Links and text files only include your words.</p>
           {line && <button type="button" className="btn" onClick={() => { remember({ line: null }); setFolder([]); }}>Remove line</button>}
           {picture && <button type="button" className="btn" onClick={() => remember({ picture: '' })}>Remove picture</button>}
-          {job !== initial && !kept?.includes(choices) && <button type="button" className="btn" onClick={() => { setKept([kept, choices].filter(Boolean).join('\n')); setFolder([]); setDone(''); setError(false); }}>Include studio choices</button>}
+          {job !== initial && ![kept, ...more].some(text => text?.includes(choices)) && <button type="button" className="btn" onClick={() => { if (kept === undefined) setKept(choices); else setMore([...more, choices]); setFolder([]); setDone(''); setError(false); }}>Include studio choices</button>}
         </div>}
         <div className={css.sheets}>
           {questions.map(([id, ask], i) => (
@@ -117,7 +191,8 @@ export default function Brief({ first }: { first: string }) {
                   <button disabled={!ready} type="button" className="btn" onClick={share}>Copy a link</button>
                   <button disabled={!ready} type="button" className="btn" onClick={() => { if (!empty()) print(); }}>Print it</button>
                   <button disabled={!ready} type="button" className="btn" onClick={collect}>Open folder</button>
-                  {!done && <p className="small">{booking ? <>Choosing a time copies your brief and opens our calendar. Paste it into the booking&nbsp;notes.</> : 'Nothing is sent from this page.'}</p>}
+                  {canSend && <Enquiry brief={() => empty() ? '' : briefText()} />}
+                  {!done && <p className="small">{booking ? <>Choosing a time copies your brief and opens our calendar. Paste it into the booking&nbsp;notes.</> : canSend ? 'Review your details before sending.' : 'Nothing is sent from this page.'}</p>}
                   <p role="status" className={done === 'linked' ? css.copied : 'small'}>{done === 'saved' && 'Download started. Nothing was sent.'}{done === 'linked' && 'Link copied. Your words are inside the link itself, so give it only to people who should read them.'}{done === 'copied' && <>Brief copied. <a href={booking} target="_blank" rel="noopener noreferrer">Open the calendar in a new tab</a> to keep your brief here.</>}{done === 'nolink' && 'That link is broken or cut short. Ask for it again, or write your own here.'}{done === 'stuck' && <>Your browser didn’t let us copy it. {booking ? <>Copy your brief yourself, then <a href={booking} target="_blank" rel="noopener noreferrer">open the&nbsp;calendar</a>.</> : 'Save the brief as a file instead.'}</>}</p>
                 </div>
               )}

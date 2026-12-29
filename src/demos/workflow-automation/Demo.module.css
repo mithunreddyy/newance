@@ -2,8 +2,10 @@
 .payout span { display: block; margin: 0.35rem 0 1rem; color: var(--soft); font-size: 1.0625rem; font-weight: 400; font-stretch: 100%; line-height: 1.4; letter-spacing: 0; }
 .orders { margin-top: 0.75rem; }
 .orders button { display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; align-items: center; width: 100%; min-height: 58px; padding: 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: start; }
+.orders button:active { background: var(--sage); box-shadow: var(--well); border-radius: var(--radius-s); }
 .orders button:last-child { border-bottom: 1px solid var(--line); }
 .orders button b { color: var(--soft); }
+@media (max-width: 760px) { .miss:empty { position: absolute; } }
 .miss { min-height: 1.5em; margin-top: 0.75rem; color: var(--soft); }
 .sum { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem); font-weight: 600; font-stretch: 92%; line-height: 1.05; letter-spacing: -0.015em; }
 .nuances { margin-block: 1rem 1.5rem; }

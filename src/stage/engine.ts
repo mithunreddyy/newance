@@ -1,3 +1,4 @@
+import { servicePose } from './serviceMotion';
 import { corner, formOf, paint, type Board } from './forms';
 import { lightAt } from './light';
 
@@ -89,8 +90,9 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
     const n = [0, 0, 0], p = (i: number, j: number) => { const v = [0, 0, 0]; v[a] = s; v[(a + 1) % 3] = i; v[(a + 2) % 3] = j; return v; }; n[a] = s;
     for (const [i, j] of s > 0 ? [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]] : [[-1, -1], [1, 1], [1, -1], [-1, -1], [-1, 1], [1, 1]]) box.push(...p(i, j), ...n);
   }
-  gl.bindVertexArray(gl.createVertexArray());
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(box), gl.STATIC_DRAW);
+  const vao = gl.createVertexArray(), vertices = gl.createBuffer();
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, vertices); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(box), gl.STATIC_DRAW);
   [0, 1].forEach((i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 24, i * 12); });
   const data = new Float32Array((MAX + 1) * F), inst = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, inst); gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
@@ -105,8 +107,9 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
     gl.samplerParameteri(s, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.samplerParameteri(s, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     if (compare) gl.samplerParameteri(s, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
     gl.bindSampler(unit, s);
+    return s;
   };
-  reader(0, true); reader(1, false);
+  const samplers = [reader(0, true), reader(1, false)];
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0); gl.drawBuffers([gl.NONE]);
 
   const pics = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D_ARRAY, pics);
@@ -146,22 +149,52 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
     return kept[l].prints;
   }
 
+  // On replay, pull the boards back on their existing springs before releasing them.
+  let rewind: Float32Array | undefined;
+  let release = 0;
+  function assemble(entering = false) {
+    if (opts.calm || !form) return;
+    const start = to.slice();
+    formOf(form).boards.forEach((_,i) => {
+      const o = i * V;
+      const [x,y,z,pitch,yaw,delay] = servicePose(form,i,to[o],to[o+1]);
+      start[o] += x; start[o+1] += y; start[o+2] += z;
+      start[o+5] += pitch; start[o+6] += yaw;
+      wait[i] = Math.max(0,delay);
+    });
+    if (entering) {
+      pos.set(start);
+      vel.fill(0);
+    } else {
+      rewind = start;
+      release = .38;
+    }
+    wake(1.9);
+  }
+
   function go(name: string, now = false) {
     if (name === form) return;
+    rewind = undefined;
     const first = !form, f = formOf(name); form = name;
     groundTo = rgb(f.ground); frameTo = { w: f.w / 10, h: f.h / 10 }; rest = f.view ?? [0, 0]; opts.onGround(f.ground, !!f.dark);
-    const prints = print(name.startsWith('lost-') ? 'lost' : name), n = f.boards.length;
+    // Empty walls have only a subpixel placeholder. Avoid repainting the
+    // texture atlas and regenerating every mip level for a ground change.
+    const bare = name === 'wall' || name.startsWith('wall-');
+    const prints = bare ? [blank] : print(name.startsWith('call-') ? 'call-6' : name.startsWith('lost-') ? 'lost' : name), n = f.boards.length;
     for (let i = 0; i < MAX; i++) {
-      const o = i * V, used = i < n, b: Board = f.boards[i % n], s = (EYE - b.z) / EYE; // nearer boards are smaller, so from the eye every edge meets
+      const o = i * V, used = !bare && i < n, b: Board = f.boards[i % n], s = (EYE - b.z) / EYE; // nearer boards are smaller, so from the eye every edge meets
       to.set([((b.x + b.w / 2 - f.w / 2) / 10) * s, ((f.h / 2 - b.y - b.h / 2) / 10) * s, used ? b.z : b.z - 2, used ? (b.w / 10) * s : 0, used ? (b.h / 10) * s : 0, b.lean?.[1] ?? 0, b.lean?.[0] ?? 0], o);
-      wants[i] = used ? prints[i] : blank; if (wants[i].cut && wants[i].cut === has[i].cut) has[i] = wants[i]; /* the same letter stays up */ if (used) fillTo.set(rgb(b.fill), i * 3); wait[i] = now ? 0 : i * 0.022;
+      wants[i] = used ? prints[i] : blank; if (wants[i].cut && wants[i].cut === has[i].cut) has[i] = wants[i]; /* the same letter stays up */ if (used) fillTo.set(rgb(b.fill), i * 3);
+      // Keep the whole stack within one short handoff, even in a 26-board room.
+      wait[i] = now || !used ? 0 : Math.min(i * 0.014, 0.12);
       if (now) { pos.set(to.subarray(o, o + V), o); vel.fill(0, o, o + V); fill.set(fillTo.subarray(i * 3, i * 3 + 3), i * 3); has[i] = wants[i]; ink[i] = used ? 1 : 0; }
       else if (first) { pos.set(to.subarray(o, o + V), o); pos[o + 2] += 26 + i * 5; pos[o + 1] -= 8; fill.set(fillTo.subarray(i * 3, i * 3 + 3), i * 3); has[i] = wants[i]; ink[i] = used ? 1 : 0; }
       else if (!pos[o + 3] && used) { pos.set(to.subarray(o, o + 3), o); pos[o + 2] -= 6; fill.set(fillTo.subarray(i * 3, i * 3 + 3), i * 3); }
     }
-    if (first || now) { ground = [...groundTo]; framed = { ...frameTo }; swing[0] = rest[0]; swing[1] = rest[1]; }
-    if (!now && !name.startsWith('lost-')) { side = -side; if (first) { swing[0] = -0.75; swing[1] = 0.16; } else { speed[0] += side * 3; speed[1] += 0.6; } }
-    wake(3);
+    if (first || opts.calm) ground = [...groundTo];
+    if (first || now) { framed = { ...frameTo }; swing[0] = rest[0]; swing[1] = rest[1]; }
+    if (!now && !name.startsWith('lost-')) { side = -side; if (first) { swing[0] = -0.75; swing[1] = 0.16; } else { speed[0] += side * 2.4; speed[1] += 0.45; } }
+    wake(now ? 0 : 1.2);
   }
 
   function frame(t: number) {
@@ -170,14 +203,17 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
     const ease = (k: number) => (opts.calm ? 1 : 1 - Math.exp(-dt * k)), n = Math.ceil(dt * 120), h = dt / n;
     for (let i = 0; i < 3; i++) ground[i] += (groundTo[i] - ground[i]) * ease(5);
     at.x += (place.x - at.x) * ease(5); at.y += (place.y - at.y) * ease(5); at.w += (place.w - at.w) * ease(5); at.h += (place.h - at.h) * ease(5);
-    framed.w += (frameTo.w - framed.w) * ease(5); framed.h += (frameTo.h - framed.h) * ease(5); sweepAt += (sweep - sweepAt) * ease(9);
-    let still = true;
+    framed.w += (frameTo.w - framed.w) * ease(5); framed.h += (frameTo.h - framed.h) * ease(5); sweepAt += (sweep - sweepAt) * ease(13);
+    if (rewind && (release -= dt) <= 0) rewind = undefined;
+    const target = rewind ?? to;
+    let still = !rewind;
     const sun = lightAt(hour ?? clock()), was = lit; lit = lit.map((v, i) => v + (sun[i] - v) * ease(2.2)) as typeof lit;
     if (lit.some((v, i) => Math.abs(v - was[i]) > 0.0004)) still = false;
+    // Near-critical damping for the eye and a faster, critically damped board spring.
     for (let a = 0; a < 2; a++) {
       const goal = held > 0 ? (a ? 0.2 : side * 0.66) : rest[a];
       if (opts.calm) swing[a] = rest[a];
-      else for (let s = 0; s < n; s++) { speed[a] += ((goal - swing[a]) * 22 - speed[a] * 9.4) * h; swing[a] += speed[a] * h; }
+      else for (let s = 0; s < n; s++) { speed[a] += ((goal - swing[a]) * 42 - speed[a] * 13) * h; swing[a] += speed[a] * h; }
       if (Math.abs(speed[a]) + Math.abs(goal - swing[a]) > 0.0006 || held > 0) still = false;
     }
 
@@ -193,13 +229,13 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
       const o = i * V, q = rank[i] * F, w = wants[i];
       if (opts.calm) pos.set(to.subarray(o, o + V), o);
       else for (let s = 0; s < n; s++) {
-        wait[i] -= h; if (wait[i] > 0) continue;
-        for (let a = 0; a < V; a++) { vel[o + a] += ((to[o + a] - pos[o + a]) * 52 - vel[o + a] * 14.2) * h; pos[o + a] += vel[o + a] * h; }
+        if (!rewind) { wait[i] -= h; if (wait[i] > 0) continue; }
+        for (let a = 0; a < V; a++) { vel[o + a] += ((target[o + a] - pos[o + a]) * 100 - vel[o + a] * 20) * h; pos[o + a] += vel[o + a] * h; }
       }
       if (Math.abs(vel[o]) + Math.abs(vel[o + 1]) + Math.abs(vel[o + 2]) + Math.abs(vel[o + 3]) > 0.02 || wait[i] > 0) still = false;
       // A board goes blank before it takes a new picture, so nothing is seen stretched.
       if (has[i] !== w) { ink[i] = opts.calm ? 0 : Math.max(0, ink[i] - dt * 7); if (!ink[i]) has[i] = w; still = false; }
-      else if (ink[i] < 1 && w !== blank) { if (Math.abs(to[o + 3] - pos[o + 3]) + Math.abs(to[o + 4] - pos[o + 4]) < 5) ink[i] = Math.min(1, ink[i] + (opts.calm ? 1 : dt * 3.6)); still = false; }
+      else if (ink[i] < 1 && w !== blank) { if (Math.abs(to[o + 3] - pos[o + 3]) + Math.abs(to[o + 4] - pos[o + 4]) < 5) ink[i] = Math.min(1, ink[i] + (opts.calm ? 1 : dt * 5)); still = false; }
       for (let a = 0; a < 3; a++) { fill[i * 3 + a] += (fillTo[i * 3 + a] - fill[i * 3 + a]) * ease(7); data[q + 10 + a] = fill[i * 3 + a]; data[q + a] = pos[o + a]; }
       const seen = pos[o + 3] > 0.2 && pos[o + 4] > 0.2, sx = Math.sin(pos[o + 5] / 2), cx = Math.cos(pos[o + 5] / 2), sy = Math.sin(pos[o + 6] / 2), cy = Math.cos(pos[o + 6] / 2), p = has[i];
       data.set([seen ? pos[o + 3] : 0, seen ? pos[o + 4] : 0, seen ? 0.9 : 0, sx * cy, cx * sy, -sx * sy, cx * cy], q + 3);
@@ -207,7 +243,8 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
     }
     data.set([0, 0, -13, 2400, 2400, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0], MAX * F); // the wall
     draw();
-    const settling = Math.abs(groundTo[0] - ground[0]) + Math.abs(groundTo[2] - ground[2]) > 0.002 || Math.abs(sweep - sweepAt) > 0.0008 || Math.abs(frameTo.w - framed.w) > 0.02;
+    const moving = Math.abs(place.x - at.x) + Math.abs(place.y - at.y) + Math.abs(place.w - at.w) + Math.abs(place.h - at.h) > 0.0005;
+    const settling = moving || Math.abs(frameTo.h - framed.h) > 0.02 || Math.abs(groundTo[0] - ground[0]) + Math.abs(groundTo[2] - ground[2]) > 0.002 || Math.abs(sweep - sweepAt) > 0.0008 || Math.abs(frameTo.w - framed.w) > 0.02;
     if ((awake > 0 || !still || settling) && !document.hidden) raf = requestAnimationFrame(frame);
   }
 
@@ -234,10 +271,17 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
   const watch = new ResizeObserver(resize); watch.observe(canvas); document.addEventListener('visibilitychange', seen); resize();
 
   return {
-    go: (name: string) => go(name, opts.calm),
-    place: (p: Place, now = false) => { place = p; if (now) at = { ...p }; wake(1); },
+    assemble,
+    go: (name: string, immediate = false) => go(name, opts.calm || immediate),
+    place: (p: Place, now = false) => {
+      if (!now && p.x === place.x && p.y === place.y && p.w === place.w && p.h === place.h) return;
+      place = p; if (now) at = { ...p }; wake(1);
+    },
     /** How far the page has scrolled past the point where the picture lines up, from -1 to 1. */
-    sweep: (v: number) => { sweep = opts.calm ? 0 : Math.sign(v) * Math.max(0, Math.abs(v) - 0.12) * 0.95; wake(0.2); },
+    sweep: (v: number) => {
+      const next = opts.calm ? 0 : Math.sign(v) * Math.max(0, Math.abs(v) - 0.12) * 0.95;
+      if (next !== sweep) { sweep = next; wake(0.2); }
+    },
     /** Carries the picture with the page, 1:1. After a change of scene it stays where it is and eases over. */
     lift: (v: number, changed = false) => { if (changed && !opts.calm) at.y += up - v; if (v !== up) { up = v; wake(0.1); } },
     /** A moving pointer pushes the eye off its spot. It drifts back when the pointer rests. */
@@ -250,7 +294,17 @@ export function createStage(canvas: HTMLCanvasElement, opts: { calm: boolean; on
     hour: (h: number | null) => { hour = h; wake(0.2); },
     /** Walks round to the side for a moment, then back to the spot. */
     walk: () => { if (opts.calm) return; side = -side; held = 1.25; wake(3); },
-    destroy: () => { clearInterval(daylight); dead = true; cancelAnimationFrame(raf); watch.disconnect(); document.removeEventListener('visibilitychange', seen); },
+    destroy: () => {
+      clearInterval(daylight); dead = true; cancelAnimationFrame(raf);
+      watch.disconnect(); document.removeEventListener('visibilitychange', seen);
+      // Safari can retain the context across a reduced-motion change.
+      sheet.width = sheet.height = 0;
+      gl.deleteFramebuffer(fbo); gl.deleteTexture(depth); gl.deleteTexture(pics);
+      samplers.forEach(sampler => gl.deleteSampler(sampler));
+      gl.deleteVertexArray(vao); gl.deleteBuffer(vertices); gl.deleteBuffer(inst);
+      gl.getAttachedShaders(prog)?.forEach(shader => gl.deleteShader(shader));
+      gl.useProgram(null); gl.deleteProgram(prog);
+    },
   };
 }
 export type StageEngine = NonNullable<ReturnType<typeof createStage>>;

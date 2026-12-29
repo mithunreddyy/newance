@@ -1,4 +1,4 @@
-.mark { display: block; height: 100%; width: auto; }
+.full, .mark { display: block; height: 100%; width: auto; }
 .mark + .mark { display: none; }
 @media (max-width: 760px) {
   .mark { display: none; }

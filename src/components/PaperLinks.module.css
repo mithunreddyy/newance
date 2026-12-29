@@ -1,0 +1,68 @@
+/* The rule is the edge of a sheet. Pull it up behind the word. */
+.call {
+  position: relative;
+  isolation: isolate;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.call { display: inline-block; }
+.call::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 50% 0 auto;
+  height: 1px;
+  margin-top: .63em;
+  background: var(--edge);
+  pointer-events: none;
+}
+.call::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(50% - .87em) -.4em auto;
+  height: 1.7em;
+  border-radius: .45em .45em 0 0;
+  background: var(--sheet);
+  box-shadow: 0 -.18em var(--flame);
+  transform-origin: bottom;
+  transform: scaleY(0);
+  pointer-events: none;
+}
+.call:is(:focus-visible,:active) { color: var(--ink); }
+.call:is(:focus-visible,:active)::after { transform: scaleY(1); }
+@media (hover: hover) {
+  .call:hover { color: var(--ink); }
+  .call:hover::after { transform: scaleY(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .call::after { transition: transform 270ms var(--ease); }
+}
+@media (forced-colors: active) {
+  .call { text-decoration: underline; }
+  .call::after { display: none; }
+}
+
+.button::after {
+  content: '';
+  position: absolute;
+  inset: auto 1.35rem .55rem;
+  height: 2px;
+  background: var(--flame);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.button:is(:focus-visible,:active)::after { transform: scaleX(1); }
+@media (hover: hover) {
+  .button:hover::after { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .button::after { transition: transform 300ms var(--ease); }
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; max-width: 100%; }
+.booking:global(.btn) { --face: var(--pine); --type: var(--sheet); --rim: #102019; }
+@media (max-width: 420px) {
+  .actions { width: 100%; gap: .5rem; }
+  .actions a { padding-inline: .65rem; flex: 1 1 auto; }
+}

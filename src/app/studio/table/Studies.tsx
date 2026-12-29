@@ -24,21 +24,26 @@ export function Studies() {
   const [index, setIndex] = useState(0), [choice, choose] = useState(-1), [play, replay] = useState(0);
   const [file, title, note] = sheets[sheet], [ask, a, b, why] = cases[index];
   return <section id="studies" className={css.panel}>
-    <h2>Studies</h2>
-    <p>Early marks, page layouts and the brief. Turn a sheet over to see what to look for.</p>
-    <div className={css.split}>
-      <button className={css.study} onClick={() => turn(!back)} aria-label={back ? 'Show the drawing' : 'Turn the drawing over'}>
-        {back ? <span>{note}</span> : <img src={'/studies/' + (file.includes('.') ? file : file + '.png')} alt={title} />}
+    <div className={css.lead}>
+      <h2>Studies</h2>
+      <p>Early marks, page layouts and the brief. Turn a sheet over to see what to look for.</p>
+    </div>
+    <div className={css.split + ' ' + css.studies}>
+      <button className={css.study} data-back={back} onClick={() => turn(!back)} aria-label={back ? 'Show the drawing' : 'Turn the drawing over'}>
+        <span className={css.face} aria-hidden={back}><img src={'/studies/' + (file.includes('.') ? file : file + '.png')} alt={title} /></span>
+        <span className={css.face + ' ' + css.reverse} aria-hidden={!back}><small>{title}</small>{note}</span>
       </button>
-      <div className={css.controls}>
-        {sheets.map(([,text], i) => <button key={text} className={i === sheet ? 'btn decide' : 'btn'} aria-pressed={i === sheet} onClick={() => { setSheet(i); turn(false); }}>{text}</button>)}
+      <div className={css.index} role="group" aria-label="Sheets">
+        {sheets.map(([,text], i) => <button key={text} aria-pressed={i === sheet} onClick={() => { setSheet(i); turn(false); }}>{text}</button>)}
         <p role="status" className="sr">{back ? note : title}</p>
       </div>
     </div>
-    <div className={css.panel}>
-      <h2>Find the difference</h2>
-      <p>{index + 1} / {cases.length} · {ask}</p>
-      <div className={css.compare} data-test={index} key={index + '-' + play}>
+    <div className={css.panel + ' ' + css.differ}>
+      <div className={css.lead}>
+        <h2>Find the difference</h2>
+        <p><b>{index + 1} of {cases.length}</b> {ask}</p>
+      </div>
+      <div className={css.compare} data-test={index} data-chosen={choice >= 0} key={index + '-' + play}>
         {[0, 1].map(i => {
           const good = (index + i) % 2 === 0;
           return <button key={i} onClick={() => choose(i)} aria-pressed={choice === i} data-good={good} aria-label={index === 2 ? (good ? 'Slows down' : 'Even speed') : undefined}>

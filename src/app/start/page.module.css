@@ -5,14 +5,15 @@
 .form fieldset { min-width: 0; border: 0; }
 .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem 2rem; }
 .top h1 { font-size: clamp(1.9rem, 2.6vw, 3rem); font-weight: 600; font-stretch: 90%; line-height: 1; letter-spacing: -0.025em; }
-.top :global(.picks label) { min-height: 44px; padding: 0.35rem 0.9rem; border-color: currentColor; }
+.top :global(.picks label) { min-height: 44px; padding: 0.35rem 0.9rem; }
 .top .which { flex-basis: 100%; animation: in 300ms var(--ease) both; }
 .which :global(.picks) { justify-content: end; }
 .top .which :global(.picks label) { padding-inline: 0.7rem; font-size: 0.9375rem; }
 @keyframes in { from { opacity: 0; transform: translateY(-8px); } }
 /* On a dark wall the chosen card is the light one. */
+.page[data-tone='dark'] .top :global(.picks label:not(:has(:checked))) { border-color: var(--sage); background: var(--pine); color: var(--bone); }
 .page[data-tone='dark'] .top :global(.picks label:has(:checked)) { border-color: var(--bone); background: var(--bone); color: var(--ink); }
-.page[data-tone='dark'] .top :global(.picks label:has(:focus-visible)) { outline-color: var(--bone); }
+
 
 .shared, .kept { padding: 0.9rem 1.15rem; border-radius: var(--radius-s); background: var(--sheet); color: var(--ink); font-weight: 500; }
 .kept label { font-weight: 600; }
@@ -29,7 +30,7 @@
 .sheet[data-open] textarea { --rule: clamp(2.5rem, 3.6vw, 3.75rem); font-size: clamp(1.25rem, 2.3vw, 2.4rem); letter-spacing: -0.015em; }
 /* The lines turn dark while you write on them. */
 .sheets .sheet textarea { --edge: rgb(24 33 29 / 0.28); caret-color: var(--mark); }
-.sheets .sheet textarea:focus-visible { --edge: var(--ink); outline-color: transparent; }
+.sheets .sheet textarea:focus-visible { --edge: var(--ink); outline-color: var(--pine); }
 /* Waiting: your words, small, as many as there is room for. */
 .sheet:not([data-open]) textarea { --rule: 1.4rem; flex: 1 1 0; height: 0; min-height: 0; margin-top: 0.75rem; field-sizing: fixed; background: none; font-size: 1.0625rem; overflow: hidden; pointer-events: none; }
 .error:not(:empty) { margin-top: 0.75rem; color: var(--mark); font-weight: 600; }
@@ -37,10 +38,10 @@
 .end p { flex-basis: 100%; }
 .end p:empty { display: none; }
 
-@media (min-width: 901px), (min-width: 701px) and (orientation: landscape) { .sheet:not([data-open]) .end { flex-direction: column; align-items: start; } .sheet:not([data-open]) .end p { flex-basis: auto; } }
-@media (max-width: 700px), (max-width: 900px) and (orientation: portrait) {
-  .page { padding: 5.25rem 0.625rem 0.625rem; }
-  .form { gap: 0.75rem; min-height: calc(100svh - 5.875rem); }
+@media (min-width: 1101px), (min-width: 701px) and (orientation: landscape) { .sheet:not([data-open]) .end { flex-direction: column; align-items: start; } .sheet:not([data-open]) .end p { flex-basis: auto; } }
+@media (max-width: 700px), (max-width: 1100px) and (orientation: portrait) {
+  .page { padding: var(--bar) 0.625rem 1rem; min-height: 0; }
+  .form { gap: .625rem; min-height: 0; }
   .top { gap: 0.75rem; padding-inline: 0.375rem; }
   .which :global(.picks) { justify-content: start; }
   .sheets { flex-direction: column; gap: 0.5rem; }
@@ -48,13 +49,28 @@
   .sheet label { transition: none; }
   .sheet[data-open] { flex: 1 0 auto; }
   .sheet[data-open] label { font-size: clamp(2.4rem, 12.5vw, 4.5rem); }
-  .sheet[data-open] textarea { min-height: calc(var(--rule) * 4); }
+  .sheet[data-open] textarea { min-height: max(calc(var(--rule) * 3), 14svh); margin-top: .875rem; }
   .sheet:not([data-open]) textarea { flex: none; height: auto; max-height: calc(var(--rule) * 2); margin-top: 0.35rem; field-sizing: content; }
   /* Empty, it lies unseen over its question, so a screen reader still finds it. */
   .sheet { position: relative; }
   .sheet:not([data-open]) textarea:placeholder-shown { position: absolute; inset: 0 0 auto; height: 3rem; margin: 0; }
-  .end { gap: 0.4rem; }
+  .end { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .625rem .5rem; margin-top: .75rem; }
+  .end > p { grid-column: 1/-1; }
+  .end > button { height: 100%; }
+  .end > button:last-of-type:nth-of-type(odd) { grid-column: 1/-1; }
+  .top :global(.picks label) { padding-inline: .65rem; font-size: 1rem; }
   .end :global(.btn) { padding-inline: clamp(0.6rem, 3.2vw, 0.95rem); font-size: 1rem; }
+}
+
+@media (min-width: 701px) and (max-width: 960px) {
+  .top fieldset { width: 100%; }
+  .top :global(.picks label) { flex-grow: 1; padding-inline: .45rem; }
+}
+@media (max-width: 700px) {
+  .top fieldset { width: 100%; }
+  .top :global(.picks) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .top :global(.picks label:last-child:nth-child(odd)) { grid-column: 1 / -1; }
+  .top .which :global(.picks) { grid-template-columns: minmax(0, 1fr); }
 }
 
 .paper { display: none; }
@@ -85,4 +101,14 @@
   .page:has(.folder) .form, .extras { display: none; }
   .folder { width: 100%; margin: 0; padding: 0; box-shadow: none; outline: none; animation: none; }
   .folder img { max-height: 80vh; object-fit: contain; }
+}
+.drafts { background: var(--sheet); color: var(--ink); border-radius: var(--radius-s); padding-inline: 1.2rem; }
+.drafts summary { border: 0; font-weight: 600; }
+.drafts p { padding-block: .75rem; }
+@media print { .drafts, .kept button { display: none; } }
+@media screen and (max-width: 700px) {
+  .extras { gap: .625rem; }
+  .folder { margin-block: 2rem 1rem; padding: 1.25rem; }
+  .folder p, .folder img { margin-block: 1.25rem; }
+  .drafts summary { min-height: 48px; }
 }

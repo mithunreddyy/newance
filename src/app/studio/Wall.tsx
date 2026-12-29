@@ -7,7 +7,7 @@ export function Wall({ form, first, box, foot, children }: { form: string; first
   return (
     <section ref={box} className={css.wall} data-form={form} data-first={first || undefined} style={{ '--here': formOf(form).ground } as CSSProperties}>
       <div className={css.thing}>{children}</div>
-      <div className={css.foot}>{foot}</div>
+      <div className={first ? css.foot : css.foot + ' rise'}>{foot}</div>
     </section>
   );
 }

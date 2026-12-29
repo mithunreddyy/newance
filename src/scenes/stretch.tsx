@@ -85,11 +85,13 @@ export default function Stretch() {
       </>}>
       <div className={css.yard} ref={yard}>
         <div className={css.thing} ref={thing} data-held={held || undefined} data-small={h < 110 || undefined} style={{ width: w, height: h }}>
-          <div className={css.view} {...part(p.view)}><House /></div>
-          <div className={css.head} {...part(p.head)}><b>{h < 110 || w < 300 ? when : 'See the house'}</b><span>{h < 110 ? 'See the house' : w < 300 ? 'The house' : `${when}, for an hour`}</span></div>
-          {days.map((d, i) => <button key={d} type="button" className={css.slot} {...part(p.days?.[i])} aria-pressed={choice.day === d} onClick={() => pick({ day: d })}>{d}</button>)}
-          {times.map((t, i) => <button key={t} type="button" className={css.slot} {...part(p.times[i])} aria-pressed={choice.time === i} data-near={i === near || undefined} disabled={isTaken(taken, { ...choice, time: i })} onClick={() => pick({ time: i })}>{t}</button>)}
-          <button type="button" className={css.book} style={at(p.book)} data-ask={gone || undefined} aria-label={gone ? `${when} is taken. Pick another` : booked ? `Booked ${when}. Undo` : `Book ${when}`} onClick={press}>{face}</button>
+          <div className={css.contents}>
+            <div className={css.view} {...part(p.view)}><House /></div>
+            <div className={css.head} {...part(p.head)}><b>{h < 110 || w < 300 ? when : 'See the house'}</b><span>{h < 110 ? 'See the house' : w < 300 ? 'The house' : `${when}, for an hour`}</span></div>
+            {days.map((d, i) => <button key={d} type="button" className={css.slot} {...part(p.days?.[i])} aria-pressed={choice.day === d} onClick={() => pick({ day: d })}>{d}</button>)}
+            {times.map((t, i) => <button key={t} type="button" className={css.slot} {...part(p.times[i])} aria-pressed={choice.time === i} data-near={i === near || undefined} disabled={isTaken(taken, { ...choice, time: i })} onClick={() => pick({ time: i })}>{t}</button>)}
+            <button type="button" className={css.book} style={at(p.book)} data-ask={gone || undefined} aria-label={gone ? `${when} is taken. Pick another` : booked ? `Booked ${when}. Undo` : `Book ${when}`} onClick={press}>{face}</button>
+          </div>
           <button type="button" className={css.grip} data-quiet={gone || undefined} aria-label="Corner. Use the arrow keys to stretch it"
             onPointerDown={(e) => {
               if (!most) return;

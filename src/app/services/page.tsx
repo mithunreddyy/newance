@@ -1,8 +1,15 @@
-import { preview } from '@/data/site';
+import { address, preview } from '@/data/site';
+import { services } from '@/data/services';
+import { Structured, offer } from '@/components/Structured';
 import { Rooms } from '@/stage/Rooms';
 
-export const metadata = { title: 'Services', description: 'Identity, experience, technology, intelligence, growth and evolution.', ...preview('services', 'Services. Newance') };
+export const metadata = { title: 'Design, software and AI services', description: 'Explore Newance services from brand identity and website design to full-stack development, AI agents and workflow automation.', ...preview('services', 'Services. Newance') };
 
 export default function Services() {
-  return <><h1 className="sr">Services</h1><Rooms /></>;
+  return <>
+    <Structured data={{ '@type': 'OfferCatalog', name: 'Newance services', url: address + '/services', itemListElement: services.map(s => ({
+      ...offer(s), itemOffered: { '@type': 'Service', name: s.name, description: s.line, url: address + '/services/' + s.slug },
+    })) }} />
+    <h1 className="sr">Services</h1><Rooms />
+  </>;
 }

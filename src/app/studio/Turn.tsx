@@ -1,107 +1,128 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { capital, type Font } from '@/demos/letters';
-import { calm, frames, once, sized, spring, type Spring } from '@/scenes/canvas';
-import { sheets, type Sheet } from './paper';
-import { stack, type Stack } from './stack';
+import { calm, frames, spring } from '@/scenes/canvas';
+import font from './letters.json';
 import { Wall } from './Wall';
 import css from './Turn.module.css';
 
-const pairs = ['ON', 'LE', 'DW'], Q = Math.PI / 2, news = ['thinking.', 'perspectives.', 'experiences.', 'possibilities.'];
-const keep = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-/** Past either end it gives a little and no more. */
-const soft = (v: number) => (v < 0 ? -0.25 * (1 - Math.exp(v * 2)) : v > Q ? Q + 0.25 * (1 - Math.exp((Q - v) * 2)) : v);
-type Hold = { id: number; x: number; from: number; raw: number; v: number; t: number; far: number };
+// The two halves share one outline so even at the hinge the strokes line up.
+function half(letter: string, bottom: boolean, fresh: boolean) {
+  const { loops } = capital(font as Font, letter, 100, 128, 22);
+  const d = loops.map(l => 'M' + l.slice(0,2).join(' ') + 'Q' + l.slice(2).join(' ') + 'Z').join('');
+  return <span className={bottom ? css.bottom : css.top} data-new={fresh || undefined}>
+    <svg viewBox={bottom ? '-12 64 124 76' : '-12 -12 124 76'} preserveAspectRatio="none"><path d={d} fill="currentColor" /></svg>
+  </span>;
+}
 
-/** Three letters made of thin sheets. From the front they read OLD. From the side the same sheets read NEW. */
+const faces = ['ON','LE','DW'].map(([old,next]) => <>
+  {half(next,false,true)}
+  {half(old,true,false)}
+  <span className={css.leaf}>{half(old,false,false)}{half(next,true,true)}</span>
+</>);
+
 export function Turn() {
-  const box = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null), shade = useRef<HTMLCanvasElement>(null), slider = useRef<HTMLDivElement>(null);
-  const act = useRef<{ down: (e: PointerEvent) => void; move: (e: PointerEvent) => void; up: (e: PointerEvent) => void; to: (end: boolean) => void; flip: () => void }>(undefined);
+  const board = useRef<HTMLDivElement>(null);
+  const [fresh, set] = useState(false);
+  const turn = useRef<(target: number, first?: number) => void>(() => {});
+  const drag = useRef<{id: number; x: number; y: number; from: number; index: number; starts: number[]} | null>(null);
 
   useEffect(() => {
-    let off = () => {}, gone = false;
-    import('./letters.json').then((m) => {
-      if (gone) return;
-      const font = m.default as Font, room = box.current!, cv = canvas.current!, dim = shade.current!, hit = slider.current!, dark = dim.getContext('2d')!;
-      let gl: Stack | null = stack(cv), flat = gl ? null : cv.getContext('2d'), W = 0, H = 0, D = 1, w = 0, h = 0, rise = 0, tall = false, middle = 0, runs: Sheet[][] = [], count = 0;
-      let want = 0, end = 0, at = 0, held: Hold | null = null;
-      const angles: Spring[] = pairs.map(() => ({ x: 0, v: 0 }));
-
-      const draw = () => {
-        if (!W) return;
-        const open = angles.reduce((t, a) => t + Math.sin(2 * keep(a.x, 0, Q)), 0) / 3, apart = w * (1.1 + 0.34 * open), place = (i: number): [number, number] => (tall ? [0, (1 - i) * (h * 1.045) + middle] : [(i - 1) * apart, middle]);
-        if (gl) { gl.clear(); angles.forEach((a, i) => gl!.letter(i, a.x, 0.24 * Math.sin(2 * keep(a.x, 0, Q)), ...place(i))); }
-        else if (flat) {
-          const side = want > Q / 2; flat.setTransform(D, 0, 0, D, 0, 0); flat.clearRect(0, 0, W, H); flat.fillStyle = side ? '#c2410c' : '#21392f';
-          runs.forEach((r, i) => { const [x, y] = place(i); for (const [a, b, c, d, n] of r) { const l = side ? -d : a, k = side ? -c : b; flat!.fillRect(W / 2 + x + l * w, H / 2 - y - h / 2 + n * rise, (k - l) * w, rise * 0.55); } });
-        }
-        // The shadow is the picture itself, very small and blurred.
-        dark.setTransform(1, 0, 0, 1, 0, 0); dark.clearRect(0, 0, dim.width, dim.height); dark.shadowColor = 'rgb(24 33 29 / 0.62)'; dark.shadowBlur = Math.max(2, dim.width / 90); dark.shadowOffsetX = dim.width * 2; dark.drawImage(cv, -dim.width * 2, 0, dim.width, dim.height);
-      };
-      // The letter you hold stays with your hand. The others follow, the nearest first.
-      const run = frames((d) => {
-        let on = false;
-        angles.forEach((a, i) => { const far = Math.abs(i - at); if (held && !far) { a.v = ((want - a.x) / d) * 0.4; a.x = want; } else on = spring(a, want, held ? 170 - far * 50 : 110 - far * 28, held ? 24 - far * 4 : 19 - far * 3, d) || on; });
-        draw(); return on || !!held;
-      });
-      const go = (v: number) => {
-        want = v; const side = v > Q / 2;
-        hit.setAttribute('aria-valuenow', side ? '90' : '0'); hit.setAttribute('aria-valuetext', side ? 'From the side it reads new' : 'From the front it reads old');
-        if (calm() || !gl) { angles.forEach((a) => { a.x = v; a.v = 0; }); draw(); } else run.wake();
-      };
-      const lay = () => {
-        const top = H < 480 ? 62 : 92, foot = (room.lastElementChild as HTMLElement).offsetTop, free = foot - top - 26;
-        tall = H > W * 1.15; middle = H / 2 - (top + free / 2);
-        if (tall) { h = (free / 3) * 0.96; w = Math.min(W * 0.62, h * 1.5); } else { h = free * 0.93; w = Math.min((W * 0.9) / 4.25, h * 0.62); }
-        const step = keep(Math.round((h * D) / (tall ? 30 : 72)), 4, 14); count = Math.floor((h * D) / step); rise = step / D; h = count * rise;
-        const cut = (ch: string) => { const l = capital(font, ch, w, h, Math.min(w * 0.31, h * 0.24)).loops; return l.map((p) => p.map((v, k) => v / (k % 2 ? h : w))); };
-        runs = pairs.map(([a, b]) => sheets(cut(a), cut(b), count));
-        gl?.size(W, H, D, w, rise, count, runs); draw();
-      };
-      const watch = sized(room, (a, b, d) => { W = a; H = b; D = d; cv.width = a * d; cv.height = b * d; dim.width = Math.max(1, Math.round(a / 6)); dim.height = Math.max(1, Math.round(b / 6)); lay(); });
-
-      act.current = {
-        down: (e) => {
-          if (held || e.button) return;
-          const r = hit.getBoundingClientRect(); at = tall ? keep(Math.floor(((e.clientY - r.top) / r.height) * 3), 0, 2) : keep(Math.round((e.clientX - r.left - r.width / 2) / (w * 1.2)) + 1, 0, 2);
-          held = { id: e.pointerId, x: e.clientX, from: angles[at].x, raw: angles[at].x, v: 0, t: e.timeStamp, far: 0 }; want = angles[at].x; hit.setPointerCapture(e.pointerId); if (gl) run.wake();
-        },
-        move: (e) => {
-          if (held?.id !== e.pointerId) return;
-          const raw = held.from - ((e.clientX - held.x) / (w * 1.25)) * Q, dt = Math.max(1, e.timeStamp - held.t);
-          held.v = held.v * 0.5 + ((raw - held.raw) / dt) * 0.5; held.raw = raw; held.t = e.timeStamp; held.far = Math.max(held.far, Math.abs(e.clientX - held.x)); want = soft(raw);
-        },
-        up: (e) => {
-          if (held?.id !== e.pointerId) return;
-          const { raw, from, far, v, t } = held; held = null;
-          if (e.type === 'pointercancel') { go(end); return; }
-          // A press turns it. A clear pull either way turns it too, so nobody has to guess which way it goes.
-          if (far < 6 || Math.abs(raw + (e.timeStamp - t > 90 ? 0 : v) * 160 - from) > 0.5) end = end ? 0 : Q;
-          go(end);
-        },
-        to: (side) => { at = side ? 0 : 2; go((end = side ? Q : 0)); },
-        flip: () => { at = 0; go((end = end ? 0 : Q)); },
-      };
-      const lost = (e: Event) => { e.preventDefault(); gl = null; run.stop(); }, back = () => { gl = stack(cv); flat = null; lay(); };
-      cv.addEventListener('webglcontextlost', lost); cv.addEventListener('webglcontextrestored', back);
-      // The first time you see it, it turns a little and comes back, to show that it can.
-      let timer = 0;
-      const seen = once(room, () => { if (calm() || !gl) return; timer = window.setTimeout(() => { if (held || end) return; at = 0; want = 0.3; run.wake(); timer = window.setTimeout(() => { if (!held && !end) { want = 0; run.wake(); } }, 420); }, 400); });
-      off = () => { watch(); seen(); clearTimeout(timer); run.stop(); cv.removeEventListener('webglcontextlost', lost); cv.removeEventListener('webglcontextrestored', back); gl?.free(); };
+    const el = board.current!;
+    const cards = [...el.querySelectorAll<HTMLElement>('.' + css.leaf)];
+    const angles = cards.map(() => ({ x: 0, v: 0 }));
+    let target = 0, first = 0, touched = false, started = 0;
+    const paint = () => angles.forEach(({x}, i) => {
+      // Pick the visible face explicitly. WebKit can composite the reversed SVG through the front.
+      cards[i].toggleAttribute('data-back', x >= .5);
+      cards[i].style.transform = 'rotateX(' + (-180 * x) + 'deg)';
     });
-    return () => { gone = true; off(); };
+    const run = frames(dt => {
+      // A throttled tab can skip most of the spring. Settle on the requested face.
+      if (performance.now() - started > 850) {
+        angles.forEach(a => { a.x = target; a.v = 0; });
+        paint();
+        return false;
+      }
+      let moving = false;
+      angles.forEach((a,i) => {
+        const distance = Math.abs(i - first);
+        moving = spring(a, target, 220 - distance * 64, 24 - distance * 4, dt) || moving;
+      });
+      paint();
+      return moving;
+    });
+    turn.current = (value, index = value ? 0 : 2) => {
+      touched = true;
+      target = value;
+      first = index;
+      const held = drag.current;
+      if (held || calm()) {
+        run.stop();
+        if (held && !held.starts.length) held.starts = angles.map(a => a.x);
+        angles.forEach((a,i) => {
+          a.x = held ? held.starts[i] + (1 - held.from - held.starts[i]) * value : target;
+          a.v = 0;
+        });
+        paint();
+      } else {
+        started = performance.now();
+        run.wake();
+      }
+      if (!drag.current) set(value === 1);
+    };
+    let timer = 0;
+    const observer = new IntersectionObserver(([entry]) => {
+      clearTimeout(timer);
+      if (!touched && entry.intersectionRatio >= .65 && !calm()) {
+        timer = window.setTimeout(() => { if (!touched && !calm()) turn.current(1); }, 850);
+      }
+    }, { threshold: .65 });
+    observer.observe(el);
+    return () => { run.stop(); clearTimeout(timer); observer.disconnect(); };
   }, []);
 
-  const key = (e: KeyboardEvent) => {
-    const to = ({ ArrowRight: 1, ArrowUp: 1, End: 1, ArrowLeft: 0, ArrowDown: 0, Home: 0, ' ': 2, Enter: 2 } as Record<string, number>)[e.key];
-    if (to === undefined) return;
-    e.preventDefault(); if (to === 2) act.current?.flip(); else act.current?.to(!!to);
-  };
-  return (
-    <Wall form="wall-fog" box={box} foot={<><h2 className={css.news}>{news.map((n) => <span key={n}><b>new</b> {n} </span>)}</h2><Link className="btn decide" href="/start">Start a project</Link></>}>
-      <canvas ref={shade} className={css.shade} aria-hidden="true" /><canvas ref={canvas} className={css.canvas} aria-hidden="true" />
-      <div ref={slider} role="slider" tabIndex={0} className={css.hit} aria-label="Turn the letters" aria-valuemin={0} aria-valuemax={90} aria-valuenow={0} aria-valuetext="From the front it reads old" onKeyDown={key} onPointerDown={(e) => act.current?.down(e)} onPointerMove={(e) => act.current?.move(e)} onPointerUp={(e) => act.current?.up(e)} onPointerCancel={(e) => act.current?.up(e)} />
-    </Wall>
-  );
+  function release(e: PointerEvent) {
+    const held = drag.current;
+    if (held?.id !== e.pointerId) return;
+    drag.current = null;
+    const distance = Math.abs(e.clientX - held.x);
+    const flip = e.type === 'pointerup' && (Math.hypot(distance,e.clientY-held.y) < 6 ||
+      (distance > Math.abs(e.clientY-held.y) && distance > Math.min(90,innerWidth * .15)));
+    turn.current(flip ? 1 - held.from : held.from, held.index);
+  }
+
+  return <Wall form="wall-fog" foot={<>
+    <div><h2>Turn the letters</h2><p>Tap the board or pull sideways.</p></div>
+    <Link className="btn decide" href="/start">Start a project</Link>
+  </>}>
+    <div ref={board} className={css.board} role="switch" tabIndex={0} aria-label="Show NEW instead of OLD" aria-checked={fresh}
+      onKeyDown={e => {
+        if (e.repeat || drag.current) return;
+        if (e.key === 'Enter' || e.key === ' ') turn.current(Number(!fresh));
+        else if (e.key === 'ArrowRight' || e.key === 'End') turn.current(1);
+        else if (e.key === 'ArrowLeft' || e.key === 'Home') turn.current(0);
+        else return;
+        e.preventDefault();
+      }}
+      onClick={e => { if (!e.detail) turn.current(Number(!fresh)); }}
+      onPointerDown={e => {
+        if (e.button || drag.current) return;
+        const index = Number((e.target as Element).closest<HTMLElement>('[data-index]')?.dataset.index ?? 1);
+        drag.current = { id:e.pointerId, x:e.clientX, y:e.clientY, from:Number(fresh), index, starts:[] };
+        e.currentTarget.setPointerCapture(e.pointerId);
+        turn.current(0,index);
+      }}
+      onPointerMove={e => {
+        const held = drag.current;
+        if (held?.id !== e.pointerId || calm()) return;
+        const distance = Math.abs(e.clientX-held.x);
+        if (distance < Math.abs(e.clientY-held.y)) return;
+        turn.current(Math.min(1, Math.max(0,distance-5) / Math.min(180,innerWidth*.3)), held.index);
+      }}
+      onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}>
+      {faces.map((face,i) => <div className={css.card} key={i} data-index={i} aria-hidden="true">{face}</div>)}
+    </div>
+  </Wall>;
 }

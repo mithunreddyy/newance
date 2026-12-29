@@ -38,7 +38,7 @@ export function Rooms({ short }: { short?: boolean }) {
         </div>
       </div>
       {steps.map(({ g, slug }, k) => (
-        <div key={slug} id={slug} className={css.step} data-form={`${g.id}/${slug}`} data-tall={`tall:${g.id}/${slug}`} data-room data-first={k || short ? undefined : ''}>{steps[k - 1]?.g !== g && g.id !== slug && <span id={g.id} />}</div>
+        <div key={slug} id={slug} className={css.step} data-form={`${g.id}/${slug}`} data-tall={`tall:${g.id}/${slug}`} data-room data-entry={short && !k ? true : undefined} data-first={k || short ? undefined : ''}>{steps[k - 1]?.g !== g && g.id !== slug && <span id={g.id} />}</div>
       ))}
     </div>
   );

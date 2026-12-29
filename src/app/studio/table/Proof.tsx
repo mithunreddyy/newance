@@ -2,19 +2,20 @@
 import { useEffect, useRef } from 'react';
 import type { Line } from '@/stage/line';
 import { services } from '@/data/services';
-import { inks, phoneButton, plan, type Project } from './project';
+import { initial, inks, phoneButton, plan, type Project } from './project';
 import { useStudio } from './session';
 
 const paper = '#fdfcf6', ink = '#18211d', tan = '#d9cdbd', sage = '#ccd5cf';
 export const titles = ['The box', 'The pitch', 'Type & colour', 'Opening frames', 'The site', 'The editor', 'The order', 'The phone', 'The button', 'Stock', 'The reply', 'The receipt'];
 type Pen = CanvasRenderingContext2D;
+export const lampMark = 'M0 70L32 2H108L140 70H0M70 4V70';
 export function sign(g: Pen, line: Line | null, x: number, y: number, w: number, h: number, colour: string) {
   g.save();
   const scale = line ? Math.min(w / (line.w || 1), h / (line.h || 1)) : Math.min(w / 140, h / 72);
   g.translate(x + (w - (line?.w ?? 140) * scale) / 2, y + (h - (line?.h ?? 72) * scale) / 2);
   g.scale(scale, scale);
   g.strokeStyle = colour; g.lineWidth = Math.min(w, h) * 0.09 / scale; g.lineJoin = g.lineCap = 'round';
-  g.stroke(new Path2D(line?.d ?? 'M0 70L32 2H108L140 70H0M70 4V70'));
+  g.stroke(new Path2D(line?.d ?? lampMark));
   g.restore();
 }
 
@@ -58,8 +59,8 @@ function paint(g: Pen, slug: string, p: Project, line: Line | null) {
     case 'framer-webflow': {
       const editor = slug === 'framer-webflow' || p.features.includes('Editor');
       box(0, 0, 600, 420, paper, 18); box(0, 0, 600, 60, sage, 15);
-      if (p.features.includes('Existing brand')) sign(g, line, 20, 12, 60, 34, ink);
-      type(q.name, p.features.includes('Existing brand') ? 95 : 25, 41, 30, ink, 295); type(editor ? 'Edit page' : p.pages + ' / ' + p.pages, 420, 40, 25);
+      if (line || p.features.includes('Existing brand')) sign(g, line, 20, 12, 60, 34, ink);
+      type(q.name, line || p.features.includes('Existing brand') ? 95 : 25, 41, 30, ink, 295); type(editor ? 'Edit page' : p.pages + ' / ' + p.pages, 420, 40, 25);
       type(p.hotels ? 'Room by' : 'Light for', 24, 166, 67, ink, 284); type(p.hotels ? 'room.' : 'one chair.', 24, 230, 67, ink, 284);
       const count = p.features.includes('Catalogue') || p.hotels ? 3 : 1;
       for (let i = 0; i < count; i++) lamp(460 + (i - (count - 1) / 2) * 80, count === 1 ? 92 : 170, count === 1 ? 1.15 : 0.34, ink);
@@ -99,8 +100,9 @@ function paint(g: Pen, slug: string, p: Project, line: Line | null) {
   }
 }
 
-export function Proof({ slug }: { slug: string }) {
-  const ref = useRef<HTMLCanvasElement>(null), { job, line } = useStudio();
+export function Proof({ slug, original = false }: { slug: string; original?: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null), studio = useStudio();
+  const job = original ? initial : studio.job, line = original ? null : studio.line;
   useEffect(() => {
     const canvas = ref.current!;
     const render = () => {

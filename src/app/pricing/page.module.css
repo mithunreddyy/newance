@@ -9,7 +9,7 @@
 .row, .pair { display: flex; gap: var(--cut); min-width: 0; }
 .row, .pair, .piece { flex: var(--grow) 0 0; }
 
-.piece { display: flex; flex-direction: column; border-radius: var(--radius); background: var(--fill); color: var(--text, var(--ink)); }
+.piece { box-shadow: var(--key-shadow); transition: box-shadow 140ms ease-out; display: flex; flex-direction: column; border-radius: var(--radius); background: var(--fill); color: var(--text, var(--ink)); }
 .piece[data-colour='sheet'] { --fill: var(--sheet); }
 .piece[data-colour='honey'] { --fill: var(--tan); }
 .piece[data-colour='sage'] { --fill: var(--fern); }
@@ -17,7 +17,8 @@
 .piece[data-colour='moss'] { --fill: var(--moss); }
 .piece[data-colour='pine'] { --fill: var(--pine); --text: var(--bone); }
 .piece[data-colour='ink'] { --fill: var(--ink); --text: var(--bone); }
-.piece h2 { flex: 1; display: flex; font-size: inherit; line-height: inherit; letter-spacing: inherit; font-stretch: inherit; }
+.piece:has(h2 button:active) { box-shadow: var(--well); }
+.piece h2 { border-radius: inherit; flex: 1; display: flex; font-size: inherit; line-height: inherit; letter-spacing: inherit; font-stretch: inherit; }
 .piece h2 button { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: start; gap: 0.5rem; padding: 0.875rem 0.875rem 0.75rem; border: 0; border-radius: inherit; background: none; text-align: start; }
 .piece h2 span { font-size: calc(1rem + var(--part) * 0.5vw); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
 .piece b { font-size: min(1rem + var(--part) * 9vw, 10.5rem); font-weight: 600; font-stretch: 88%; line-height: 0.85; letter-spacing: -0.02em; }
@@ -48,10 +49,12 @@
   .piece:not([data-out]) { transition: translate 250ms var(--ease), box-shadow 250ms var(--ease); }
   .piece:not([data-out]):hover { z-index: 1; translate: 0 -5px; box-shadow: 0 20px 28px -14px rgb(24 33 29 / 0.5); }
 }
-/* The sheet arrives in equal pieces and settles to its prices. */
-@media (prefers-reduced-motion: no-preference) {
-  .wall:not([data-open]) :is(.row, .pair, .piece) { animation: settle 900ms var(--ease) backwards; }
-  @keyframes settle { from { flex-grow: 400; } }
+/* Keep each price at its true area and its hit target in place. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .row { animation: settle 300ms var(--ease) backwards; }
+  .row:nth-child(2) { animation-delay: 35ms; }
+  .row:nth-child(3) { animation-delay: 70ms; }
+  @keyframes settle { from { opacity: .45; transform: scaleY(.96); } }
 }
 
 /* Every pair is a row of its own. */
@@ -59,6 +62,10 @@
   .page { gap: 1rem; padding-inline: 0.375rem; }
   .head, .foot { padding-inline: calc(var(--gutter) - 0.375rem); }
   .row { display: contents; }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .pair { animation: settle 260ms var(--ease) backwards; }
+    .pair:nth-child(2) { animation-delay: 40ms; }
+  }
   .wall { flex: none; min-height: 0; }
   .wall .row .pair, .wall[data-open] .row .pair, .wall[data-open] .row[data-out] .pair:not([data-out]) { flex: none; width: auto; min-height: calc(var(--grow) * 0.0138rem); }
   .wall[data-open] .row .pair .piece:not([data-out]) { flex: var(--grow) 0 0; }
@@ -69,7 +76,9 @@
   .wall[data-open] .row .piece[data-out] { flex: none; }
 }
 @media (max-width: 600px) {
+  .page { padding-block: var(--bar) 1.25rem; gap: .75rem; }
+  .head p { font-size: 1.0625rem; }
   .gap { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; padding: 0; }
-  .spot { height: 34svh; }
+  .spot { width: 100%; aspect-ratio: var(--picture); min-height: 0; max-height: 34svh; }
 }
 @media (forced-colors: active) { .piece { border: 1px solid; } }

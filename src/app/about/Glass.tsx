@@ -18,8 +18,8 @@ export function Glass() {
   const key = (e: KeyboardEvent) => { const to = arrow(e); if (to) put(at.x + to[0] * 0.04, at.y + to[1] * 0.06); };
   const press = (e: MouseEvent) => { if ((e.target as Element).closest('[role=group]')) return; const r = page.current!.getBoundingClientRect(); put((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); };
   return (
-    <div className={`${css.stop} ${css.look}`}>
-      <h2>What did everyone&nbsp;miss?</h2>
+    <div tabIndex={-1} className={`${css.stop} ${css.look}`}>
+      <h2>What did we miss?</h2>
       <div ref={page} className={css.page} onClick={press}>
         <div role="img" aria-label="The lamp shop’s old page. It says welcome to our store, quality lighting for everyone. A floor lamp stands in the middle."><div aria-hidden="true"><Shop /></div></div>
         <div role="group" tabIndex={0} aria-label="Magnifying glass. Move it with the arrow keys." className={css.glass} data-held={held || undefined} style={{ '--x': at.x, '--y': at.y } as CSSProperties} onPointerDown={grab} onKeyDown={key}>
@@ -29,8 +29,8 @@ export function Glass() {
       <div className={css.foot}>
         <p role="status">{found ? 'It’s a lamp shop, and the lamp is off.' : 'Move the glass over the page.'}</p>
         {found
-          ? <button type="button" className={css.plain} onClick={() => { setAt(rest); setFound(false); }}>Put the glass back</button>
-          : <button type="button" className={css.plain} onClick={() => put(lamp.x, lamp.y)}>Show me</button>}
+          ? <button type="button" className={'btn ' + css.plain} onClick={() => { setAt(rest); setFound(false); }}>Put the glass back</button>
+          : <button type="button" className={'btn ' + css.plain} onClick={() => put(lamp.x, lamp.y)}>Find the lamp</button>}
       </div>
     </div>
   );

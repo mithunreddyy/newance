@@ -8,7 +8,8 @@
 .foot p { max-width: 25em; font-size: 1.125rem; line-height: 1.35; }
 .foot :global(.btn) { margin-left: auto; white-space: nowrap; }
 @media (max-width: 700px) {
-  .wall { padding-bottom: 1.25rem; }
+  .wall { height: min(100svh, 150vw + 11rem); gap: .75rem; padding-block: var(--bar) 1.25rem; }
+  .wall:not([data-first]) { height: min(94svh, 150vw + 8rem); padding-top: 1.25rem; }
   .foot { flex-direction: column; align-items: start; gap: 0.6rem; }
   .foot :global(.btn) { margin-left: 0; }
 }

@@ -1,10 +1,11 @@
 'use client';
+import { Ink } from '../studio/lab/Ink';
 import { remember } from '@/app/studio/table/session';
 import { keepNotes } from '@/app/start/notes';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { useStay } from '@/components/useStay';
-import { flatten, stand } from '@/stage/forms';
+import { flatten, formOf, stand } from '@/stage/forms';
 import { colours, type Note } from '@/stage/notes';
 import { look } from '@/stage/Stage';
 import { Big } from '@/stage/Scene';
@@ -19,6 +20,8 @@ export default function YourPage() {
   const [shot, setShot] = useState<HTMLCanvasElement | null>(null), [notes, setNotes] = useState<Note[]>([]), [form, setForm] = useState('blank-page'), [used, setUsed] = useState<string[]>([]), [say, setSay] = useState('');
   const router = useRouter(), view = useRef<HTMLCanvasElement>(null), list = useRef<HTMLOListElement>(null), file = useRef<HTMLInputElement>(null);
   const up = form.startsWith('page:');
+  const picture = formOf(form);
+  const ratio = shot && !up ? shot.width / shot.height : picture.w / picture.h;
   const does = useStay<HTMLDivElement>(up ? 'up' : shot ? 'mark' : 'empty');
   useEffect(look, [form, shot]);
   useEffect(() => { if (shot && view.current) { view.current.width = shot.width; view.current.height = shot.height; view.current.getContext('2d')!.drawImage(shot, 0, 0); } }, [shot, up]);
@@ -57,7 +60,7 @@ export default function YourPage() {
   function raise() {
     if (!said.length) { setSay(notes.length ? 'Write a few words beside a mark first.' : 'Mark one thing on the page first.'); list.current?.querySelector('input')?.focus(); return; }
     setNotes(said); setForm(stand(shot!, said, used)); setSay('Your page is up.');
-    if (innerWidth <= 900) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    if (matchMedia('(max-width: 900px), (max-width: 1100px) and (orientation: portrait)').matches) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
   function carry() {
     remember({ picture: flatten(form).toDataURL('image/png') });
@@ -70,9 +73,9 @@ export default function YourPage() {
 
   return (
     <section className={css.page} data-form={form} data-first onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); take(e.dataTransfer.files[0]); }}>
-      <div className={css.spot} data-spot data-solid={shot && !up ? true : undefined}>
+      <div className={css.spot} style={{ '--ratio': ratio } as CSSProperties} data-spot data-solid={shot && !up ? true : undefined}>
         {shot && !up && (
-          <div className={css.shot} style={{ '--ratio': shot.width / shot.height } as CSSProperties}>
+          <div className={css.shot}>
             <canvas ref={view} role="img" aria-label="The page you brought" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); mark((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }} />
             {notes.map((n, i) => (
               <button key={i} type="button" className={css.dot} style={{ left: `${n.x * 100}%`, top: `${n.y * 100}%` }} aria-label={`Mark ${i + 1}. Arrow keys move it.`} onKeyDown={(e) => nudge(e, i)}
@@ -98,6 +101,7 @@ export default function YourPage() {
           <div className={css.used}>
             <p>The colours your page uses&nbsp;most</p>
             <ul>{used.map((c) => <li key={c}><i style={{ background: c }} /><span className="num">{c}</span></li>)}</ul>
+            <details><summary>Check type and contrast</summary><Ink palette={used} /></details>
           </div>
         )}
         <div className={css.do} ref={does}>

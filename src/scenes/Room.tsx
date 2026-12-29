@@ -6,7 +6,7 @@ import css from './Room.module.css';
 export function Room({ name, text, note, ground, ink, dark, stacked, says, moving, tools, children }: { name: string; text: string; note: string; ground: string; ink: string; dark?: boolean; stacked?: boolean; says: string; moving?: boolean; tools: ReactNode; children: ReactNode }) {
   return (
     <div className={css.room} data-dark={dark || undefined} data-stacked={stacked || undefined} style={{ '--here': ground, '--cut': ink } as CSSProperties}>
-      <header><h2>{name}</h2><p>{text}</p></header>
+      <header className="rise"><h2>{name}</h2><p>{text}</p></header>
       {children}
       <footer>
         <div><p className={css.says} aria-hidden="true">{says}</p><p className="sr" role="status">{moving ? '' : says}</p><p className="small">{note}</p></div>

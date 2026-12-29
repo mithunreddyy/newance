@@ -15,3 +15,16 @@ jobs:
       - run: npm test
       - run: npm run typecheck
       - run: npm run build
+      - name: Check the studio in Chrome at desktop and phone widths
+        run: |
+          npm start -- --hostname 127.0.0.1 --port 3381 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          url=http://127.0.0.1:3381/studio/lab
+          curl --retry 8 --retry-connrefused --fail --silent --show-error "$url" >/dev/null
+          for width in 1440 390; do
+            google-chrome --headless --disable-webgl --window-size="$width,900" \
+              --virtual-time-budget=5000 --dump-dom "$url" >"$RUNNER_TEMP/studio.html"
+            grep -q 'data-stage="flat"' "$RUNNER_TEMP/studio.html"
+            grep -q 'Compare four pieces</button>' "$RUNNER_TEMP/studio.html"
+          done

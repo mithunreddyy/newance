@@ -12,8 +12,9 @@ const beside = (): Place => {
 };
 
 /** The whole screen between the header and the foot of a room. */
+const phoneRoomTop = 76;
 const room = (tall: number, phone: boolean): Place => {
-  const W = innerWidth, top = phone ? 76 : 84, foot = phone ? 310 : 76, h = innerHeight - top - foot, edge = Math.max(Math.min(Math.max(18, W * 0.034), 56), (W - 1600) / 2);
+  const W = innerWidth, top = phone ? phoneRoomTop : 84, foot = phone ? 310 : 76, h = innerHeight - top - foot, edge = Math.max(Math.min(Math.max(18, W * 0.034), 56), (W - 1600) / 2);
   return { x: 0, y: 1 - (2 * top + h) / tall, w: (1 - (2 * edge) / W) / 0.94, h: h / tall / 0.94 };
 };
 
@@ -26,6 +27,7 @@ function flat(canvas: HTMLCanvasElement, name: string, p: Place) {
 }
 
 let engine: StageEngine | null = null;
+export const replayService = () => engine?.assemble();
 export const walk = () => engine?.walk();
 /** Sets the hour the room is lit for. Null goes back to the visitor’s own time. */
 export const setHour = (h: number | null) => engine?.hour(h);
@@ -51,16 +53,25 @@ export function Stage() {
     let ready = false, gone = false;
     const family = getComputedStyle(root).getPropertyValue('--bricolage') || getComputedStyle(document.body).fontFamily;
     Promise.all([500, 700].map((w) => document.fonts.load(`${w} 20px ${family}`))).catch(() => {}).then(() => { if (gone) return; ready = true; useFont(family); start(); ask(); });
+    let painted: (Place & { name: string }) | undefined;
     const update = () => {
       queued = 0; if (!ready) return;
-      const phone = innerWidth <= 900 && innerWidth <= innerHeight, mid = innerHeight / 2, tall = c.clientHeight, all = [...document.querySelectorAll<HTMLElement>('[data-form]:not([data-row])')];
-      const here = all.filter((e) => { const r = e.getBoundingClientRect(); return r.height && r.top <= (phone ? innerHeight * 0.66 : mid); }).pop(); // the last one you reached, sooner on a phone so its picture is ready
+      const phone = innerWidth <= 1100 && innerWidth <= innerHeight, mid = innerHeight / 2, tall = c.clientHeight, all = [...document.querySelectorAll<HTMLElement>('[data-form]:not([data-row])')];
+      const here = all.filter(e => {
+        const r = e.getBoundingClientRect();
+        // On Home, keep the headline until it clears the header. The drawing
+        // has its own print, so the first room can enter at the bottom edge.
+        if (e.hasAttribute('data-line')) {
+          const headline = e.previousElementSibling?.querySelector('[data-spot]');
+          return r.height && (!headline || headline.getBoundingClientRect().bottom <= (phone ? 62 : 84));
+        }
+        if (e.hasAttribute('data-entry')) return r.height && r.top <= (phone ? innerHeight : innerHeight * 0.85);
+        return r.height && r.top <= (phone ? innerHeight * 0.66 : mid);
+      }).pop();
       const el = here ?? all.find((e) => e.offsetHeight);
       if (!el) return;
       if (!over?.isConnected || !el.contains(over)) over = null;
       const changed = el !== shown, name = (phone && el.dataset.tall) || (over ?? el).dataset.form!, spot = el.querySelector<HTMLElement>('[data-spot]');
-      if (changed) { all.forEach((e) => e.toggleAttribute('data-active', e === el)); shown = el; }
-      el.querySelectorAll<HTMLElement>('[data-row]').forEach((e) => e.toggleAttribute('data-active', e.dataset.form === name));
       const r = el.getBoundingClientRect(), inPage = !!spot?.offsetHeight;
       tell(r.bottom > innerHeight * 0.3 ? name.replace(/^.*\//, '') : '');
       let p = 'room' in el.dataset ? room(tall, phone) : beside();
@@ -69,15 +80,40 @@ export function Stage() {
         p = { x: ((s.left + s.width / 2) / innerWidth) * 2 - 1, y: 1 - (2 * y) / tall, w: s.width / innerWidth, h: s.height / tall };
       }
       const enters = 'room' in el.dataset && !el.previousElementSibling?.matches('[data-room]') && r.top > 0; // the first room comes in with the page, under what is still above it
-      const away = inPage || enters ? -r.top : el.nextElementSibling ? 0 : Math.max(0, innerHeight - r.bottom);
+      // Reserve header space only as the room approaches the top.
+      const inset = enters && el.hasAttribute('data-entry') ? Math.min(r.top, phone ? phoneRoomTop : 84) : 0;
+      const away = inPage || enters ? inset - r.top : el.nextElementSibling ? 0 : Math.max(0, innerHeight - r.bottom);
+      // Across a solid sample, the boards enter in their own space instead
+      // of travelling from the previous picture several screens away.
+      const handoff = changed && !!shown && (shown.hasAttribute('data-line') ||
+        el.hasAttribute('data-line') || (inPage && el.hasAttribute('data-entry')));
+      if (changed) { all.forEach((e) => e.toggleAttribute('data-active', e === el)); shown = el; }
+      el.querySelectorAll<HTMLElement>('[data-row]').forEach((e) => e.toggleAttribute('data-active', e.dataset.form === name));
       if (engine) {
-        engine.place(p, !placed); engine.lift((2 / tall) * away, (inPage || enters) && changed && placed); placed = true; engine.go(name);
+        const opening = changed && el.hasAttribute('data-service-scene') && r.top >= -2;
+        engine.place(p, !placed || handoff || opening);
+        engine.lift((2 / tall) * away, (inPage || enters) && changed && placed && !handoff && !opening);
+        placed = true;
+        engine.go(name, handoff || opening);
+        if (opening) engine.assemble(true);
         // Lined up while its scene is centred, or its own space is. The first one is lined up before you scroll.
         const off = 'first' in el.dataset ? Math.min(0, r.top) : inPage ? r.top + tall * (0.5 - p.y / 2) - innerHeight * 0.42 : r.top + r.height / 2 - mid;
         // A room opens less, so its name can be read wherever you stop. Less again on a phone, where the letters are half the size and hang just as far apart.
         engine.sweep(el.querySelector('form[data-solid]') || over ? 0 : Math.max(-0.7, Math.min(0.7, (off / innerHeight) * ('room' in el.dataset ? (phone ? 0.1 : 0.2) : 1))));
-      } else { flat(c, name, { ...p, y: p.y + (2 * away) / tall }); root.style.setProperty('--ground', formOf(name).ground); root.toggleAttribute('data-dark', !!formOf(name).dark); }
-      root.dataset.stage = engine ? (calm.matches ? 'calm' : 'on') : 'flat';
+      } else {
+        // A pinned picture stays identical through many scroll events.
+        const y = p.y + (2 * away) / tall;
+        if (!painted || painted.name !== name || painted.x !== p.x || painted.y !== y ||
+            painted.w !== p.w || painted.h !== p.h || c.width !== innerWidth || c.height !== tall) {
+          painted = { ...p, name, y };
+          flat(c, name, painted);
+          const form = formOf(name);
+          root.style.setProperty('--ground', form.ground);
+          root.toggleAttribute('data-dark', !!form.dark);
+        }
+      }
+      const mode = engine ? (calm.matches ? 'calm' : 'on') : 'flat';
+      if (root.dataset.stage !== mode) root.dataset.stage = mode;
     };
     const ask = () => { queued ||= requestAnimationFrame(update); };
     again = ask;

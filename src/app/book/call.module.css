@@ -1,0 +1,72 @@
+.room { position: relative; overflow: clip; background: #dcd2c5; padding: calc(var(--bar) + 2rem) var(--gutter) 2rem; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 3rem; }
+.desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5vw; align-items: center; }
+.intro { display: grid; justify-items: start; gap: 1.4rem; }
+.intro h1 { font-size: clamp(4rem, 9.2vw, 10.4rem); letter-spacing: -.035em; }
+.intro p { max-width: 25em; font-size: clamp(1.125rem, 1.6vw, 1.65rem); line-height: 1.25; text-wrap: pretty; }
+:global(html:not([data-stage])) .instrument, :global(html[data-stage="flat"]) .instrument { aspect-ratio: auto; }
+.instrument { position: relative; margin-top: 2rem; aspect-ratio: 820 / 580; display: grid; align-items: center; }
+.instrument button { position: absolute; inset: 0; border: 0; background: transparent; border-radius: var(--radius-l); cursor: pointer; }
+:global(html:is([data-stage="on"], [data-stage="calm"])) .room { background: transparent; }
+:global(html:is([data-stage="on"], [data-stage="calm"])) .receiver { display: none; }
+.receiver { display: block; overflow: visible; width: 100%; filter: drop-shadow(0 14px 8px rgb(61 45 27 / .16)); }
+@media (prefers-reduced-motion: no-preference) {
+  .cord { stroke-dasharray: 1; animation: connect 620ms var(--ease) both; }
+  .lift { transform-origin: 167px 251px; animation: ring 740ms 300ms ease-in-out; transition: transform 480ms var(--ease); }
+  .receiver[data-lifted] .lift, .desk:has(.sheet :focus-visible) .lift { transform: rotate(-6deg); }
+  .stack::before, .stack::after { transition: rotate 420ms var(--ease); }
+  .stack:focus-within::before { rotate: -1.5deg; }
+  .stack:focus-within::after { rotate: 1deg; }
+}
+@keyframes connect { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ring {
+  0%, 100% { rotate: 0; }
+  24% { rotate: -5deg; }
+  44% { rotate: 1.5deg; }
+  65% { rotate: -2.5deg; }
+  83% { rotate: .5deg; }
+}
+.sheet { --pad: clamp(1.5rem, 3vw, 3.25rem); display: grid; gap: 1.5rem; position: relative; background: var(--sheet); border-radius: var(--radius-l); padding: var(--pad); box-shadow: 0 22px 38px -16px rgb(37 31 25 / .36); }
+.stack { position: relative; isolation: isolate; margin: 2rem 2vw 0 0; }
+.stack::before, .stack::after { pointer-events: none; z-index: -2; content: ''; position: absolute; inset: 0; border-radius: var(--radius-l); transform-origin: center; background: var(--pine); transform: translate3d(0,-1.3rem,-2px) rotate(4deg); box-shadow: 0 2px 10px rgb(24 33 29 / .18); }
+.stack::after { z-index: -1; background: var(--sage); transform: translate3d(0,-.6rem,-1px) rotate(-2.5deg); }
+.sheet h2 { font-size: clamp(2.5rem, 4.25vw, 5rem); }
+.inputs { display: grid; gap: 1.5rem; }
+.sheet label { display: grid; gap: .5rem; min-width: 0; font-size: clamp(1.0625rem, 1.35vw, 1.4rem); line-height: 1.25; font-weight: 600; }
+.sheet select, .sheet input:not([type]), .sheet textarea:global(.ruled) { font-size: 1.125rem; font-weight: 400; min-width: 0; width: 100%; }
+.sheet select { cursor: pointer; text-overflow: ellipsis; }
+.sheet textarea:global(.ruled) { --rule: 2.25rem; min-height: calc(var(--rule) * 2); max-height: 12rem; }
+.sheet ::placeholder { color: var(--soft); }
+.tear { margin-inline: calc(-1 * var(--pad)); padding: 1.4rem var(--pad) 0; border-top: 2px dashed var(--sage); display: grid; gap: 1rem; }
+.notes { white-space: pre-line; overflow-wrap: anywhere; max-height: 9rem; overflow: auto; }
+.tear p:empty { display: none; }
+.tear :global(.btn) { padding-inline: 1rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: .5rem; font-size: 1rem; }
+.tabs a { box-shadow: var(--key-shadow); min-height: 48px; padding: .75rem 1.125rem; text-decoration: none; background: var(--bone); border-radius: var(--radius-s) var(--radius-s) 0 0; }
+.tabs a:nth-child(2) { background: var(--sage); }
+.tabs a:last-child { background: var(--pine); color: var(--bone); }
+.tabs a:is(:focus-visible,:active) { text-decoration: underline; }
+@media (hover: hover) { .tabs a:hover { text-decoration: underline; } }
+@media (prefers-reduced-motion: no-preference) {
+  .tabs a { transition: var(--key-motion); }
+  .tabs a:active { scale: .97; box-shadow: var(--well); }
+  @media (hover: hover) { .tabs a:hover { translate: 0 -.25rem; } }
+}
+@media (max-width: 600px) {
+  .tabs { display: grid; grid-template-columns: 1fr 1.25fr auto; gap: 2px; }
+  .tabs a { display: grid; align-items: center; padding: .75rem .375rem; line-height: 1.1; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+}
+@media (max-width: 900px), (max-width: 1100px) and (orientation: portrait) {
+  .room { padding-block: var(--bar) 1.5rem; gap: 1.5rem; min-height: 0; }
+  .intro, .sheet, .inputs { gap: 1rem; }
+  .desk { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .intro h1 { font-size: min(16.5vw, 9rem); line-height: .92; }
+  .instrument { max-width: 27rem; width: 100%; margin: 0 auto; }
+  .stack { margin: 0 1vw; }
+  .sheet { --pad: clamp(1.125rem, 5vw, 2rem); }
+  .stack::before { transform: translate3d(0,-1rem,-2px) rotate(2deg); }
+  .stack::after { transform: translate3d(0,-.5rem,-1px) rotate(-1.5deg); }
+  .tear :global(.btn) { padding-inline: .7rem; font-size: 1rem; }
+}
+@media (scripting: none) { .sheet [data-call-actions], .inputs, .subject, .sheet > details { display: none; } }
+.sheet .switches { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin-block: .75rem; gap: .5rem; }
+.sheet .switches button { min-height: 48px; padding: .65rem .4rem; }

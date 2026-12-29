@@ -1,4 +1,5 @@
 'use client';
+import { Book } from '@/components/Book';
 import Link from 'next/link';
 import { Scope } from '@/app/studio/table/Controls';
 import { scopeText } from '@/app/studio/table/project';
@@ -8,6 +9,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { services } from '@/data/services';
+import { formOf } from '@/stage/forms';
 import { look } from '@/stage/Stage';
 import css from './page.module.css';
 
@@ -26,6 +28,7 @@ const grow = (n: number, extra = {}) => ({ '--grow': n, ...extra }) as CSSProper
 export default function Quote({ first }: { first?: string }) {
   const { job } = useStudio();
   const [open, setOpen] = useState(first), [notes, setNotes] = useState<Record<string, string>>({});
+  const picture = open ? formOf(open) : null;
   const router = useRouter(), spot = useRef<HTMLDivElement>(null);
 
   // The picture follows its gap while the gap changes size.
@@ -63,7 +66,7 @@ export default function Quote({ first }: { first?: string }) {
         </h2>
         {out && (
           <div className={css.gap}>
-            <div className={css.spot} data-spot ref={spot} />
+            <div className={css.spot} data-spot ref={spot} style={{ '--picture': picture && picture.w / picture.h } as CSSProperties} />
             <form id="pricing-brief" className={css.paper} action="/start" onSubmit={(e) => carry(e, slug, s.price)} data-solid>
               <p>That is where it starts. Three things change&nbsp;it.</p>
               {slug === 'website' && <details><summary>Build a picture of the site</summary><Scope preview /></details>}
@@ -89,7 +92,7 @@ export default function Quote({ first }: { first?: string }) {
           </div>
         ))}
       </div>
-      <p className={css.foot}>Prices are in US dollars. Hosting and other companies’ fees are separate. Growth and Evolution have no set price yet. <Link href="/start">Tell us what you&nbsp;need</Link>.</p>
+      <p className={css.foot}><Link href="/studio/table/order#scope">Plan a first release</Link>. Prices are in US dollars. Hosting and other companies’ fees are separate. Growth and Evolution have no set price yet. <Link href="/start">Tell us what you&nbsp;need</Link>. <Book /></p>
     </div>
   );
 }

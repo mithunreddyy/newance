@@ -27,3 +27,16 @@ export function summary(p: Project, q: ReturnType<typeof plan>) {
   return [q.name + ' · ' + q.audience, scopeText(p), p.ink + ' ink, ' + p.size + ' px type, ' + p.gap + ' px spacing, ' + p.radius + ' px corners',
     p.speed + (p.ease ? ' ms eased' : ' ms linear') + ' motion, controls on the ' + (p.left ? 'left' : 'right'), q.quantity + (q.quantity === 1 ? ' lamp, ' : ' lamps, ') + p.stock + ' available. ' + q.result + '.', q.issue].filter(Boolean).join('\n');
 }
+
+export function readProject(text: string): Project | undefined {
+  try {
+    const p = JSON.parse(text);
+    const range = (v: number, a: number, b: number) => Number.isInteger(v) && v >= a && v <= b;
+    if (!p || typeof p.name !== 'string' || p.name.length > 32 || !Object.hasOwn(inks, p.ink) || typeof p.ink !== 'string' ||
+        [p.hotels,p.left,p.ease].some(v => typeof v !== 'boolean') || !Array.isArray(p.features) ||
+        p.features.length > scope.length || !p.features.every((v: string) => scope.includes(v)) ||
+        !range(p.count,1,6) || !range(p.stock,0,36) || !range(p.pages,1,12) || !range(p.size,18,44) ||
+        !range(p.radius,0,34) || !range(p.gap,6,34) || !range(p.speed,150,1200)) return;
+    return Object.fromEntries(Object.keys(initial).map(key => [key,p[key]])) as Project;
+  } catch { return; }
+}

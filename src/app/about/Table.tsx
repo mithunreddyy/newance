@@ -1,4 +1,5 @@
 'use client';
+import { Book } from '@/components/Book';
 import { Signature } from '@/app/studio/table/session';
 import Link from 'next/link';
 import { keepNotes } from '@/app/start/notes';
@@ -11,7 +12,7 @@ import { reach } from './reach';
 import css from './Table.module.css';
 
 /** The same words as the media query in Table.module.css. Anywhere else the table runs down the page. */
-const LONG = '(min-width: 1001px) and (min-height: 600px) and (min-aspect-ratio: 5/4) and (prefers-reduced-motion: no-preference)';
+const LONG = '(min-width: 1001px) and (min-height: 700px) and (min-aspect-ratio: 5/4) and (prefers-reduced-motion: no-preference)';
 
 /** One job on one long table. The page scrolls down as usual, and the table goes by from right to left. */
 export function Table() {
@@ -37,6 +38,18 @@ export function Table() {
     // A frame later, because Safari does its own scrolling first.
     requestAnimationFrame(() => { const r = el.getBoundingClientRect(), by = reach(r.left, r.right, innerWidth); if (by) scrollBy({ top: by, behavior: 'instant' }); });
   };
+  const visit = (index: number) => {
+    const stop = table.current!.querySelectorAll<HTMLElement>('.' + css.stop)[index];
+    stop.focus({ preventScroll: true });
+    if (!matchMedia(LONG).matches) {
+      stop.scrollIntoView({ block: 'start' });
+      return;
+    }
+    const o = outer.current!;
+    const center = table.current!.offsetLeft + stop.offsetLeft + stop.offsetWidth / 2;
+    const offset = Math.max(0, Math.min(center - innerWidth / 2, o.offsetHeight - innerHeight));
+    scrollBy({ top: o.getBoundingClientRect().top + offset, behavior: 'instant' });
+  };
   const start = (e: FormEvent) => {
     e.preventDefault();
     keepNotes(job.trim());
@@ -46,12 +59,17 @@ export function Table() {
   return (
     <section ref={outer} className={css.outer} data-form="wall-clay" onFocus={show}>
       <div className={css.window}>
+        <nav aria-label="How we work" className={css.index}>
+          {['Note', 'Drafts', 'Detail', 'Result', 'Brief'].map((name, i) =>
+            <button type="button" key={name} onClick={() => visit(i)}><small aria-hidden="true">0{i + 1}</small>{name}</button>)}
+        </nav>
         <div ref={table} className={css.table} data-solid>
           <svg className={css.cord} viewBox="0 0 610 88" aria-hidden="true"><path d="M96 56C98 84 122 78 126 62S150 44 180 46S240 74 258 66S262 40 290 40S362 66 378 58S380 34 396 40S396 70 400 82" /></svg>
 
-          <div className={`${css.stop} ${css.open}`}>
+          <div tabIndex={-1} className={`${css.stop} ${css.open}`}>
             <h1>One job,<br />start to<br />finish.</h1>
-            <p className={css.lead}>Newance is an independent design and technology studio. This is how we work, shown on a lamp shop we made&nbsp;up.</p>
+            <p className={css.lead}>Newance is an independent design and technology studio. Follow one made-up lamp shop from its first note to a working page.</p>
+            <div className={css.photo} aria-hidden="true" />
             <figure className={css.note}>
               <blockquote>Our page looks like everyone else’s.</blockquote>
               <figcaption><Signature /> Oak &amp; Brass, lamp shop</figcaption>
@@ -61,24 +79,24 @@ export function Table() {
           <Drafts />
           <Glass />
 
-          <div className={`${css.stop} ${css.done}`}>
-            <h2>Then we switch it&nbsp;on.</h2>
+          <div tabIndex={-1} className={`${css.stop} ${css.done}`}>
+            <h2>Switch the lamp on.</h2>
             <div className={css.page} data-lit={lit || undefined} role="img" aria-label={lit ? 'The finished page. The lamp is lit beside a chair. It says a lamp for one good chair, and the button says buy it for $90.' : 'The old page. The lamp is off, and it says welcome to our store.'}>
               <div aria-hidden="true"><Shop /></div><div aria-hidden="true" className={css.night}><Shop after /></div>
             </div>
-            <button type="button" className={css.switch} aria-pressed={lit} onClick={() => setLit(!lit)}><i aria-hidden="true" /><span>Lamp</span></button>
+            <button type="button" className={css.switch} aria-pressed={lit} onClick={() => setLit(!lit)}><i className="rocker" aria-hidden="true" /><span>Lamp</span></button>
             <div className={css.judge}>
-              <p>We have no public client reviews yet. The samples on our service pages are working software, so judge&nbsp;those.</p>
-              <Link href="/services" className={css.plain}>See the services</Link>
+              <p>Try the working samples for each service.</p>
+              <Link href="/services" className={'btn ' + css.plain}>See the services</Link>
             </div>
           </div>
 
-          <form className={`${css.stop} ${css.yours}`} onSubmit={start}>
-            <h2>Your job goes&nbsp;here.</h2>
+          <form tabIndex={-1} className={`${css.stop} ${css.yours}`} onSubmit={start}>
+            <h2>Your turn.</h2>
             <label htmlFor="job">What are you making?</label>
             <textarea id="job" className="ruled" rows={1} value={job} onChange={(e) => setJob(e.target.value)} aria-describedby="job-note" />
             <button className="btn decide">Start a project</button>
-            <p id="job-note" className="small">Your words go with you to the brief. Nothing is&nbsp;sent.</p>
+            <p id="job-note" className="small">Your words go with you to the brief. Nothing is&nbsp;sent. <Book /></p>
           </form>
         </div>
       </div>

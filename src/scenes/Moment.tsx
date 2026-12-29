@@ -7,7 +7,7 @@ export function Moment({ id, title, text, ground, dark, form, said, onReset, chi
   return (
     <section id={`${id}-play`} className={css.moment} data-form={form} data-tone={dark ? 'dark' : 'light'} data-solid aria-labelledby={id} style={{ '--here': ground } as CSSProperties}>
       <div className={css.thing}>{children}</div>
-      <div className={css.foot}>
+      <div className={css.foot + ' rise'}>
         <div><h2 id={id}>{title}</h2><p>{text}</p></div>
         <button type="button" className="btn" onClick={onReset}>Start again</button>
         <p ref={said} role="status" className="sr" />

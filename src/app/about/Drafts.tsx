@@ -31,9 +31,9 @@ export function Drafts() {
     setSay(at[i].turned ? `${drafts[i].name}, face up.` : drafts[i].why); set(i, { turned: !at[i].turned, z: top() });
   };
   return (
-    <div className={`${css.stop} ${css.drafts}`}>
-      <h2>Three we threw&nbsp;away.</h2>
-      <p className={css.how}>Turn one over to read why.</p>
+    <div tabIndex={-1} className={`${css.stop} ${css.drafts}`}>
+      <h2>Three early drafts.</h2>
+      <p className={css.how}>Turn a draft over to see why we dropped it.</p>
       <div ref={pile} className={css.pile}>
         {drafts.map((d, i) => (
           <button key={d.name} type="button" className={css.draft} data-turned={at[i].turned || undefined} aria-label={`${d.name}. ${at[i].turned ? `${d.why} Turn it back` : 'Turn it over'}`}
@@ -42,7 +42,7 @@ export function Drafts() {
           </button>
         ))}
       </div>
-      <button type="button" className={css.plain} disabled={at === flat} onClick={() => { setAt(flat); setSay('The pile is back as it was.'); }}>Put the pile back</button>
+      <button type="button" className={'btn ' + css.plain} disabled={at === flat} onClick={() => { setAt(flat); setSay('The pile is back as it was.'); }}>Put the pile back</button>
       <p role="status" className="sr">{say}</p>
     </div>
   );

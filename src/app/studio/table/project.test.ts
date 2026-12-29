@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initial, plan, scopeText } from './project.ts';
+import { initial, plan, scopeText, readProject } from './project.ts';
 
 test('the same stock gates both retail and hotel orders', () => {
   assert.equal(plan(initial).review, false);
@@ -17,4 +17,9 @@ test('mist and oversized labels need a decision', () => {
 test('empty name and no extras still make a usable sheet', () => {
   assert.equal(plan({ ...initial, name: ' ' }).name, 'Oak & Brass');
   assert.equal(scopeText(initial), '1 page');
+});
+
+test('local shop copies accept known settings and ignore unrelated fields', () => {
+  assert.deepEqual(readProject(JSON.stringify({...initial, picture:'private'})), initial);
+  for (const v of ['', '{}', JSON.stringify({...initial, stock:-5}), JSON.stringify({...initial, features:['other']})]) assert.equal(readProject(v), undefined);
 });

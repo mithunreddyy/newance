@@ -57,7 +57,7 @@ export default function ShopAssistant() {
               <div key={id} className={css.pair} data-new={id >= opening.length || undefined}>
                 <p className={css.asked}>{q}</p>
                 {r.kind === 'answer' && <div className={css.said}><p>{r.text}</p><p className="small">From “{r.from}”</p></div>}
-                {r.kind === 'person' && replies[id] && <div className={css.said}><p>{replies[id]}</p><p className="small">Written by you <button type="button" onClick={() => setReplies(Object.fromEntries(Object.entries(replies).filter(([k]) => +k !== id)))}>Take it back</button></p></div>}
+                {r.kind === 'person' && replies[id] && <div className={css.said}><p>{replies[id]}</p><p className="small">Written by you <button className="btn compact" type="button" onClick={() => setReplies(Object.fromEntries(Object.entries(replies).filter(([k]) => +k !== id)))}>Take it back</button></p></div>}
                 {r.kind === 'person' && !replies[id] && (
                   <form className={css.yours} onSubmit={(e) => reply(e, id)}>
                     <p><b>This one is for you</b></p>

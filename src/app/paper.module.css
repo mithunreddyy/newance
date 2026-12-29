@@ -1,0 +1,99 @@
+.paper { position: relative; flex: 1; background: var(--bone); padding: 4rem var(--gutter); overflow-wrap: anywhere; }
+.paper[data-first] { padding-top: calc(var(--bar) + 3rem); }
+.paper h1 { max-width: 14ch; margin-bottom: clamp(3rem, 7vw, 7rem); }
+.notes { display: grid; gap: 1.75rem; font-size: clamp(1.125rem, 1rem + .6vw, 1.6rem); white-space: pre-line; }
+.notes section { display: grid; justify-items: start; gap: 1.25rem; padding-block: 2rem; border-top: 1px solid var(--edge); }
+.notes h2 { max-width: 20ch; font-size: clamp(2rem, 4.5vw, 4.5rem); }
+.notes img { width: min(100%, 52rem); height: auto; border-radius: var(--radius); }
+.notes summary { cursor: pointer; padding-block: .7rem; font-weight: 600; }
+
+.files { --inset: clamp(1.125rem, 4vw, 4rem); padding: calc(var(--bar) + 2rem) var(--gutter) 3rem; background: #dcd2c5; overflow-wrap: anywhere; }
+.files nav, .files article { max-width: 72rem; margin: auto; }
+.files nav { display: flex; }
+.files nav a { box-shadow: var(--key-shadow); transition: var(--key-motion); padding: 1rem var(--inset); min-height: 48px; border-radius: var(--radius) var(--radius) 0 0; background: var(--pine); color: var(--bone); font-weight: 500; text-decoration: none; }
+.files nav a:focus-visible { outline-offset: -6px; }
+.files nav a:active { scale: .97; }
+.files nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--flame); text-decoration-thickness: 3px; background: var(--bone); color: var(--ink); }
+.files nav a:hover { text-decoration: underline; }
+.files article { padding: var(--inset); background: var(--bone); border-radius: 0 var(--radius-l) var(--radius-l); box-shadow: 0 1.5rem 2rem -1.5rem #18211d55; }
+.files h1 { font-size: clamp(3rem, 12vw, 9rem); margin-bottom: var(--inset); }
+.files .notes { gap: 1rem; }
+.files .notes h2 { border-top: 1px solid var(--edge); max-width: none; padding-top: 1.5rem; margin-top: .5rem; font-size: clamp(1.75rem, 3vw, 3rem); }
+.files .notes section { border: 0; padding: 0; display: contents; }
+
+/* Each opening uses the same paper stock as its index tab. */
+.paper:is(.work,.journal,.questions,.contact,.story) { --pad: clamp(1.25rem, 3vw, 3.5rem); }
+.paper:is(.work,.journal,.questions,.contact,.story) h1 { max-width: none; font-size: clamp(3.25rem, 10vw, 10rem); margin-bottom: var(--pad); }
+.work { background: #dcd2c5; }
+.work .notes > div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--pad); }
+.work section { position: relative; align-content: start; gap: 1rem; padding: 0 0 var(--pad); border: 0; background: var(--sheet); border-radius: var(--radius-l); box-shadow: 0 1.5rem 2rem -1.5rem #18211d66; }
+.work section:nth-child(even) { background: var(--pine); color: var(--bone); }
+.work img { order: -1; width: 100%; border-radius: var(--radius-l) var(--radius-l) 0 0; }
+.work :is(h2,section p) { margin-inline: var(--pad); }
+.work h2 { margin-top: .5rem; font-size: clamp(2rem, 3.6vw, 4rem); }
+.work h2 a, .journal h2 a { text-decoration: none; }
+.work h2 a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-l); }
+.work section:focus-within, .work section:hover { outline: 2px solid var(--ink); outline-offset: 4px; }
+.work section:hover h2 a, .journal h2 a:hover { text-decoration: underline; text-underline-offset: .1em; }
+.journal { background: var(--haze); }
+.journal .notes { gap: 0; }
+.journal section { grid-template-columns: 12% minmax(0,1fr) minmax(0,1fr); align-items: start; padding: var(--pad) var(--pad) calc(var(--pad) + 1rem); background: var(--bone); border: 0; border-radius: var(--radius-l) var(--radius-l) 0 0; box-shadow: 0 -8px 16px -14px #18211d88; }
+.journal section + section { margin-top: -1rem; }
+.journal section:nth-child(even) { background: var(--sheet); }
+.journal section:last-child { padding-bottom: var(--pad); border-radius: var(--radius-l); }
+.journal section span { grid-row: span 2; font-size: clamp(2rem,6vw,7rem); line-height: .9; letter-spacing: -.06em; color: var(--pine); }
+.journal h2 { grid-row: span 2; font-size: clamp(1.85rem,3.65vw,4rem); }
+.journal section > a { grid-column: 3; font-size: 1.125rem; font-weight: 600; }
+.questions { background: var(--pine); color: var(--bone); }
+.questions .notes { gap: 0; }
+.questions details { padding: .5rem var(--pad); background: var(--bone); color: var(--ink); border-bottom: 1px solid var(--edge); }
+.questions details:first-of-type { border-radius: var(--radius-l) var(--radius-l) 0 0; }
+.questions details:last-of-type { border-radius: 0 0 var(--radius-l) var(--radius-l); border: 0; }
+.questions details[open] { background: var(--sheet); }
+.questions summary { border: 0; font-size: clamp(1.35rem,2.4vw,2.75rem); line-height: 1.15; }
+.questions details p { padding: .5rem 0 1.5rem; }
+.questions .notes > p { margin-top: 2rem; }
+.contact { background: var(--haze); display: grid; grid-template-columns: 4fr 6fr; align-items: start; gap: var(--pad); }
+.contact .notes, .story .notes { padding: var(--pad); border-radius: var(--radius-l); background: var(--sheet); box-shadow: .45rem .55rem var(--honey), .9rem 1.1rem var(--pine), 0 2rem 2.75rem -1.25rem #18211d66; }
+.contact .notes { justify-items: start; margin-right: 1rem; }
+.contact .notes > p:first-of-type { font-size: clamp(1.625rem,3vw,3.25rem); font-weight: 500; line-height: 1.12; letter-spacing: -.02em; }
+.contact .notes > div { display: flex; flex-wrap: wrap; gap: .75rem; border-block: 1px dashed var(--edge); width: 100%; padding-block: 1.5rem; }
+.story { background: #dcd2c5; }
+.paper.story h1 { font-size: clamp(2.625rem,6vw,7rem); text-wrap: balance; }
+.story h1, .story .notes { margin-inline: auto; width: min(100% - 1rem, 64rem); }
+.story .notes > p:first-of-type { font-weight: 500; }
+.story h2 { padding-top: 1.5rem; border-top: 1px solid var(--edge); }
+.story img { width: 100%; border-radius: var(--radius); }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .work section, .journal section span { transition: translate 300ms var(--ease); }
+  .work section:hover, .journal section:focus-within span, .journal section:hover span { translate: 0 -.4rem; }
+}
+@media (max-width: 900px), (max-width: 1100px) and (orientation: portrait) {
+  .contact { grid-template-columns: minmax(0,1fr); align-content: center; gap: 0; }
+  .contact .notes > p:first-of-type { max-width: 20em; }
+}
+@media (max-width: 900px) {
+  .work .notes > div { grid-template-columns: minmax(0,1fr); }
+  .journal section { grid-template-columns: auto minmax(0,1fr); gap: 1rem; }
+  .journal section span, .journal h2 { grid-row: auto; }
+  .journal section > :is(p, a) { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .paper { padding-block: 1.75rem; }
+  .paper[data-first], .files { padding-top: calc(var(--bar) + .5rem); }
+  .paper h1 { margin-bottom: 1.25rem; }
+  .notes { gap: 1rem; font-size: 1.0625rem; line-height: 1.4; }
+  .notes section { gap: .75rem; padding-block: 1.25rem; }
+  .paper:is(.journal,.questions,.contact,.story) { --pad: 1rem; }
+  .journal section { padding-bottom: 2rem; }
+  .journal section:last-child { padding-bottom: 1rem; }
+  .journal section > a { display: inline-flex; align-items: center; min-height: 44px; }
+  .questions details { padding-block: .25rem; }
+  .questions summary { font-size: 1.25rem; }
+  .questions details p { padding: .25rem 0 1rem; }
+  .questions .notes > p { margin-top: 1.25rem; }
+  .contact .notes > div { padding-block: 1rem; }
+  .story h2, .files .notes h2 { padding-top: 1rem; margin-top: 0; }
+  .files { --inset: 1rem; padding-bottom: 1.5rem; }
+  .files nav a { padding-block: .75rem; }
+}

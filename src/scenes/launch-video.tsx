@@ -1,4 +1,5 @@
 'use client';
+import { Adjust } from '@/components/Range';
 import { useEffect, useMemo, useState } from 'react';
 import { Signature } from '@/app/studio/table/session';
 import { useStay } from '@/components/useStay';
@@ -131,8 +132,9 @@ export default function LaunchVideo() {
         {free.length > 0 && (
           <div className={css.play}>
             <button type="button" className="btn" onClick={() => { if (ended) setT(0); setPlaying(!playing); }}>{playing ? 'Pause' : ended ? 'Play again' : 'Play'}</button>
-            <input type="range" min={0} max={total} step={0.1} value={t} aria-label="Place in the film" aria-valuetext={`${t.toFixed(1)} of ${total} seconds`} onChange={(e) => { setPlaying(false); setT(Number(e.target.value)); }} />
-            <span className="num">{t.toFixed(1)} of {total.toFixed(1)} s</span>
+            <Adjust label="Place in the film" min={0} max={total} step={0.1} value={t}
+              display={`${t.toFixed(1)} of ${total.toFixed(1)} s`} decrease="Back a tenth of a second" increase="Forward a tenth of a second"
+              onValue={seconds => { setPlaying(false); setT(seconds); }} />
           </div>
         )}
         <div className={css.below}>
@@ -144,7 +146,7 @@ export default function LaunchVideo() {
             <div className={css.choices}>
               {now?.choices.map((c, i) => <button key={c.id} type="button" className={i ? 'btn' : 'btn decide'} onClick={() => decide(now.kind, c)}>{c.label}</button>)}
             </div>
-            {asked.some((n) => made[n.kind]) && <ul>{asked.filter((n) => made[n.kind]).map((n) => <li key={n.kind}>{settled[made[n.kind]!]}<button type="button" className={css.undo} onClick={() => decide(n.kind)}>Undo<span className="sr">: {settled[made[n.kind]!]}</span></button></li>)}</ul>}
+            {asked.some((n) => made[n.kind]) && <ul>{asked.filter((n) => made[n.kind]).map((n) => <li key={n.kind}>{settled[made[n.kind]!]}<button type="button" className="btn compact" onClick={() => decide(n.kind)}>Undo<span className="sr">: {settled[made[n.kind]!]}</span></button></li>)}</ul>}
           </div>
           <div className={css.edit}>
             <label htmlFor="film-line">First line</label>

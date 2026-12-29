@@ -52,51 +52,313 @@ th { text-align: start; font-weight: 400; }
 .sheet { position: relative; padding: clamp(2.75rem, 5vw, 5rem) var(--gutter); border-radius: clamp(1.5rem, 3vw, 2.75rem); background: var(--bone); color: var(--ink); }
 .sheet + .sheet { margin-top: calc(-1 * clamp(1.5rem, 3vw, 2.75rem)); border-top-left-radius: 0; border-top-right-radius: 0; }
 .inner { min-width: 0; }
-.rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
-@keyframes rise { from { transform: translateY(2.5rem); } }
-@supports not (animation-timeline: view()) { .rise { animation: none; } }
+/* The title and its caption come to rest at different depths. Leave the
+   persistent canvas, fixed controls and scroll anchors in their own plane. */
+@keyframes align-sheet {
+  from { opacity: var(--start-alpha, 0); translate: 0 var(--travel); }
+  to { opacity: 1; translate: 0 0; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root { --travel: clamp(12px, 2.6svh, 28px); }
+  @media (pointer: coarse) { :root { --travel: 12px; } }
+  main :where(h1:not(.sr), [data-arrive]) {
+    animation: align-sheet 300ms var(--ease) backwards;
+  }
+  main :where(h1 + p, [data-arrive="after"]) {
+    animation: align-sheet 260ms var(--ease) 40ms backwards;
+  }
+  details[open] > p {
+    --travel: -6px;
+    animation: align-sheet 180ms var(--ease);
+  }
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
+    :is(.rise, .reading > section > h2, .reading > h2, .reading > details):not(:focus-within) {
+      --start-alpha: .85;
+      animation: align-sheet linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(100%, 16svh);
+    }
+  }
+}
 
 [data-tone='dark'] { color: var(--bone); --press: var(--bone); --on-press: var(--ink); }
 .columns { display: grid; grid-template-columns: var(--columns); }
 .soft { color: var(--soft); }
 .num { white-space: nowrap; }
 
-.btn { --fill: transparent; position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0.6rem 1.35rem; border: 1.5px solid var(--press); border-radius: var(--radius); background: var(--fill); color: inherit; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; text-align: center; text-wrap: balance; text-decoration: none; touch-action: manipulation; transition: scale 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out; }
-.btn.decide { --fill: var(--press); color: var(--on-press); }
-.btn:not(:disabled):active { scale: 0.96; }
-.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+/* Cut keys share a paper edge and travel into the surface under pressure. */
+:root {
+  --key-shadow: inset 0 1px #ffffff40, 0 2px 0 #18211d40, 0 5px 8px -3px #18211d33;
+  --well: inset 0 2px 4px #18211d18, 0 1px #ffffff55;
+  --key-motion: translate 200ms var(--ease), scale 200ms var(--ease), box-shadow 140ms ease-out,
+    background-color 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
+}
+:where(button, .btn, .picks label, summary) {
+  touch-action: manipulation;
+  transition: var(--key-motion);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(button:enabled:active:not([data-piece]), a.btn:active, .picks label:active) { scale: .96; }
+}
+.btn, .picks :is(label,button) {
+  --face: var(--sheet);
+  --type: var(--ink);
+  --rim: color-mix(in srgb, var(--face) 68%, black);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: 50px;
+  padding: .6rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--type) 52%, var(--face));
+  border-radius: var(--radius-s);
+  background: var(--face);
+  color: var(--type);
+  box-shadow: inset 0 1px #ffffff40, 0 2px var(--rim), 0 5px 8px -3px #18211d33;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn.compact { min-height: 44px; padding: .5rem .875rem; font-size: 1rem; }
+.btn.decide { --face: var(--press); --type: var(--on-press); border-color: var(--rim); }
+.picks { display: flex; flex-wrap: wrap; gap: .5rem; }
+.picks :is(label,button) { min-height: 46px; padding: .45rem .95rem; font-size: 1rem; }
+/* Multiple choices keep their checkboxes visible inside the key. */
+.picks label:has(input[type=checkbox]) { gap: .55rem; }
+.picks label:has(input[type=checkbox])::before {
+  content: '';
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  box-shadow: var(--well);
+  transition: rotate 140ms var(--ease), scale 140ms var(--ease);
+}
+.picks label:has(input[type=checkbox]:checked)::before {
+  border-width: 0 0 3px 3px;
+  border-radius: 0;
+  box-shadow: none;
+  rotate: -45deg;
+  scale: .95 .55;
+}
+.picks input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.btn[aria-pressed=true], .picks :is(label:has(:checked),button[aria-pressed=true]) {
+  --face: var(--ink);
+  --type: var(--sheet);
+  border-color: var(--face);
+  box-shadow: inset 0 2px 4px #0003;
+}
+/* A short register mark keeps the selected key legible in monochrome. */
+.btn[aria-pressed=true]::after, .picks :is(label:has(input[type=radio]:checked),button[aria-pressed=true])::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  width: min(30%, 1.25rem);
+  height: 3px;
+  border-radius: 2px;
+  background: var(--flame);
+}
+@media (hover: hover) {
+  :is(.btn, .picks label, .picks button):not(:disabled,:active,[aria-pressed=true],:has(:checked)):hover {
+    border-color: var(--type);
+    box-shadow: inset 0 1px #ffffff55, 0 3px var(--rim), 0 7px 10px -4px #18211d44;
+    translate: 0 -1px;
+  }
+}
+:is(.btn, .picks label, .picks button):not(:disabled):active {
+  translate: 0 2px;
+  box-shadow: var(--well);
+  border-color: var(--flame);
+  transition-duration: 65ms;
+}
+.btn:disabled, .picks button:disabled {
+  background: var(--wash);
+  color: var(--soft);
+  border: 1px dashed var(--soft);
+  box-shadow: none;
+  cursor: not-allowed;
+}
 
 .waits { font-weight: 500; }
 .waits::before { content: ''; display: inline-block; width: 0.5em; height: 0.5em; margin-inline-end: 0.55em; border-radius: 50%; corner-shape: round; background: var(--mark); vertical-align: 0.1em; }
 
+/* A sliding grip uses the same three cuts as the fader. */
+.rocker {
+  display: inline-flex;
+  flex: none;
+  width: 1.8em;
+  height: 1em;
+  padding: .1em;
+  background: var(--sage);
+  border-radius: .4em;
+  box-shadow: var(--well);
+  transition: background-color 160ms ease-out;
+}
+.rocker::before {
+  content: '';
+  width: .8em;
+  border-radius: .3em;
+  background: repeating-linear-gradient(90deg, var(--bone) 0 1px, transparent 1px 3px) center / 7px 48% no-repeat var(--ink);
+  box-shadow: 0 1px 2px #0004;
+  transition: translate 200ms var(--ease);
+}
+[aria-pressed=true] > .rocker { background: var(--flame); }
+[aria-pressed=true] > .rocker::before { translate: 100% 0; }
+@media (forced-colors: active) {
+  .rocker { border: 1px solid; }
+  .rocker::before { background: ButtonText; forced-color-adjust: none; }
+}
+
 summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 56px; border-top: 1px solid var(--line); list-style: none; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
-summary::after { content: ''; flex-shrink: 0; width: 13px; height: 13px; background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat; }
-[open] > summary::after { background-size: 100% 1.5px, 0 0; }
+summary::after {
+  content: '';
+  flex: none;
+  width: 34px;
+  height: 34px;
+  color: var(--ink);
+  border-radius: var(--radius-s);
+  background: linear-gradient(currentColor,currentColor) center / 14px 2px no-repeat,
+    linear-gradient(currentColor,currentColor) center / 2px 14px no-repeat var(--bone);
+  box-shadow: var(--key-shadow);
+  transition: background-size 160ms var(--ease), background-color 140ms, scale 140ms var(--ease), box-shadow 140ms;
+}
+@media (hover:hover) { summary:hover::after { background-color: var(--sage); } }
+@media (prefers-reduced-motion: no-preference) { summary:active::after { scale: .96; } }
+[open] > summary::after { background-size: 14px 2px, 2px 0; background-color: var(--ink); color: var(--bone); box-shadow: var(--well); }
 
 label { font-weight: 500; }
-input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), textarea { width: 100%; min-height: 50px; padding: 0.7rem 1rem; border: 1.5px solid var(--edge); border-radius: var(--radius); background: var(--sheet); }
+/* Writing surfaces sit just below the sheet. */
+:where(input:not([type=checkbox],[type=radio],[type=range],[type=color]), textarea, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: .7rem .9rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-s);
+  background: var(--sheet);
+  color: var(--ink);
+  caret-color: var(--mark);
+  box-shadow: var(--well);
+  transition: var(--key-motion);
+}
+:where(input,textarea)::placeholder { color: var(--soft); opacity: 1; }
+:where(input:not([type=range],[type=checkbox],[type=radio]),textarea,select):focus {
+  border-color: var(--ink);
+  box-shadow: inset 0 -3px var(--flame);
+}
+:where(input, textarea, select)[aria-invalid=true] { border-color: var(--mark); }
+@media (forced-colors: none) {
+  select {
+    appearance: none;
+    cursor: pointer;
+    padding-right: 3rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%23e6e4dc'/%3E%3Cpath d='M10 14l6 6 6-6' stroke='%2318211d' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right .5rem center;
+  }
+}
+:where(input,textarea,select):disabled { opacity: .65; cursor: not-allowed; }
+@media (hover:hover) {
+  :where(input:not([type=range]),select,textarea):enabled:hover { border-color: var(--ink); }
+  label:hover input[type=checkbox]:not(.picks input,:focus-visible):enabled { outline: 1px solid currentColor; outline-offset: 2px; }
+}
+input[type=file] { padding: .3rem; cursor: pointer; }
+input::file-selector-button {
+  font: inherit;
+  font-weight: 600;
+  margin-inline-end: .75rem;
+  padding: .55rem .8rem;
+  border: 0;
+  border-radius: calc(var(--radius-s) * .7);
+  background: var(--pine);
+  color: var(--sheet);
+  cursor: pointer;
+  transition: var(--key-motion);
+}
+input:active::file-selector-button { background: var(--ink); scale: .96; }
+
 textarea { resize: vertical; }
 /* Ruled paper: one more line for every line you write. */
-textarea.ruled { --rule: 2.5rem; display: block; field-sizing: content; min-height: var(--rule); padding: 0; border: 0; border-radius: 0; background: repeating-linear-gradient(transparent 0 calc(var(--rule) - 1.5px), var(--edge) calc(var(--rule) - 1.5px) var(--rule)) local; font-size: 1.375rem; line-height: var(--rule); resize: none; }
-textarea.ruled:focus-visible { outline-offset: 6px; border-radius: 4px; }
+textarea.ruled { box-shadow: none; --rule: 2.5rem; display: block; field-sizing: content; min-height: var(--rule); padding: 0; border: 0; border-radius: 0; background: repeating-linear-gradient(transparent 0 calc(var(--rule) - 1.5px), var(--edge) calc(var(--rule) - 1.5px) var(--rule)) local; font-size: 1.375rem; line-height: var(--rule); resize: none; }
+textarea.ruled:focus-visible { box-shadow: inset 0 -3px var(--flame); outline-offset: 6px; border-radius: 4px; }
 textarea.ruled[aria-invalid] { --edge: var(--mark); }
-/* Cards to pick from. */
-.picks { display: flex; flex-wrap: wrap; gap: 0.375rem; }
-.picks label { position: relative; display: flex; align-items: center; min-height: 48px; padding: 0.4rem 1.05rem; border: 1.5px solid var(--edge); border-radius: var(--radius-s); font-weight: 500; line-height: 1.2; cursor: pointer; transition: background-color 150ms ease-out, color 150ms ease-out, scale 150ms ease-out; }
-.picks input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; opacity: 0; cursor: pointer; }
-.picks label:has(:checked) { border-color: var(--ink); background: var(--ink); color: var(--bone); }
-.picks label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
-.picks label:active { scale: 0.97; }
-input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color: var(--ink); }
-
-@media (hover: hover) {
-  .picks label:not(:has(:checked)):hover { background: rgb(24 33 29 / 0.08); }
-  .btn.decide:not(:disabled):hover { background: color-mix(in oklab, var(--press) 84%, var(--on-press)); }
-  .btn:not(:disabled, .decide):hover { background: var(--press); color: var(--on-press); }
+:where(label:has(> input[type=checkbox]):not(.picks label)) {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  cursor: pointer;
 }
+input[type=checkbox], input[type=radio], input[type=range] { accent-color: var(--ink); }
+@media (forced-colors: none) {
+  :where(input[type=checkbox]:not(.picks input)) {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    vertical-align: middle;
+    margin: 0;
+    width: 24px;
+    height: 24px;
+    flex: none;
+    cursor: pointer;
+    border-radius: calc(var(--radius-s) * .5);
+    background: var(--sheet);
+    border: 1px solid var(--soft);
+    box-shadow: var(--well);
+    transition: var(--key-motion);
+  }
+  :where(input[type=checkbox]:not(.picks input)):checked {
+    background: var(--ink);
+    border-color: var(--sheet);
+    box-shadow: var(--key-shadow);
+  }
+  input[type=checkbox]:not(.picks input):focus-visible { box-shadow: 0 0 0 5px var(--sheet); }
+  input[type=checkbox]:not(.picks input)::before {
+    content: '';
+    width: 14px;
+    height: 8px;
+    border: solid var(--sheet);
+    border-width: 0 0 3px 3px;
+    rotate: -45deg;
+    translate: 0 -1px;
+    scale: 0;
+    transition: scale 150ms var(--ease);
+  }
+  input[type=checkbox]:not(.picks input):checked::before { scale: 1; }
+  label:active input[type=checkbox]:not(.picks input) { scale: .9; }
+}
+.btn:focus-visible, .picks :is(label:has(:focus-visible),button:focus-visible),
+:where(input:not([type=range]),select,textarea):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--sheet), inset 0 -3px var(--flame);
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn, .picks label, .picks button):not(:disabled):is(:active,:hover) { translate: none; }
+}
+@media (forced-colors: active) {
+  .btn, .picks label { border-color: ButtonText; }
+  .btn:disabled { border-color: GrayText; color: GrayText; }
+  [aria-pressed=true], .picks label:has(:checked) { text-decoration: underline; }
+  summary::after, [open] > summary::after { forced-color-adjust: none; color: CanvasText; background-color: Canvas; border: 1px solid; }
+}
+
 @media (max-width: 760px) {
+  html { --bar: 4.75rem; }
+  .sheet { padding-block: 1.75rem; }
+  .btn { min-height: 48px; padding-inline: 1rem; font-size: 1rem; }
   .columns { grid-template-columns: minmax(0, 1fr); }
+  :where(input:not([type=range]), select, textarea) { font-size: max(1rem, 1em); }
+  .picks label { min-height: 44px; padding-inline: .8rem; }
+  summary { min-height: 48px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; transition-delay: 0ms !important; }
@@ -109,16 +371,15 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
 .skip:focus { padding: 0.75rem 1rem; border-radius: var(--radius-s); background: #fff; color: var(--ink); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-@media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
 /* Nowhere to walk unless the stage is running. */
 html:not([data-stage='on']) [data-walk] { display: none; }
 
 /* Pricing: as one piece lifts out, the others are cut to their new size. The paper stays solid and only the words change. */
 ::view-transition { pointer-events: none; }
-::view-transition-group(*) { animation-duration: 550ms; animation-timing-function: var(--ease); }
+::view-transition-group(*) { animation-duration: 420ms; animation-timing-function: var(--ease); }
 ::view-transition-old(*), ::view-transition-new(*) { height: 100%; object-fit: none; object-position: 0 0; overflow: clip; }
 ::view-transition-old(*) { animation-duration: 140ms; }
-::view-transition-new(*) { animation-duration: 260ms; animation-delay: 120ms; animation-fill-mode: both; }
+::view-transition-new(*) { animation-duration: 300ms; animation-delay: 80ms; animation-fill-mode: both; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 ::view-transition-group(.sheet), ::view-transition-group(.honey), ::view-transition-group(.sage), ::view-transition-group(.flame), ::view-transition-group(.moss), ::view-transition-group(.pine), ::view-transition-group(.ink) { border-radius: var(--radius); overflow: clip; }
 ::view-transition-group(.sheet) { background: var(--sheet); }

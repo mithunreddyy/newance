@@ -1,7 +1,9 @@
 'use client';
+import { Adjust } from '@/components/Range';
+import { track as recordEvent } from '@/data/events';
 import { useEffect, useRef, useState } from 'react';
 import { useStudio, changeJob } from './session';
-import { download, sign } from './Proof';
+import { download, lampMark, sign } from './Proof';
 import { plan } from './project';
 import css from './table.module.css';
 
@@ -10,6 +12,7 @@ const papers = ['#f3f1ea', '#d9cdbd', '#21392f'];
 export function Press() {
   const { job, line } = useStudio(), { name } = plan(job);
   const [format, setFormat] = useState(0), [paper, stock] = useState(0), [offset, shift] = useState(0), [spacing, track] = useState(-2), [coverage, ink] = useState(100), [depth, emboss] = useState(true);
+  const mark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 ' + ((line?.w ?? 140) + 16) + ' ' + ((line?.h ?? 72) + 16) + '"><path fill="none" stroke="#18211d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" d="' + (line?.d ?? lampMark) + '"/></svg>';
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = canvas.current!, g = c.getContext('2d')!;
@@ -45,19 +48,23 @@ export function Press() {
     }
   }, [name, line, format, paper, offset, spacing, coverage, depth]);
   return <section id="press" className={css.panel}>
-    <h2>Newance Editions</h2>
-    <p>Edition 01. Print your name and line. Move the second plate to see the inks slip out of register.</p>
+    <div className={css.lead}>
+      <h2>Newance Editions</h2>
+      <p>Edition 01. Print your name and line. Move the second plate to see the inks slip out of register.</p>
+    </div>
     <div className={css.split}>
-      <canvas className={css.print} ref={canvas} role="img" aria-label={format === 4 ? 'Pattern' : name + ' ' + formats[format]} />
-      <div className={css.controls}>
+      <div className={css.bed}><canvas className={css.print} ref={canvas} role="img" aria-label={format === 4 ? 'Pattern' : name + ' ' + formats[format]} /></div>
+      <div className={css.controls + ' ' + css.sheet}>
         <label>Name on the print<input disabled={format === 4} value={job.name} maxLength={32} onChange={e => changeJob({ name: e.target.value })} /></label>
         <div className="picks">{formats.map((v, i) => <label key={v}><input name="format" type="radio" checked={format === i} onChange={() => setFormat(i)} />{v}</label>)}</div>
         <div className="picks">{['Bone', 'Sand', 'Pine'].map((v, i) => <label key={v}><input name="paper" type="radio" checked={paper === i} onChange={() => stock(i)} />{v}</label>)}</div>
-        <label>{format === 4 ? 'Pattern spacing' : 'Letter spacing'} · {spacing}<input type="range" min="-10" max="24" value={spacing} onChange={e => track(+e.target.value)} /></label>
-        <label>Registration · {offset}<input type="range" min="-30" max="30" value={offset} onChange={e => shift(+e.target.value)} /></label>
-        <label>Ink · {coverage}%<input type="range" min="40" max="100" value={coverage} onChange={e => ink(+e.target.value)} /></label>
+        <Adjust label={format === 4 ? 'Pattern spacing' : 'Letter spacing'} min={-10} max={24} value={spacing} onValue={track} />
+        <Adjust label="Registration" min={-30} max={30} value={offset} onValue={shift} />
+        <Adjust label="Ink" min={40} max={100} value={coverage} display={coverage + '%'} onValue={ink} />
         <label><input type="checkbox" checked={depth} onChange={e => emboss(e.target.checked)} /> Emboss the paper</label>
-        <div className={css.bar}><button className="btn decide" onClick={() => download(canvas.current!, formats[format])}>Save {formats[format].toLowerCase()}</button>
+        <div className={css.bar}><button className="btn decide" onClick={() => { download(canvas.current!, formats[format]); recordEvent('edition_download'); }}>Save {formats[format].toLowerCase()}</button>
+          <a className="btn" download="Studio mark.svg" href={'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(mark)}>Save mark as SVG</a>
+          <button className="btn" onClick={() => print()}>Print edition or save PDF</button>
           <button className="btn" onClick={() => { setFormat(0); stock(0); shift(0); track(-2); ink(100); emboss(true); }}>Reset press</button></div>
         <p role="status">{format !== 4 && name + ' · '}{formats[format]} · PNG</p>
       </div>

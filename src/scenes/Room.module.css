@@ -4,20 +4,25 @@
 /* Cut from paper, so it casts a soft shadow on the wall. The work hangs in front of its foot. */
 .room h2 { margin-inline-start: -0.04em; color: var(--cut); font-size: clamp(4.25rem, 17cqi, 16rem); font-weight: 700; line-height: 0.86; letter-spacing: -0.045em; white-space: nowrap; text-shadow: 0 0.035em 0.05em rgb(24 33 29 / 0.28); }
 .room header p { flex: 0 1 21rem; padding-bottom: 1.25rem; font-size: 1.1875rem; line-height: 1.35; }
-.room[data-stacked] header { display: grid; justify-content: start; }
+.room[data-stacked] header { display: grid; justify-content: start; row-gap: clamp(1rem, 2cqi, 2rem); }
 .room[data-stacked] header p { max-width: 21rem; }
 .room footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; margin-top: 1.5rem; }
 .room footer > div:first-child { flex: 1 1 22rem; }
 .says { min-height: 1.5em; margin-bottom: 0.35rem; font-size: 1.1875rem; font-weight: 600; line-height: 1.35; }
 .tools { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .tools :global(.btn) { min-height: 46px; padding: 0.4rem 1.1rem; }
-.tools :global(.btn)[aria-pressed='true'] { background: var(--press); color: var(--on-press); }
 /* Orange, because a person is needed. */
 .ask { padding: 1.1rem 1.25rem 1.25rem; border-radius: var(--radius); background: var(--flame); color: var(--ink); box-shadow: 0 30px 50px -26px rgb(24 33 29 / 0.7); transition: opacity 200ms ease-out, transform 250ms var(--ease); }
 @starting-style { .ask { opacity: 0; transform: scale(0.96); } }
 .ask h3 { font-size: 1.625rem; font-weight: 600; font-stretch: 92%; line-height: 1.02; letter-spacing: -0.025em; }
 .ask p { margin-top: 0.35rem; font-weight: 600; }
 .ask div { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
-.ask button { display: flex; align-items: center; gap: 0.6rem; min-height: 48px; padding: 0.4rem 1rem; border: 0; border-radius: var(--radius-s); background: var(--ink); color: var(--bone); font-weight: 600; line-height: 1.15; text-align: start; transition: scale 150ms ease-out; }
-.ask button:active { scale: 0.97; }
-@media (max-width: 760px) { .room header p { padding-bottom: 0.5rem; } .says { min-height: 2.7em; } }
+.ask button { display: flex; align-items: center; gap: 0.6rem; min-height: 48px; padding: 0.4rem 1rem; border: 0; border-radius: var(--radius-s); background: var(--ink); color: var(--bone); font-weight: 600; line-height: 1.15; text-align: start; box-shadow: var(--key-shadow); transition: var(--key-motion); }
+.ask button:active { box-shadow: var(--well); scale: 0.97; }
+@media (max-width: 760px) {
+  .room { padding: 1rem; }
+  .room header p { padding-bottom: .5rem; font-size: 1.0625rem; }
+  .room footer { gap: .75rem; margin-top: 1rem; }
+  .says { min-height: 1.35em; font-size: 1.0625rem; }
+  .tools :global(.btn) { padding-inline: .8rem; }
+}

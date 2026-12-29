@@ -65,7 +65,7 @@ export default function Thumb() {
           <fieldset><legend>Buttons it needs</legend><div className={css.set}>{actions.map((a) => <button key={a} type="button" className="btn" aria-pressed={on.includes(a)} onClick={() => { setOn(flip(on, a)); setWaiting(waiting.filter((x) => x !== a)); setMarks(marks.filter((x) => x !== a)); }}>{a}</button>)}</div></fieldset>
           <fieldset><legend>Your hand</legend><div className={css.set}>{(['left', 'right'] as const).map((s) => <button key={s} type="button" className="btn" aria-pressed={side === s} onClick={() => setGrip({ ...grip, side: s })}>{s === 'left' ? 'Left' : 'Right'}</button>)}</div></fieldset>
           <fieldset><legend>Your thumb</legend><div className={css.set}>{lengths.map(([name, length]) => <button key={name} type="button" className="btn" aria-pressed={grip.length === length} onClick={() => setGrip({ ...grip, length })}>{name}</button>)}</div></fieldset>
-          {waiting.some((a) => top.includes(a)) && !ask && <button type="button" className={css.back} onClick={() => setWaiting([])}>Choose again what waits</button>}
+          {waiting.some((a) => top.includes(a)) && !ask && <button type="button" className="btn compact" onClick={() => setWaiting([])}>Choose again what waits</button>}
           {ask > 0 && (
             <div className={css.ask} role="group" aria-labelledby="wait" data-now>
               <h3 id="wait">Which one can wait?</h3>
