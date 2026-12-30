@@ -1,3 +1,4 @@
+import { Fan } from './editions/Visit';
 import paper from '@/components/PaperLinks.module.css';
 import { booking } from '@/data/booking';
 import { ProjectActions } from '@/components/Book';
@@ -22,6 +23,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <Fan />
       <OneLine />
       <Rooms short />
       <Scene form="turn">

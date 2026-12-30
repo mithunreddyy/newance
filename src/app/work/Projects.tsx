@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { Adjust } from '@/components/Range';
+import { useChoice } from '../studio/table/session';
 import { Spread, type Props } from './Spread';
 import s from './Projects.module.css';
 
@@ -9,10 +10,10 @@ const rays = Array.from({length:160},(_,i) =>
   <path key={i} transform={`rotate(${i*2.25})`} d={`M0 -131V-${150+(i*13)%27+(i%5===0?26:0)}`} />);
 
 export function Umbra(props:Props) {
-  const [frame, seek] = useState(49);
+  const [frame, seek] = useChoice('frame');
   const [from, play] = useState<number|null>(null);
   const playing = from!==null;
-  const [intro, enter] = useState(!!props.detail);
+  const [intro, enter] = useState(!!props.detail && frame===49);
   useEffect(() => {
     if (from===null) return;
     let id = 0;
@@ -40,7 +41,7 @@ export function Umbra(props:Props) {
     </svg>
     <strong>Umbra</strong>{!props.detail && <small>Solar eclipse &nbsp; / &nbsp; {String(frame).padStart(3,'0')}</small>}
   </div>;
-  return <Spread {...props} cover={cover} result={playing?'Playing the eclipse':frame===60?'Totality':frame<60?'Approaching totality':'Leaving totality'}>
+  return <Spread {...props} variant={frame} cover={cover} result={playing?'Playing the eclipse':frame===60?'Totality':frame<60?'Approaching totality':'Leaving totality'}>
     <Adjust label="Moon position" min={0} max={120} value={frame} display={'Frame '+frame} onValue={v=>{enter(false);play(null);seek(v);}} />
     <div className="picks">
       <button onClick={()=>{enter(false);play(playing?null:frame===120?0:frame);}}>{playing?'Pause eclipse':'Play eclipse'}</button>
@@ -65,18 +66,19 @@ function Fruit({index}:{index:number}) {
 }
 
 export function Zest(props:Props) {
-  const [flavor,pick] = useState(1);
-  const [flat,unroll] = useState(false);
-  const cover = <div className={s.zest} data-flat={flat} aria-hidden="true" style={{background:flavors[flavor][3]}}>
+  const [flavor,pick] = useChoice('flavor');
+  const [flat,unroll] = useChoice('flat'), [mono,setMono] = useChoice('mono');
+  const cover = <div className={s.zest} data-flat={flat} aria-hidden="true" style={{background:mono?'var(--sage)':flavors[flavor][3]}}>
     {flavors.map(([name,ground,ink],i)=>
-      <div className={s.can} key={name} data-slot={(i-flavor+4)%3} style={{backgroundColor:ground,color:ink}}>
+      <div className={s.can} key={name} data-slot={(i-flavor+4)%3} style={{backgroundColor:mono?'var(--sheet)':ground,color:mono?'var(--ink)':ink}}>
         <strong>Zest</strong><span>Sparkling juice</span>
         <Fruit index={i} /><b>{name}</b><small>330 ml</small>
       </div>)}
   </div>;
-  return <Spread {...props} cover={cover} result={flavors[flavor][0]+' · '+['Eight wedges','One stone','A cluster of berries'][flavor]}>
+  return <Spread {...props} variant={flavor} mono={mono} cover={cover} result={flavors[flavor][0]+' · '+['Eight wedges','One stone','A cluster of berries'][flavor]}>
     <div className="picks">{flavors.map(([name],i)=>
       <button key={name} aria-pressed={i===flavor} onClick={()=>pick(i)}>{name}</button>)}
+      {props.detail && <button aria-pressed={mono} onClick={()=>setMono(!mono)}>One ink</button>}
       {props.detail && <button onClick={()=>unroll(!flat)}>{flat?'Wrap the can':'Unroll label'}</button>}
     </div>
   </Spread>;
@@ -89,7 +91,7 @@ const walks = [
 ];
 
 export function Fell(props:Props) {
-  const [walk,choose] = useState(0), [width,resize] = useState(94);
+  const [walk,choose] = useChoice('walk'), [width,resize] = useChoice('width');
   const [name,length,climb,path] = walks[walk];
   const cover = <div className={s.fell} aria-hidden="true">
     <div className={s.site} data-narrow={width<70} style={{width:width+'%'}}>
@@ -109,7 +111,7 @@ export function Fell(props:Props) {
       </div>
     </div>
   </div>;
-  return <Spread {...props} cover={cover} result={name+' · '+length+' · '+climb+' ascent'}>
+  return <Spread {...props} variant={walk} cover={cover} result={name+' · '+length+' · '+climb+' ascent'}>
     <div className="picks">{walks.map(([title],i)=>
       <button key={title} aria-pressed={i===walk} onClick={()=>choose(i)}>{title}</button>)}</div>
     <Adjust label="Page width" min={50} max={94} step={2} value={width} display={width+'%'} onValue={resize}/>
@@ -118,7 +120,7 @@ export function Fell(props:Props) {
 
 export function Weft(props:Props) {
   const id=useId();
-  const [threads,lift]=useState([true,true,false,false]), [reverse,turn]=useState(true);
+  const [threads,lift]=useChoice('threads'), [reverse,turn]=useChoice('reverse');
   const count=threads.filter(Boolean).length;
   const cover=<div className={s.weft} aria-hidden="true">
     <svg width="100%" height="100%">

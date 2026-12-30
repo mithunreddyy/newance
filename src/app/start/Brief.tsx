@@ -1,6 +1,9 @@
 'use client';
+import Link from 'next/link';
 import { track } from '@/data/events';
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { liftPrint } from '../editions/Travel';
+import { Enclosure } from '../editions/Visit';
 import { Signature, remember, usePlan, useStudio } from '@/app/studio/table/session';
 import { initial, summary } from '@/app/studio/table/project';
 import { presentation } from '@/app/studio/table/Proof';
@@ -14,13 +17,14 @@ import { fold, unfold, type Shared } from './share';
 import css from './page.module.css';
 
 let draft: Shared | undefined;
+let priced: {service:string; text:string} | undefined;
 const draftKey = 'newance.brief.v1';
 const unsure = 'Not sure yet';
 const questions = [['brief', 'What is it?'], ['who', 'Who will use it?'], ['now', 'What isn’t working today?']] as const;
 
 /** Three sheets, one for each question. The one you are answering opens wide and the others wait, with your words on them. `first` is a service or a group. */
 export default function Brief({ first, canSend }: { first: string; canSend: boolean }) {
-  const { line, picture, job } = useStudio();
+  const { line, picture, job, enclosure } = useStudio();
   const choices = summary(job, usePlan(job));
   const [folder, setFolder] = useState<string[]>([]);
   const [art, setArt] = useState('');
@@ -28,10 +32,12 @@ export default function Brief({ first, canSend }: { first: string; canSend: bool
   const [error, setError] = useState(false), [done, setDone] = useState<'' | 'saved' | 'stuck' | 'linked' | 'copied' | 'nolink'>(''), [chosen, setChosen] = useState(first), [kept, setKept] = useState<string | undefined>(), [shared, setShared] = useState(false), [open, setOpen] = useState(0);
   const service = services.find((s) => s.slug === chosen), group = groups.find((g) => g.id === chosen || g.slugs.includes(chosen));
   const form = group ? `wall-${group.id}` : 'wall-clay', wall = formOf(form), sheet = useRef<HTMLFormElement>(null);
+  const [filled,progress]=useState<string[]>([]);
   const [notice, inform] = useState('');
   const [more, setMore] = useState<string[]>([]);
   const snapshot = (): Shared => ({ service: chosen, answers: Object.fromEntries(written().map(t => [t.id, t.value.trim()])) });
   function load(got: Shared) {
+    progress(questions.filter(([id])=>got.answers[id]?.trim()).map(([id])=>id));
     setChosen(services.some(s => s.slug === got.service) || groups.some(g => g.id === got.service) ? got.service : '');
     questions.forEach(([id]) => { sheet.current!.querySelector<HTMLTextAreaElement>('#' + id)!.value = got.answers[id] ?? ''; });
     const notes = Object.entries(got.answers).filter(([id]) => /^kept\d*$/.test(id)).map(([, text]) => text);
@@ -49,7 +55,7 @@ export default function Brief({ first, canSend }: { first: string; canSend: bool
         const copy = unfold(localStorage.getItem(draftKey) || '');
         if (!copy) return inform('No readable draft on this device.');
         if (written().length && !confirm('Replace the open sheets with your saved text?')) return;
-        load(copy); setShared(false); inform('Saved text restored.');
+        priced = undefined; remember({enclosure:null}); load(copy); setShared(false); inform('Saved text restored.');
       }
     } catch { inform('Storage unavailable. Save a file instead.'); }
   }
@@ -66,9 +72,17 @@ export default function Brief({ first, canSend }: { first: string; canSend: bool
     };
     if (!initialized.current) {
       initialized.current = true;
-      const notes = takeNotes();
+      const {text:notes,pricing} = takeNotes();
       const saved = draft ?? { service: '', answers: {} };
       const answers = { ...saved.answers };
+      if (pricing) {
+        // Replace only an unchanged pricing note. Keep any words the visitor edited.
+        if (priced?.service === pricing && saved.service === pricing) {
+          const old = Object.keys(answers).find(id=>id.startsWith('kept') && answers[id]===priced?.text);
+          if (old) delete answers[old];
+        }
+        priced = {service:pricing,text:notes};
+      }
       if (notes && !Object.entries(answers).some(([id, text]) => id.startsWith('kept') && text === notes)) {
         let id = 'kept';
         for (let i = 1; id in answers; i++) id = 'kept' + i;
@@ -93,6 +107,7 @@ export default function Brief({ first, canSend }: { first: string; canSend: bool
     const missing = questions.filter(([id]) => !sheet.current!.querySelector<HTMLTextAreaElement>('#' + id)!.value.trim());
     if (missing.length) pages.push('Still to discuss\n' + missing.map(([, ask]) => ask).join('\n'));
     if (service) pages.push('Scope to review\n' + service.gives.join('\n') + '\nStarting at ' + service.from + ' USD. This isn’t a quote.\n\nQuestions for our call\n' + service.price.join('\n'));
+    if(enclosure&&!shared)liftPrint();
     setFolder(pages);
     setArt(!shared && (line || job !== initial) ? presentation(job, line).toDataURL() : '');
     requestAnimationFrame(() => document.getElementById('folder')?.focus());
@@ -126,6 +141,7 @@ export default function Brief({ first, canSend }: { first: string; canSend: bool
     <section className={css.page} data-form={form} data-tone={wall.dark ? 'dark' : 'light'} style={{ '--here': wall.ground } as CSSProperties}>
       <form ref={sheet} className={css.form} noValidate onSubmit={send} onChange={() => {
         if (!shared) draft = snapshot();
+        progress(written().map(t=>t.id).filter(id=>questions.some(([key])=>key===id)));
         inform('');
         if (!started.current) { started.current = true; track('brief_started'); }
         setError(false); setDone(''); setFolder([]); }}>
@@ -133,6 +149,10 @@ export default function Brief({ first, canSend }: { first: string; canSend: bool
         <p className={css.paper}>Newance brief<b>{service?.name ?? group?.name ?? unsure}</b></p>
         <div className={css.top}>
           <h1>Start a project</h1>
+          <div className={css.bundle} role="status">
+            {questions.map(([id],i)=><i key={id} data-filled={filled.includes(id)} aria-hidden="true">{i+1}</i>)}
+            {filled.length} of 3 sheets started
+          </div>
           <fieldset data-arrive="after">
             <legend className="sr">What do you need?</legend>
             <div className="picks">{groups.map((g) => pick('group', g.id, g.name, g === group))}{pick('group', '', unsure, !group)}</div>
@@ -165,13 +185,15 @@ export default function Brief({ first, canSend }: { first: string; canSend: bool
             <button type="button" className="btn" onClick={() => local('erase')}>Delete saved draft</button>
             <button type="button" className="btn" onClick={() => {
               if (written().length && !confirm('Clear the open sheets? A saved copy stays on this device.')) return;
-              load({ service: '', answers: {} }); setShared(false); inform('Open sheets cleared.');
+              priced = undefined; remember({enclosure:null,scope:{},topics:[]}); load({ service: '', answers: {} }); setShared(false); inform('Open sheets cleared.');
             }}>Clear open sheets</button>
           </div>
           <p role="status">{notice}</p>
         </details>
-        {!shared && (picture || line || job !== initial) && <div className={css.extras}>
+        {!shared && (picture || line || enclosure || job !== initial) && <div className={css.extras}>
           <Signature width={78} />
+          {enclosure && service && <Link href={'/pricing?service='+service.slug+'#pricing-brief'}>Edit scope</Link>}
+          {enclosure && <><Enclosure value={enclosure}/><button className="btn" type="button" onClick={()=>{remember({enclosure:null});setFolder([]);}}>Remove artwork</button></>}
           <p>Artwork stays in this tab. Open the folder to print it. Links and text files only include your words.</p>
           {line && <button type="button" className="btn" onClick={() => { remember({ line: null }); setFolder([]); }}>Remove line</button>}
           {picture && <button type="button" className="btn" onClick={() => remember({ picture: '' })}>Remove picture</button>}
@@ -203,6 +225,7 @@ export default function Brief({ first, canSend }: { first: string; canSend: bool
       {folder.length > 0 && <article className={css.folder} id="folder" tabIndex={-1}>
         {!shared && <Signature width={140} />}
         <h2>{service?.name ?? group?.name ?? 'Project brief'}</h2>
+        {!shared && enclosure && <Enclosure value={enclosure} full/>}
         {folder.map((page, i) => <p key={i}>{page}</p>)}
         {art && <img src={art} alt="The twelve pieces from your worktable" />}
         {!shared && picture && <img src={picture} alt="Your page with your marks and notes" />}

@@ -26,10 +26,6 @@
 .hero[data-form=design-system] h1 { font-size:min(12cqi,15svh,8rem); }
 .hero[data-form=automations] h1 { font-size:min(15cqi,17svh,9rem); }
 .intro p { font-size:clamp(1.2rem,1.8vw,1.75rem); line-height:1.28; max-width:25em; }
-.jump { display:flex; align-items:center; min-height:44px; margin-top:-.6rem; font-weight:550; }
-.paper:global(.sheet) { padding-top:clamp(1rem,2.4vw,2.75rem); }
-.sample { scroll-margin-top:1rem; margin-bottom:clamp(2rem,5vw,5rem); }
-.sample > h2 { max-width:18ch; }
 .next { display:flex; align-items:center; justify-content:space-between; gap:1rem; background:var(--pine); color:var(--sheet); padding:1.6rem var(--gutter); }
 .next a { display:flex; align-items:center; min-height:44px; text-decoration-color:currentColor; font-weight:550; }
 .next a:first-child { flex-shrink:0; }
@@ -71,11 +67,8 @@
 }
 .lists h2 { margin-bottom: 0.9rem; font-size: clamp(2.25rem, 1.6rem + 2vw, 3.5rem); }
 .lists li { padding-block: 0.75rem; border-top: 1.5px solid var(--ink); font-size: clamp(1.25rem, 1rem + 1vw, 1.875rem); font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; }
-.sample > h2 + p { margin: 0.75rem 0 clamp(1.25rem, 2.5vw, 2.25rem); font-size: 1.25rem; }
 @media (max-width: 760px) {
   .lists { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .lists h2 { margin-bottom: .75rem; font-size: 2rem; }
   .lists li { padding-block: .625rem; font-size: 1.125rem; }
-  .sample > h2 + p { font-size: 1.125rem; margin-bottom: 1rem; }
 }
-.shortcuts { display:flex; align-items:center; gap:.5rem 1.5rem; flex-wrap:wrap; }

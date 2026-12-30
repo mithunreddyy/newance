@@ -17,6 +17,8 @@ const inside = (v: number) => Math.min(0.98, Math.max(0.02, v));
 
 /** Bring a picture of a page, mark what bothers you, then stand it in the room with your notes round it. Nothing leaves the browser. */
 export default function YourPage() {
+  const [compare,setCompare]=useState(false);
+  const [crop,setCrop]=useState(50);
   const [shot, setShot] = useState<HTMLCanvasElement | null>(null), [notes, setNotes] = useState<Note[]>([]), [form, setForm] = useState('blank-page'), [used, setUsed] = useState<string[]>([]), [say, setSay] = useState('');
   const router = useRouter(), view = useRef<HTMLCanvasElement>(null), list = useRef<HTMLOListElement>(null), file = useRef<HTMLInputElement>(null);
   const up = form.startsWith('page:');
@@ -31,6 +33,7 @@ export default function YourPage() {
     const k = Math.min(1, WIDE / w), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(Math.min(h * k, w * k * TALL));
     const g = c.getContext('2d', { willReadFrequently: true })!; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(picture, 0, 0, w * k, h * k);
     const s = document.createElement('canvas'); s.width = 120; s.height = 120; const t = s.getContext('2d')!; t.drawImage(c, 0, 0, 120, 120);
+    setCompare(false);setCrop(50);
     setUsed(colours(t.getImageData(0, 0, 120, 120).data)); setShot(c); setNotes([]); setForm('wall');
     setSay(h * k > c.height + 1 ? 'Here is the top of it. Press on the first thing that bothers you.' : 'Press on the first thing that bothers you.');
   }
@@ -77,6 +80,7 @@ export default function YourPage() {
         {shot && !up && (
           <div className={css.shot}>
             <canvas ref={view} role="img" aria-label="The page you brought" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); mark((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }} />
+            {compare && <div className={css.contrast} style={{width:crop+'%'}} aria-hidden="true"/>}
             {notes.map((n, i) => (
               <button key={i} type="button" className={css.dot} style={{ left: `${n.x * 100}%`, top: `${n.y * 100}%` }} aria-label={`Mark ${i + 1}. Arrow keys move it.`} onKeyDown={(e) => nudge(e, i)}
                 onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) change(i, at(e)); }}>{i + 1}</button>
@@ -88,14 +92,20 @@ export default function YourPage() {
         <Big as="h1" lines={['Now', 'your page']} />
         {!shot && <p>Bring a picture of a page you have today. Mark up to three things that bother you, and it will stand here with your notes round&nbsp;it.</p>}
         {shot && !up && (
+          <>
+          <div className="picks">
+            <button aria-pressed={compare} onClick={()=>setCompare(!compare)}>{compare?'Show original':'Check without color'}</button>
+          </div>
+          {compare && <label>Grayscale comparison · {crop}%<input type="range" min="0" max="100" value={crop} onChange={e=>setCrop(+e.target.value)}/></label>}
           <ol ref={list} className={css.notes}>
             {notes.map((n, i) => (
               <li key={i}>
                 <label htmlFor={`note-${i}`}><b aria-hidden="true">{i + 1}</b><span className="sr">{numbers[i]}: </span>What bothers you here?</label>
                 <div><input id={`note-${i}`} maxLength={80} autoComplete="off" value={n.text} onChange={(e) => { change(i, { text: e.target.value }); setSay(''); }} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) raise(); }} /><button type="button" onClick={() => { setNotes(notes.filter((_, k) => k !== i)); setSay('Mark removed.'); }} aria-label={`Remove mark ${i + 1}`}>Remove</button></div>
+                {i>0 && <button className={css.prioritize} onClick={()=>setNotes([n,...notes.filter((_,j)=>i!==j)])}>Make this the first decision</button>}
               </li>
             ))}
-          </ol>
+          </ol></>
         )}
         {up && (
           <div className={css.used}>

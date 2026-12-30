@@ -79,7 +79,7 @@ export function Table() {
       else editor.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
   }, [current]);
-  const service = current && '/services/' + current.slug + '#workshop';
+  const service = current && '/services/' + current.slug;
   const steps = [
     ['Idea', 'brand-identity', job.hotels ? 'A lamp to repeat across a hotel.' : 'A lamp to read by at home.'],
     ['Questions', 'web-app', 'Can we supply ' + q.quantity + ' from a shelf of ' + job.stock + '?'],
@@ -142,7 +142,7 @@ export function Table() {
         </div>
       </div> : <div ref={editor} className={css.split}>
         <div className={css.proof}>
-          <div key={current.slug} style={{ viewTransitionName: 'proof-' + current.slug }}><Inspect slug={current.slug} /></div>
+          <div key={current.slug}><Inspect slug={current.slug} /></div>
           {['design-system', 'design-engineering'].includes(current.slug) && <div className={css.family}>
             {['website', 'mobile-app', 'ai-agents', 'pitch-deck'].map(slug => <Proof key={slug} slug={slug} />)}
           </div>}
@@ -157,21 +157,7 @@ export function Table() {
             <button className="btn compact" onClick={() => zoom(-1)}>Zoom out</button>
             <button className="btn compact" onClick={() => zoom((selected + 1) % services.length)}>Next piece</button>
           </nav>
-          <Link href={service} onNavigate={event => {
-            if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-            event.preventDefault();
-            document.startViewTransition(() => new Promise<void>(resolve => {
-              // A slow route should never keep the old page frozen.
-              const done = () => {
-                clearTimeout(timer);
-                document.removeEventListener('workshop-ready', done);
-                resolve();
-              };
-              const timer = setTimeout(done, 650);
-              document.addEventListener('workshop-ready', done);
-              router.push(service);
-            }));
-          }}>Explore {current.name}</Link>
+          <Link href={service}>Explore {current.name}</Link>
         </div>
       </div>}
     </div>

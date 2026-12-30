@@ -1,3 +1,4 @@
+import { Experiment } from '../Experiment';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { articles } from '@/data/journal';
@@ -25,7 +26,7 @@ export default async function Note(props: Props) {
     <Structured data={{ '@type': 'Article', headline: a.title, description: a.answer, author: studio, publisher: studio,
       articleBody: [a.answer, a.example, a.exercise].join('\n'), url: address + '/journal/' + a.slug, image: address + '/share/' + a.service + '.jpg' }} />
     <Breadcrumbs section="Journal" path="/journal" slug={a.slug} name={a.title} />
-    <p>{a.answer}</p><p>{a.example}</p><h2>Try it</h2><p>{a.exercise}</p>
+    <p>{a.answer}</p><p>{a.example}</p><Experiment slug={a.slug}/><h2>Try it</h2><p>{a.exercise}</p>
     <div><Link className="btn decide" href={a.href}>{a.action}</Link></div>
     <p><Link href={'/book?service=' + a.service}>Bring a question</Link> · <Link href="/journal">All notes</Link></p>
   </Paper>;

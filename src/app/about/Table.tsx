@@ -86,7 +86,7 @@ export function Table() {
             </div>
             <button type="button" className={css.switch} aria-pressed={lit} onClick={() => setLit(!lit)}><i className="rocker" aria-hidden="true" /><span>Lamp</span></button>
             <div className={css.judge}>
-              <p>Try the working samples for each service.</p>
+              <p>See what goes into each service.</p>
               <Link href="/services" className={'btn ' + css.plain}>See the services</Link>
             </div>
           </div>

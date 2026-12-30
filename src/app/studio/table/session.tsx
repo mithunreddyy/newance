@@ -1,10 +1,14 @@
 'use client';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { Line } from '@/stage/line';
+import { original } from '../lab/identity';
+import type { Plate, Print } from '@/app/editions/model';
 import { initial, phoneButton, plan, type Project } from './project';
 
 // Kept only through client navigation. Pictures never enter storage or the share link.
-const start = { job: initial, previous: null as Project | null, line: null as Line | null, picture: '', sound: false };
+const start = { job: initial, previous: null as Project | null, line: null as Line | null, picture: '', sound: false,
+  active: null as Plate | null, editions: {} as Partial<Record<Plate,Print>>, enclosure:null as Print|null,
+  scope: {} as Record<string,string>, topics: [] as string[] };
 let state = start;
 const listeners = new Set<() => void>();
 function subscribe(fn: () => void) { listeners.add(fn); return () => { listeners.delete(fn); }; }
@@ -38,4 +42,21 @@ export function usePlan(job: Project) {
     return () => { active = false; };
   }, [job.size, result.action]);
   return result;
+}
+
+// Per-control subscriptions keep a playing film from repainting the entire studio.
+const choices = {
+  postcard:'',callQuestion:'',callTime:'',design:original, stamp:false, frame:49, flavor:1, flat:false, mono:false, walk:0, width:94, size:2,
+  threads:[true,true,false,false], reverse:true, stock:initial.stock, interval:2,
+  gallery:-1, paper:0, offset:0, spacing:-2, coverage:100, depth:true, format:0,
+  petals:22, tilt:0, word:'TURN', timing:45, spring:true,
+};
+const current = {...choices};
+export function useChoice<K extends keyof typeof choices>(key:K) {
+  const value = useSyncExternalStore(subscribe,()=>current[key],()=>choices[key]);
+  return [value,(next:typeof choices[K])=>{
+    if (current[key]===next) return;
+    current[key]=next;
+    listeners.forEach(fn=>fn());
+  }] as const;
 }

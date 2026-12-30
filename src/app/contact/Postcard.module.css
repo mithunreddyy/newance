@@ -1,0 +1,11 @@
+.post { width:100%; perspective:65rem; }
+.card { width:100%; padding:clamp(1rem,3vw,3rem); background:var(--honey); box-shadow:0 1rem 2rem -1rem #18211d66; }
+.card label,.card textarea { display:block; width:100%; }
+.card textarea { margin-top:1rem; background:var(--sheet); font-size:1.1rem; }
+.face { display:flex; justify-content:space-between; align-items:end; gap:1rem; }
+.face > span { width:36%; rotate:-5deg; }
+.face strong { font-size:clamp(1.75rem,5vw,5rem); letter-spacing:-.04em; line-height:.96; }
+@media(prefers-reduced-motion:no-preference) {
+  .card[data-back=true] { animation:turn .4s var(--ease); }
+  @keyframes turn { from { transform:rotateY(-85deg); } }
+}

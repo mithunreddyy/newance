@@ -1,7 +1,6 @@
 'use client';
 import { Adjust } from '@/components/Range';
-import Link from 'next/link';
-import { useLayoutEffect, useState } from 'react';
+import { useState } from 'react';
 import { usePlan, useStudio, changeJob, remember } from './session';
 import { initial, inks, scope, scopeText } from './project';
 import { Proof } from './Proof';
@@ -55,22 +54,4 @@ export function Controls({ slug }: { slug: string }) {
     {q.issue && <button className="btn" onClick={() => changeJob({ ink: 'Pine', size: 24, gap: 12 })}>Use readable settings</button>}
     {q.review && <button className="btn" onClick={() => changeJob({ count: 1, hotels: false, stock: initial.stock })}>Restore the home order</button>}
   </div>;
-}
-
-export function Sample({ slug }: { slug: string }) {
-  const [open, setOpen] = useState(false);
-  useLayoutEffect(() => {
-    if (location.hash === '#workshop') setOpen(true);
-  }, []);
-  useLayoutEffect(() => {
-    if (open && location.hash === '#workshop') {
-      document.getElementById('workshop')?.scrollIntoView({ behavior: 'instant' });
-      document.dispatchEvent(new Event('workshop-ready'));
-    }
-  }, [open]);
-  return <details id="workshop" open={open} className={css.sample} onToggle={e => setOpen(e.currentTarget.open)}>
-    <summary>Try this with the studio lamp shop</summary>
-    {open && <div className={css.split}><div style={{ viewTransitionName: 'proof-' + slug }}><Proof slug={slug} /></div><div className={css.controls}><Customer /><Controls slug={slug} />
-      <Link href="/studio/table">See all twelve pieces</Link></div></div>}
-  </details>;
 }

@@ -1,9 +1,10 @@
 'use client';
 
+import { useChoice } from '../studio/table/session';
 import { Spread, type Props } from './Spread';
 import { Umbra, Zest, Fell, Weft } from './Projects';
 import { Nightline } from './Nightline';
-import { useState } from 'react';
+
 import { Adjust } from '@/components/Range';
 import { initial, plan } from '../studio/table/project';
 import { Lamps } from '../studio/table/Lamps';
@@ -29,9 +30,9 @@ export function Preview(props: Props) {
   }
 }
 
-function Original({study,detail}:Props) {
+function Original({study,detail,exhibition}:Props) {
   const shop = study.slug === 'lamp-shop';
-  const [value, set] = useState(shop ? initial.stock : 2);
+  const [value, set] = useChoice(shop?'stock':'interval');
   const order = plan({ ...initial, hotels: true, stock: value });
   const result = shop ? value + ' of ' + order.quantity + ' · ' + order.result : notes[value].join(' · ');
   const cover = shop ? <div className={css.dispatch} aria-hidden="true">
@@ -59,7 +60,7 @@ function Original({study,detail}:Props) {
         <i style={{top:(15+value*29)+'%'}} />
       </div>
   </div>;
-  return <Spread study={study} detail={detail} cover={cover} result={result}>
+  return <Spread exhibition={exhibition} study={study} detail={detail} cover={cover} result={result}>
     <Adjust decrease={shop ? undefined : 'Previous note'} increase={shop ? undefined : 'Next note'}
           label={shop ? 'Lamps in stock' : 'Move the note'} min={0} max={shop ? order.quantity : notes.length - 1} value={value}
           display={shop ? value + ' / ' + order.quantity : notes[value][0]} onValue={set} />

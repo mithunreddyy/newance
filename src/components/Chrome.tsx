@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Book } from '@/components/Book';
+import { Collection } from '@/app/editions/Visit';
 import { Signature } from '@/app/studio/table/session';
 import Link from 'next/link';
 import { CARD, cards } from './cards';
@@ -26,6 +27,7 @@ function Letter({ card }: { card: (typeof cards)[number] }) {
 export function Footer() {
   return (
     <footer id="studio-index" className={css.footer} data-solid>
+      <Collection/>
       <nav className={css.index} aria-label="Studio index">
         <div className={css.intro}>
           <h2>Studio index</h2>

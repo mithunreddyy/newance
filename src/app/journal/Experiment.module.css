@@ -1,0 +1,32 @@
+.test { padding:clamp(1rem,3vw,3rem); background:var(--sage); display:grid; gap:1.5rem; min-width:0; overflow:hidden; }
+.test strong { display:block; font-size:clamp(2.25rem,5vw,5.5rem); letter-spacing:-.035em; line-height:1; margin-bottom:.75rem; }
+.test label { min-width:0; }
+.test input { display:block; margin:.75rem 0 0; width:100%; min-height:2rem; }
+.meter { height:3rem; background:var(--sheet); }
+.meter i { display:block; height:100%; background:var(--pine); }
+.phone { width:min(100%,15rem); margin:auto; padding:1rem; background:var(--sheet); border-radius:var(--radius-l); }
+.phone span { display:block; text-align:center; background:var(--pine); color:var(--bone); font-size:1.25rem; padding:.8rem 1rem; border-radius:var(--radius); }
+@media (prefers-reduced-motion:no-preference) {
+  .test strong { animation:set .45s var(--ease); }
+  @keyframes set { from { opacity:0; transform:translateY(.4em) rotate(-4deg); } }
+  .meter i { transition:transform .15s var(--ease); }
+}
+
+.meter i { transform-origin:left; }
+.lot,.files,.order,.pages { display:flex; align-items:center; justify-content:center; gap:1rem; padding-block:1rem; font-size:clamp(.95rem,1.6vw,1.35rem); }
+.lot svg { width:45%; }
+.files,.order { flex-wrap:wrap; }
+.files span { background:var(--sheet); padding:1em; box-shadow:0 .4em 1em #18211d22; rotate:-4deg; }
+.files b { display:block; font-size:.85em; margin-top:1em; }
+.files span[data-off=true] { color:var(--mark); rotate:6deg; transform:translateY(.4rem); }
+.pages { height:10rem; }
+.pages i { height:100%; flex:1; background:linear-gradient(120deg,var(--sheet) 52%,var(--pine) 52%); box-shadow:0 .4rem .9rem #18211d22; }
+.pages[data-type="2"] i { border-radius:var(--radius); background:var(--pine); height:60%; }
+.pages[data-type="2"] i:last-child { background:var(--flame); }
+.order span { padding:.6em; background:var(--sheet); }
+.order [data-removed=true] { transform:translateY(.6em) rotate(-8deg); text-decoration:line-through; }
+.test [data-cta=true] strong { font-size:1em; letter-spacing:0; background:var(--pine); color:var(--sheet); width:fit-content; padding:1rem; border-radius:var(--radius); }
+@media(prefers-reduced-motion:no-preference) {
+  .lot g,.files span,.order span { transition:transform .25s var(--ease), rotate .24s var(--ease); }
+  .pages i { animation:set .23s var(--ease); }
+}

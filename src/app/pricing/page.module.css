@@ -82,3 +82,8 @@
   .spot { width: 100%; aspect-ratio: var(--picture); min-height: 0; max-height: 34svh; }
 }
 @media (forced-colors: active) { .piece { border: 1px solid; } }
+
+.stack { margin-inline:var(--gutter); display:flex; background:var(--honey); align-items:center; flex-wrap:wrap; gap:.5rem; padding:.75rem; color:var(--ink); border-radius:var(--radius); }
+.stack button { padding:.6em .85em; background:var(--sheet); box-shadow:0 3px 8px #18211d22; border:0; }
+.stack button[aria-pressed=true] { background:var(--pine); color:var(--sheet); text-decoration:underline; }
+@media(prefers-reduced-motion:no-preference) { .stack button { animation:insert .24s var(--ease); } @keyframes insert { from { transform:translateY(-1em) rotate(-6deg); opacity:0; } } }

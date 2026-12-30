@@ -7,6 +7,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { booking } from '@/data/booking';
 import { Enquiry } from '../contact/Enquiry';
+import { useChoice } from '../studio/table/session';
 import { keepNotes } from '../start/notes';
 
 export function CallSheet({ first, children, email, canSend }: { first?: string; children: ReactNode; email?: string; canSend: boolean }) {
@@ -14,8 +15,8 @@ export function CallSheet({ first, children, email, canSend }: { first?: string;
   const group = groups.find(g => g.id === service || g.slugs.includes(service));
   const topic = services.find(s => s.slug === service)?.name ?? group?.name;
   const prompts = ['What should people recognise at a glance?', 'Where does someone hesitate?', 'What needs to work on day one?', 'Which decision needs a person?', 'How do people find you today?', 'What keeps breaking after a release?'];
-  const [question, setQuestion] = useState('');
-  const [when, setWhen] = useState('');
+  const [question, setQuestion] = useChoice('callQuestion');
+  const [when, setWhen] = useChoice('callTime');
   const [copyResult, setCopyResult] = useState<{ notes: string; message: string }>();
   const router = useRouter();
   const notes = ['Call request' + (topic ? ' · ' + topic : ' for Newance'), question.trim(), when.trim() && 'Preferred time · ' + when.trim()].filter(Boolean).join('\n');
@@ -47,6 +48,7 @@ export function CallSheet({ first, children, email, canSend }: { first?: string;
     <div className={css.stack}>
       <section className={css.sheet}>
         <h2>Call sheet</h2>
+        {topic && <span className={css.routing} key={topic}>{lifted?'Receiver lifted · ':'Line · '}{topic}</span>}
         <label className={css.subject}>What’s it about?
           <select value={service} onChange={e => setService(e.target.value)}>
             <option value="">Not sure yet</option>

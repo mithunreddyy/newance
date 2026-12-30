@@ -105,7 +105,7 @@ export function OneLine() {
       <div className={css.foot + ' rise'}>
         <div><h2 id="line">Draw one line</h2><p>It becomes a site, a poster, an app icon and a&nbsp;film.</p></div>
         <div className={css.do}>
-          {line && mode === 'done' && <><Link href="/studio/table">Take it to the worktable</Link><Link href="/studio/table/order#order">Run an order</Link></>}
+          {line && mode === 'done' && <><Link href="/studio#editions">Print your line</Link><Link href="/studio/table">Take it to the worktable</Link><Link href="/studio/table/order#order">Run an order</Link></>}
           {mode === 'draw' ? <button type="button" className="btn" onClick={demo}>Use our line</button> : <button type="button" className="btn decide" onClick={(e) => start(e.detail === 0)}>Draw your own</button>}
         </div>
         <p role="status" className={css.say}>{say}</p>

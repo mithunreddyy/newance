@@ -5,6 +5,7 @@ import { booking } from '@/data/booking';
 import { address, preview } from '@/data/site';
 import { availability, portal, canSend, email, location, socials } from '@/data/studio';
 import { Paper } from '../Paper';
+import { Postcard } from './Postcard';
 import { Enquiry } from './Enquiry';
 
 export const metadata = { title: 'Contact', description: 'Tell Newance what you’re making.', ...preview('start', 'A project brief', '/contact') };
@@ -16,8 +17,8 @@ export default function Contact() {
     {availability && <p>{availability}</p>}
     {portal && <p><a href={portal} rel="noreferrer">Open the client workspace</a></p>}
     {location && <p>{location}</p>}
+    <Postcard/>
     <div>
-      <Link className="btn decide" href="/start">Write a project brief</Link>
       <Book button />
       {canSend && <Enquiry />}
     </div>

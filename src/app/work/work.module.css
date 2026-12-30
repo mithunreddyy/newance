@@ -81,3 +81,22 @@
   .cartons > div:nth-child(even) { animation-delay:75ms; }
   @keyframes stack { from { translate:0 -25%; opacity:0; } }
 }
+
+.switcher { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.8rem; margin-bottom:1.5rem; }
+.switcher > div { align-items:center; }
+.gallery .exhibit { margin-inline:calc(-1 * var(--gutter)); padding-block:1rem; overflow:clip; }
+.exhibit h2 { font-size:clamp(3rem,8vw,8rem); letter-spacing:-.045em; }
+@media(prefers-reduced-motion:no-preference) {
+  .exhibit [data-arrival] { animation:unfold .66s var(--ease) both; transform-origin:left; }
+  .exhibit[data-project=umbra] [data-arrival] { animation-name:eclipse; }
+  .exhibit[data-project=nightline] [data-arrival] { animation-name:rail; }
+  .exhibit[data-project=weft] [data-arrival] { animation-name:loom; }
+  .exhibit[data-project=fell] [data-arrival] { animation-name:rise; }
+  .exhibit[data-project=your-page] [data-arrival] { animation-name:ticketIn; }
+  @keyframes eclipse { from { clip-path:circle(0 at 50% 52%); } to { clip-path:circle(75% at 50% 52%); } }
+  @keyframes unfold { from { transform:perspective(60rem) rotateY(-74deg); opacity:.25; } }
+  @keyframes rail { from { transform:translateX(-50%); opacity:0; } }
+  @keyframes loom { from { clip-path:polygon(0 0,100% 0,100% 0,75% 20%,50% 0,25% 20%,0 0); } to { clip-path:polygon(0 0,100% 0,100% 100%,75% 100%,50% 100%,25% 100%,0 100%); } }
+  @keyframes rise { from { clip-path:inset(100% 0 0); transform:translateY(10%); } }
+  @keyframes ticketIn { from { transform:translateY(25%) rotate(-12deg); opacity:0; } }
+}

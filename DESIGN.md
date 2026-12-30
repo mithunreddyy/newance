@@ -107,7 +107,7 @@ Bricolage Grotesque, one variable file kept in the project (weight 200 to 800, w
 - **Studio page, letters as things:** six full screens on the bare lit wall (`src/app/studio/Wall.tsx`, forms `wall-clay`, `wall-fog`, `wall-tan`). Each has one big thing to take hold of, made of letters except in Before, a few words at its foot and one orange. In order: Notice, Before, Ripple, Try, Yours, Turn.
 - **Notice:** the word hangs from beams. The small orange I is the one to notice. Press a letter and it grows and takes the orange, then every beam slides until it is level. The balance is worked out in `hang.ts`, tested. On a phone the word hangs downwards. Its shadows are blurred once and moved, never blurred on each frame.
 - **Before:** one lamp shop’s page, before and after, with a line you drag between them. The lamp stands in the same place on both, so the line runs down its middle: off on the left, lit on the right. Old words sit left of it and new words right, so both can be read at rest. The new page puts the facts on the things they measure, and its lamp brightens as you show more. The room is a real 3D scene: every light ray is followed as it leaves the bulb, passes the linen and bounces off the wall, floor and chair. It is worked out once and kept as pictures in `public/room`, so the page needs no WebGL. The scene and the way to render it again are in `review/room-3d/`. It is a picture: nothing on it can be pressed.
-- **Try:** three letters filled with pictures of the real samples in `public/try`. Each letter goes to its own sample. The pictures are cut so only the Y has orange. Take them again when a sample changes.
+- **Try:** three letters filled with pictures of the real samples in `public/try`. The letters open the mark tool, the order and the pattern press. The pictures are cut so only the Y has orange. Take them again when a sample changes.
 - **Yours:** an empty dashed word and one orange note. It leads to Your page.
 - **Turn:** three hinged cards split across their middle. OLD folds into NEW once in view. Tap, drag sideways or use the arrow keys. The letters use the Bricolage outlines. Reduced motion switches faces directly.
 - **Studio tools:** a poster press at `/studio/lab`. Rotate sixteen printing blocks, set the type and time a loop. The PNG and animated SVG are made in the browser. The lamp order and planning tools live at `/studio/table/order`.
@@ -173,8 +173,12 @@ A brief can be saved, shared by link, or printed. The link carries the words aft
 ## Link previews
 One JPG per page in `public/share`, 1200 by 630, taken from the stage itself. When a picture on the stage changes, take that one again. They need the site’s address in `src/data/site.ts`.
 
+## Service pages
+
+Keep the six rooms on the service index and the original 3D banner on each service page. Below the banner, give each service its own interaction. Print a drawn mark on a carton and bottle. Turn on the lamp to see the page at night. Edit the lunch menu and the place setting changes too. The work responds to touch and keyboard. Let the page scroll normally. Reduced motion keeps each choice and shows the result immediately. Label fictional work and simulations plainly.
+
 ## Worktable and Editions
 
-Open the worktable from Studio or from a line you drew on Home. The twelve objects at `/studio/table` belong to one made-up lamp shop. Each service keeps its original sample and has a folded sheet for this shop. The same drawing is used for the table, service sheet and printed folder. Slats is an experimental type specimen in Editions only. Site text still uses Bricolage.
+Open the worktable from Studio or from a line you drew on Home. The twelve objects at `/studio/table` belong to one made-up lamp shop. The controls stay on the worktable. The table and printed folder use the same drawings. Slats is an experimental type specimen in Editions only. Site text still uses Bricolage.
 
 The worktable remembers choices through client navigation. Reloading clears the artwork. The marked page goes to the brief only when you choose to take it along. The folder prints locally with its pictures. A shared link and the saved text file carry words only.

@@ -70,3 +70,9 @@
 @media (scripting: none) { .sheet [data-call-actions], .inputs, .subject, .sheet > details { display: none; } }
 .sheet .switches { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin-block: .75rem; gap: .5rem; }
 .sheet .switches button { min-height: 48px; padding: .65rem .4rem; }
+
+.routing { display:block; background:var(--pine); color:var(--sheet); padding:.5rem .85rem; font-size:1rem; }
+@media(prefers-reduced-motion:no-preference) {
+  .routing { animation:route .25s var(--ease); transform-origin:left; }
+  @keyframes route { from {clip-path:inset(0 100% 0 0)} }
+}

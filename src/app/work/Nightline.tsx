@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
+import { useChoice } from '../studio/table/session';
 import { Spread, type Props } from './Spread';
 import type { findBerths } from './berths/logic';
 import s from './Projects.module.css';
 
 export function Nightline(props:Props) {
-  const [size,choose] = useState(2);
+  const [size,choose] = useChoice('size');
   const [match,set] = useState<ReturnType<typeof findBerths>>(null);
   const [state,status] = useState<'ready'|'waiting'|'error'>('waiting');
   const [attempt,retry] = useState(0);

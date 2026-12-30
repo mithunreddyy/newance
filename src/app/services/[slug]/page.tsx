@@ -1,34 +1,18 @@
 import { articles } from '@/data/journal';
 import { ProjectActions } from '@/components/Book';
+import { Related } from '@/app/editions/Visit';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { formOf } from '@/stage/forms';
-import { Commission } from './Commission';
 import { Replay } from './Replay';
-import { Sample } from '@/app/studio/table/Controls';
+import { Artwork, Decision } from './Artwork';
 import { Price } from '@/components/Price';
 import { decisions } from '@/data/answers';
 import { Breadcrumbs, Structured, offer, studio } from '@/components/Structured';
 import { address, preview } from '@/data/site';
-import { groups, services, type Service } from '@/data/services';
-import { demos, moments } from '@/demos';
+import { groups, services } from '@/data/services';
 import css from './page.module.css';
-
-const invitations: Record<NonNullable<Service['sample']>, string> = {
-  sixteen: 'Make a tiny lettermark',
-  claim: 'Change a number across the deck',
-  same: 'Style three screens at once',
-  'launch-video': 'Reframe a short film',
-  'business-website': 'Find the outdated job listing',
-  shuffle: 'Rearrange a page',
-  'two-desks': 'Edit an order on two screens',
-  thumb: 'Fit the buttons to your grip',
-  stretch: 'Stretch a button into a page',
-  floors: 'Trace an order through the stack',
-  'shop-assistant': 'Try the shop assistant',
-  'workflow-automation': 'Match a payout',
-};
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
@@ -49,7 +33,6 @@ export default async function ServicePage({ params }: Props) {
   const form = formOf(slug);
   const group = groups.find(g => g.slugs.includes(slug));
   const [question, answer] = decisions[slug];
-  const sample = s.sample && demos[s.sample], Moment = moments[slug];
   return (
     <>
       <Structured data={{
@@ -68,21 +51,12 @@ export default async function ServicePage({ params }: Props) {
           <h1>{s.title.map(line => <span key={line}>{line} </span>)}</h1>
           <p>{s.line}</p>
           <ProjectActions service={slug} />
-          <div className={css.shortcuts}>
-            <a className={css.jump} href="#featured">Try the working example</a>
-            {s.sample && <a className={css.jump} href="#sample">{invitations[s.sample]}</a>}
-          </div>
         </div>
       </section>
-      <div className={'sheet ' + css.paper} data-solid>
+      <Artwork slug={slug} />
+      <div className="sheet" data-solid>
         <div className="inner">
-          <Commission slug={slug} />
-          {sample && (
-            <section id="sample" className={css.sample} aria-label="Working sample">
-              {sample.title && <><h2>{sample.title}</h2><p>{sample.text}</p></>}
-              <sample.Demo />
-            </section>
-          )}
+          <Decision key={slug} slug={slug}/>
           <section className={css.lists} aria-label="About this service">
             {([['What you get', s.gives], ['What changes the price', s.price]] as const).map(([title, items]) => (
               <div key={title} className="rise">
@@ -96,10 +70,9 @@ export default async function ServicePage({ params }: Props) {
             <p>{answer} <Link href={'/book?service=' + slug}>Bring a question to a call</Link>.</p>
             {articles.filter(a => a.service === slug).map(a => <p key={a.slug}><Link href={'/journal/' + a.slug}>{a.title}</Link></p>)}
           </details>
-          <Sample slug={slug} />
         </div>
       </div>
-      {Moment && <Moment />}
+      <Related slug={slug} />
       <nav className={css.next} data-entry data-form="wall" data-solid aria-label="Service navigation">
         <Link href="/services">All services</Link>
         <Link href={'/services/' + next.slug}>Next · {next.title.join(' ')}</Link>

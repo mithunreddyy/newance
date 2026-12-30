@@ -16,7 +16,7 @@ export const questions = [
 ];
 
 export const decisions: Record<string, [string, string]> = {
-  'brand-identity': ['Will the mark still work as an app icon?', 'We design the mark at different sizes and test the colours for contrast. Try the smallest version before you judge the largest.'],
+  'brand-identity': ['Will the mark still work as an app icon?', 'We design the mark at different sizes and test the colours for contrast. We check the smallest version first.'],
   'pitch-deck': ['What if I have the numbers but no story?', 'Start with the decision you want the reader to make. We put the questions in order, then draw the charts each answer needs.'],
   'design-system': ['How do you keep the design file and code in step?', 'Both use the same names for colour, type and spacing. A button has the same states in the file and in the product.'],
   animation: ['What determines the cost of motion?', 'A short interaction on one screen and a film in three sizes need different work. Length, formats and sound affect the price.'],
@@ -27,5 +27,5 @@ export const decisions: Record<string, [string, string]> = {
   'design-engineering': ['Can you build from an existing design?', 'Yes. We turn the design into working components and check keyboard use, screen widths and motion in the browser.'],
   'full-stack': ['What sits behind the screen?', 'The server checks permissions and talks to the database. We test the paths that matter most, including what happens when a request fails.'],
   'ai-agents': ['What happens when the answer isn’t in the documents?', 'The agent hands the question to a person. For questions it can answer, it shows where the information came from.'],
-  automations: ['Can I keep control of unusual cases?', 'Yes. The workflow follows your rules and stops when a case needs a decision. In the payout sample, a short payment waits for you.'],
+  automations: ['Can I keep control of unusual cases?', 'Yes. The workflow follows your rules and stops when a case needs a decision. For example, a short payment can wait for your review.'],
 };

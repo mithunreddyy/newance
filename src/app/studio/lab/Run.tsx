@@ -136,7 +136,7 @@ export function Run() {
             <h3>{title}</h3><p>{note}</p>
             {step === 0 && <Link href="/#line">Draw your own mark</Link>}
             {!before && <><Customer /><Controls slug={slug} /></>}
-            {slug === 'mobile-app' && <Link href="/services/mobile-app#sample">Measure thumb reach</Link>}
+            {slug === 'mobile-app' && <Link href="/services/mobile-app">Explore mobile design</Link>}
           </>}
           <button className="btn" onClick={() => { resetChecks(); show(false); changeJob(initial); select(0); compare(false); inspect(false); }}>Restore shop</button>
         </div>

@@ -36,7 +36,7 @@ export const articles = [
     answer: 'Choose by the change you need to make most often. Try that exact task in the editor before you commit to a tool.',
     example: 'For a campaign, try replacing the headline and checking the phone layout in Framer. For a catalogue, try adding a collection item and changing its template in Webflow. For a checkout with stock rules, prototype the order and permission checks in code.',
     exercise: 'Ask the person who will publish the next update to make it without help. Note where they need a developer and compare that list with your budget.',
-    href: '/services/framer-webflow#sample', action: 'Try the editor study', service: 'framer-webflow',
+    href: '/services/framer-webflow', action: 'Explore Framer and Webflow', service: 'framer-webflow',
   },
   {
     slug: 'first-release', title: 'How do you scope an MVP?',

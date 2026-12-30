@@ -1,0 +1,55 @@
+.dispatch {
+  display:grid; align-items:center; grid-template-columns: 1fr 1.9fr;
+  min-height:var(--height); padding:var(--bar) var(--gutter) 3rem; gap:4vw;
+  font-size:clamp(1.12rem,1.65vw,1.9rem);
+}
+.desk h2 { font-size:clamp(4rem,8.2vw,9rem); letter-spacing:-.045em; }
+.desk p { margin:.8em 0 1.3em; }
+.desk button[aria-pressed] {
+  display:flex; align-items:center; width:100%; gap:.85em; padding:.45em .1em;
+  border-top:1px solid var(--fern); font-size:1.17em;
+}
+.desk button span {
+  display:grid; place-items:center; width:1.5em; height:1.5em; line-height:1;
+  border:1px solid; border-radius:50%; corner-shape:round;
+  transition:color .22s,background-color .22s;
+}
+.desk button[aria-pressed=true] span { background:var(--flame); color:var(--ink); border-color:var(--flame); }
+.desk div[role=status] {
+  border-top:1px solid var(--fern); display:flex; align-items:baseline;
+  justify-content:space-between; padding-top:.7em; min-height:3.2em;
+}
+.desk strong { font-size:1.75em; line-height:1; font-variant-numeric:tabular-nums; }
+.reset { text-decoration:underline; text-underline-offset:.2em; font-size:1rem; }
+.map { width:100%; overflow:visible; }
+.pin { transition:transform .32s var(--ease); }
+.pin[data-focus=true] { transform:scale(1.24); }
+.courier { display:none; }
+@supports (offset-path:path("M0 0L20 20")) {
+  @media(prefers-reduced-motion:no-preference) {
+    [data-entered] .courier { display:block; animation:ride 2.2s var(--ease) both; }
+  }
+}
+@keyframes ride {
+  from { offset-distance:0%; }
+  90% { opacity:1; }
+  to { offset-distance:100%; opacity:0; }
+}
+@media(hover:hover) {
+  .desk button:hover { text-decoration:underline; text-underline-offset:.2em; }
+}
+@media(max-width:800px) {
+  .dispatch { grid-template-columns:1fr; gap:.3rem; padding-bottom:1rem; }
+  .map { grid-row:1; max-width:27rem; margin:auto; }
+  .desk h2 { font-size:clamp(3rem,13vw,4rem); }
+  .desk p { margin:.55em 0 .8em; font-size:1rem; }
+  .desk button[aria-pressed] { font-size:1rem; min-height:48px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  [data-entered] .block { animation:build .72s var(--ease) backwards; }
+  [data-entered] .route { animation:draw 1.2s var(--ease); }
+  [data-entered] .pin { animation:plant .5s var(--ease) backwards; }
+}
+@keyframes build { from { translate:0 -65px; opacity:0; } }
+@keyframes plant { from { transform:scale(.1); } }
+@keyframes draw { from { stroke-dasharray:0 1; } to { stroke-dasharray:1 1; } }
