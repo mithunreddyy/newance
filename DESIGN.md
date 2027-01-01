@@ -166,6 +166,16 @@ One JPG per page in `public/share`, 1200 by 630, taken from the stage itself. Wh
 
 Keep the six rooms on the service index and the original 3D banner on each service page. Below the banner, give each service its own interaction. Print a drawn mark on a carton and bottle. Turn on the lamp to see the page at night. Edit the lunch menu and the place setting changes too. The work responds to touch and keyboard. Let the page scroll normally. Reduced motion keeps each choice and shows the result immediately. Label fictional work and simulations plainly.
 
+### One word, twelve ways
+
+Each service page opens, under its banner, with a full-screen sample that starts from the visitor’s own word (`src/samples/`). The word goes with them from service to service. Seal, Point, Rule, Trail, Street, Parts, Route, Pocket, Handover, Layers, Swarm and Drive each show what that service does, in our own letters.
+
+- The letters are outlines taken from Bricolage Grotesque (`glyphs.json`, 160 characters), so a drawing can be saved as an SVG that needs no font.
+- The sums are in `type.ts`, tested. The drawings are in `pieces.tsx`. `Sample.tsx` is the frame: a word, one slider, sometimes one choice, four papers.
+- One orange in each. Every result comes from the word: the heights, the distance, the gear ratio, the number of points.
+- A letter we don’t have is kept, never dropped. It shows as a box, and in Swarm its dots wait for a person.
+- It plays once when you reach it and again when the word changes. Reduced motion goes straight to the end.
+
 ## Worktable and Editions
 
 Open the worktable from Studio or from a line you drew on Home. The twelve objects at `/studio/table` belong to one made-up lamp shop. The controls stay on the worktable. The table and printed folder use the same drawings. Slats is an experimental type specimen in Editions only. Site text still uses Bricolage.

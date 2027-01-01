@@ -139,6 +139,29 @@ async function interact(study,slug) {
         await hero.locator('[data-spot]').waitFor();
         assert.equal(await hero.locator('button[data-walk]').count(),1);
         assert.equal(await hero.locator('a[href^="/start"]').getAttribute('href'),'/start?service='+slug);
+        // The word sample: type, an odd letter, nothing, then back.
+        const sample = page.locator('#word'), field = sample.getByLabel('Your word'), said = sample.locator('[role=status]'), art = sample.locator('svg');
+        await sample.scrollIntoViewIfNeeded();
+        const before = await art.innerHTML();
+        await field.fill('odd');
+        assert.notEqual(await art.innerHTML(), before, slug);
+        assert.match(await art.getAttribute('aria-label'), /^odd\. /);
+        await field.fill('漢x');
+        assert((await art.locator('path').count()) > 0);
+        if (slug === 'ai-agents') assert.match(await said.innerText(), /wait for a person/);
+        const range = sample.getByRole('slider');
+        await range.press('End'); const end = await art.innerHTML();
+        await range.press('Home');
+        assert.notEqual(await art.innerHTML(), end, slug);
+        for (const key of await sample.locator('[role=group] button').all()) { await key.click(); assert.equal(await key.getAttribute('aria-pressed'), 'true'); }
+        assert.doesNotMatch(await art.innerHTML(), /NaN|undefined|Infinity/, slug);
+        await field.fill('');
+        assert.equal(await said.innerText(), 'Type a word to begin.');
+        assert(await sample.getByText('Save the drawing').isDisabled());
+        await field.fill('WWWWWWWWWW');
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, slug);
+        await sample.getByText('Start again').click();
+        assert.equal(await field.inputValue(), 'newance');
         const study = page.locator('main figure');
         await study.evaluate(el=>el.scrollIntoView({block:'start'}));
         await page.locator('figure[data-entered]').waitFor();

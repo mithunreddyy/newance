@@ -46,7 +46,7 @@ export function usePlan(job: Project) {
 
 // Per-control subscriptions keep a playing film from repainting the entire studio.
 const choices = {
-  contact:['','',''],callQuestion:'',callTime:'',design:original, stamp:false, frame:49, flavor:1, flat:false, mono:false, walk:0, width:94, size:2,
+  contact:['','',''], own:'newance',callQuestion:'',callTime:'',design:original, stamp:false, frame:49, flavor:1, flat:false, mono:false, walk:0, width:94, size:2,
   threads:[true,true,false,false], reverse:true, stock:initial.stock, interval:2,
   gallery:-1, paper:0, offset:0, spacing:-2, coverage:100, depth:true, format:0,
   petals:22, tilt:0, word:'TURN', timing:45, spring:true,

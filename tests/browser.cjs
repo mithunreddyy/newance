@@ -103,7 +103,7 @@ const baseURL = 'http://127.0.0.1:3381';
       for (const slug of ['automations', 'ai-agents']) {
         await visit('/services/' + slug);
         await page.locator('main figure[data-study="'+slug+'"] figcaption').waitFor();
-        assert.equal(await page.locator('main input:not([data-study] input[type=range]), main textarea, #sample, #featured, #workshop').count(), 0);
+        assert.equal(await page.locator('main input:not([data-study] input[type=range], #word input), main textarea, #sample, #featured, #workshop').count(), 0);
         await page.locator('main summary').press('Enter');
         await page.locator('main details[open] p').first().waitFor();
       }

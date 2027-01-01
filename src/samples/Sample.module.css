@@ -1,0 +1,33 @@
+.sample { position: relative; display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); gap: .75rem; min-height: 100svh; padding: 5rem var(--gutter) 1.75rem; scroll-margin-top: calc(-1 * var(--bar)); background: var(--sheet-ground); color: var(--sheet-ink); overflow: clip; transition: background-color 200ms; }
+.head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .5rem 2.5rem; }
+.head h2 { font-size: clamp(2.5rem, 5vw, 5.25rem); }
+.head p { max-width: 27em; font-size: 1.125rem; line-height: 1.35; }
+.stage { position: relative; min-height: 22rem; margin-inline: calc(-.5 * var(--gutter)); cursor: text; }
+.stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.desk { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto; align-items: end; gap: 1rem clamp(1.25rem, 3vw, 3rem); }
+.desk label { font-weight: 600; }
+.desk output { font-weight: 400; }
+.word input { display: block; width: 100%; height: 48px; padding: 0; border: 0; border-bottom: 3px solid; border-radius: 0; background: none; box-shadow: none; font-size: 1.75rem; letter-spacing: -.02em; }
+.slide { max-width: 26rem; }
+.slide input { display: block; width: 100%; height: 48px; margin: 0; accent-color: var(--sheet-ink); cursor: ew-resize; }
+.set { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: .75rem 1.25rem; }
+.sample[data-tone=dark] .set [aria-pressed=true] { border-color: var(--sheet-ink); }
+.papers { display: flex; gap: .5rem; }
+.papers button { width: 46px; height: 46px; padding: 0; border: 2px solid var(--sheet-ink); border-radius: var(--radius-s); }
+.papers button[aria-pressed=true] { box-shadow: inset 0 0 0 4px var(--sheet-ground), inset 0 0 0 7px var(--sheet-ink); }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 2rem; }
+.foot > div { display: flex; flex-wrap: wrap; gap: .625rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .stage [data-grow] { transform-box: fill-box; transform-origin: 50% 100%; }
+  .stage:not([data-seen]) [data-grow] { opacity: 0; }
+  .stage[data-seen] [data-grow] { animation: grow 620ms var(--ease) backwards; }
+  @keyframes grow { from { opacity: 0; transform: scale(.3) rotate(-7deg); } }
+}
+@media (max-width: 900px) {
+  .sample { min-height: 0; }
+  .stage { height: 100vw; max-height: 72svh; min-height: 19rem; }
+  .desk { grid-template-columns: minmax(0, 1fr); }
+  .slide { max-width: none; }
+  .set { justify-content: start; }
+}
+@media (scripting: none) { .stage [data-grow] { opacity: 1 !important; } }
