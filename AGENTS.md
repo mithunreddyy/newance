@@ -8,24 +8,25 @@ Next.js App Router, React, strict TypeScript, CSS Modules. No UI library, icon s
 ```
 src/app/                    pages, globals.css (tokens and shared classes)
 src/app/services/           six rooms, one screen for each service (built by src/stage/Rooms.tsx, also used on the home page)
-src/app/services/[slug]/    one page for all twelve services
+src/app/services/[slug]/    one page for all twelve services. Artwork.tsx picks the study, logic.ts holds the rules
 src/app/OneLine.tsx         draw one line on the home page, and it becomes six pieces
+src/app/lamp/               the lamp near the end of the home page. light.ts holds the cutting and the shadows
+src/app/work/               the wall of slats (Slats.tsx), then six projects. Each has a page of its own
+src/app/contact/            one page to write to us. The visitor’s words line up as they answer
 src/stage/                  the 3D stage: forms (the pictures, painted on boards), engine (WebGL), Stage, Scene and Big, Walk (see it from the side)
-src/components/             Header, Chrome (footer), cards and Mark (logo), Price, DemoFrame, useStay (keeps keyboard focus)
+src/components/             Header, Chrome (footer), cards and Mark (logo), Price, useStay (keeps keyboard focus)
 src/app/studio/             the Studio page: six screens, each a thing made of letters
 src/app/about/              the About page: one long table with one job on it, start to finish
 src/app/start/              the brief, on three sheets
 src/app/your-page/          bring a picture of your page, mark it, and it stands on the stage
-src/scenes/                 working samples for every service except automations, and Room, the coloured room new samples stand in
-src/scenes/Moment.tsx       the frame for a full-screen thing to play with: Pull, Slit, Wheels and Ripple
-src/demos/letters.ts        our font’s letters as outlines, for the moments
+src/scenes/Moment.tsx       the frame for a full-screen thing to play with, used by Ripple
+src/scenes/canvas.ts        springs, frames and drawing shared by the Studio screens
+src/demos/letters.ts        our font’s letters as outlines, for the Studio screens
 src/data/services.ts        services, prices, copy
 src/data/site.ts            the site's address and link previews
-src/demos/<sample>/         logic.ts and logic.test.ts, plus Demo.tsx and Demo.module.css for workflow-automation
-src/demos/index.ts          connects a sample to the services that show it
 ```
 
-`src/demos/workflow-automation/` is the reference. Match its structure, size and finish.
+`Dispatch.tsx`, `logic.ts` and `logic.test.ts` in `src/app/services/[slug]/` are the reference for a working study. Match their structure, size and finish.
 
 Next.js may be newer than your training. Its docs are in `node_modules/next/dist/docs/`.
 
@@ -34,7 +35,7 @@ Next.js may be newer than your training. Its docs are in `node_modules/next/dist
 2. Results are computed from input the visitor can change. Never play back a fixed script.
 3. `logic.ts` is pure, has no imports, and keeps every item: what it can't handle is shown, never dropped.
 4. `logic.test.ts` covers the normal case, the odd case and empty input. It uses `node:test` and imports `./logic.ts` with the extension.
-5. Interactive samples are client components with a default export. Use `DemoFrame` for workflow automation, `Room` for new service samples and `Moment` for full-screen interactions in `src/scenes/`. Say plainly what is simulated. If no AI model runs, say so.
+5. Interactive studies are client components. A service’s study goes in `src/app/services/[slug]/`. Use `Moment` for a full-screen interaction. Say plainly what is simulated. If no AI model runs, say so.
 6. Every choice can be undone, and the sample can be restored.
 7. Same first render on server and client: no `Date.now()`, `Math.random()` or `window` while rendering.
 
@@ -50,7 +51,7 @@ Next.js may be newer than your training. Its docs are in `node_modules/next/dist
 - Leave a control that does nothing, or say a message was sent when it wasn't.
 - Use badges, icons as decoration, stat rows, logo walls, fake terminals, or a coloured bar down one side of a box.
 - Add text where a picture would do. Colour follows `DESIGN.md`: each form owns its ground.
-- Edit a shared file (`globals.css`, `components/`, `services.ts`, `demos/index.ts`) unless the task asks for it. Say what you need instead.
+- Edit a shared file (`globals.css`, `components/`, `services.ts`) unless the task asks for it. Say what you need instead.
 
 ## Accessibility
 Real buttons, links, labels and table headers. Everything works by keyboard with visible focus. Results that change are in `role="status"`. Colour is never the only signal. Text contrast is 4.5:1 or better.

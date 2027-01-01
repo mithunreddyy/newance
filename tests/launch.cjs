@@ -33,6 +33,10 @@ const baseURL = 'http://127.0.0.1:3381';
           await page.getByText('Review enquiry').click();
           assert.equal(sends,0);
           await page.keyboard.press('Escape');
+          await page.locator('main textarea').first().fill('A shop for lamps');
+          await page.getByText('Write an enquiry').click();
+          assert.match(await page.locator('dialog textarea').inputValue(), /What is it\?\nA shop for lamps/);
+          await page.keyboard.press('Escape');
         }
       }
       await page.getByText('Review for email').click();

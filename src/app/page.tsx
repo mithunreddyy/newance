@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Walk } from '@/stage/Walk';
 import { Rooms } from '@/stage/Rooms';
 import { Big, Scene } from '@/stage/Scene';
+import { Lamp } from './lamp/Lamp';
 import { OneLine } from './OneLine';
 import css from './page.module.css';
 
@@ -26,6 +27,7 @@ export default function Home() {
       <Fan />
       <OneLine />
       <Rooms short />
+      <Lamp />
       <Scene form="turn">
         <Big lines={['The difference', 'is in the', 'details.']} />
         <p>Write down what you’re picturing.</p>

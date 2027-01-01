@@ -1,0 +1,46 @@
+.fan { position: relative; z-index: 1; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 1rem; min-height: 100svh; padding: var(--bar) var(--gutter) 2rem; background: var(--sage); overflow: clip; }
+.say { pointer-events: none; }
+.say, .foot { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem 2.5rem; }
+.say h1 { font-size: clamp(3.25rem, 7.5vw, 8rem); }
+.say p { max-width: 22em; font-size: 1.125rem; line-height: 1.35; }
+/* The tallest strips rise between the heading and its line. */
+.deck { --step: 15; margin-top: -5rem; container-type: size; min-height: max(24rem, 46svh); cursor: grab; touch-action: pan-y; user-select: none; }
+.deck:active { cursor: grabbing; }
+.deck > div { --u: min(96cqh, 52cqw); position: relative; height: 100%; }
+/* Every strip turns on the same pin, 7% up from its foot. */
+.deck button {
+  position: absolute; left: 50%; bottom: 0;
+  width: calc(var(--u) * .126); height: calc(var(--u) * (.52 + .48 * var(--long))); margin-left: calc(var(--u) * -.063); padding: 0;
+  display: flex; flex-direction: column; align-items: center; gap: .75rem;
+  border: 0; border-radius: var(--radius-s); background: var(--paper); color: var(--type, var(--ink));
+  box-shadow: -3px 2px 10px #18211d33; cursor: pointer;
+  transform-origin: 50% calc(100% - var(--u) * .07);
+  transform: rotate(calc((var(--turn) * var(--step) + var(--part) * 2.5) * 1deg));
+}
+.deck button:nth-of-type(7n + 1) { --paper: var(--pine); --type: var(--bone); }
+.deck button:nth-of-type(7n + 2) { --paper: var(--sheet); }
+.deck button:nth-of-type(7n + 3) { --paper: var(--honey); }
+.deck button:nth-of-type(7n + 4) { --paper: var(--ink); --type: var(--bone); }
+.deck button:nth-of-type(7n + 5) { --paper: var(--fern); }
+.deck button:nth-of-type(7n + 6) { --paper: var(--bone); }
+.deck button:nth-of-type(7n) { --paper: var(--tan); }
+.deck button[aria-pressed=true] { --paper: var(--flame); --type: var(--ink); transform: rotate(calc(var(--turn) * var(--step) * 1deg)) translateY(calc(var(--u) * -.035)); }
+.deck button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.deck b { margin-top: .9rem; font-size: clamp(.75rem, calc(var(--u) * .042), 1.6rem); font-weight: 600; letter-spacing: -.03em; line-height: 1; }
+.deck span { writing-mode: vertical-rl; font-size: clamp(.8rem, calc(var(--u) * .03), 1.2rem); font-weight: 600; line-height: 1; white-space: nowrap; }
+.deck button:nth-of-type(n + 7) span { rotate: 180deg; }
+.deck i { position: absolute; left: 50%; bottom: calc(var(--u) * .04); z-index: 30; width: calc(var(--u) * .06); height: calc(var(--u) * .06); margin-left: calc(var(--u) * -.03); border-radius: 50%; corner-shape: round; background: var(--bone); box-shadow: inset 0 0 0 3px var(--moss), 0 2px 4px #18211d66; pointer-events: none; }
+.foot > div { min-height: 7.5rem; align-content: end; display: grid; gap: .4rem; }
+.foot h2 { font-size: clamp(1.75rem, 3.2vw, 3rem); }
+.foot .price { font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) { .deck button { transition: transform 420ms var(--ease), background-color 150ms, color 150ms; } }
+@media (max-width: 800px) {
+  .fan { min-height: 0; gap: .75rem; padding-bottom: 1.75rem; }
+  .deck { --step: 14; margin-top: 0; min-height: 0; height: 68vw; }
+  .deck > div { --u: min(100cqh, 66cqw); }
+  .deck span { display: none; }
+  .deck b { margin-top: .5rem; letter-spacing: -.05em; }
+  .foot > div { min-height: 10rem; align-content: start; }
+}
+@media (max-height: 640px) { .deck { margin-top: 0; } }
+@media (forced-colors: active) { .deck button { border: 1px solid; } .deck button[aria-pressed=true] { border-width: 4px; } }

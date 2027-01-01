@@ -1,5 +1,0 @@
-.box { position: absolute; inset: 0; }
-.box canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hit { position: absolute; padding: 0; border: 0; border-radius: 50%; corner-shape: round; background: none; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-.hit[data-held] { cursor: grabbing; }
-.hit:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }

@@ -1,7 +1,0 @@
-.box, .hit { position: absolute; inset: 0; }
-.box canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hit { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-.hit[data-held] { cursor: grabbing; }
-/* Only for the keyboard. The mouse and fingers use the sheet under it. */
-.one { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; pointer-events: none; }
-.one:focus-visible { outline: 3px solid var(--bone); outline-offset: 2px; }

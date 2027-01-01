@@ -32,12 +32,12 @@ Check /robots.txt, /sitemap.xml and /llms.txt on the production origin. The serv
 ## Studio and measurement
 
 - Optional public text settings are `STUDIO_BIO`, `STUDIO_LOCATION` (include time zone), `STUDIO_LINKS` (space-separated HTTPS profile URLs), `WORKING_TERMS` and `PRIVACY_NOTICE`. The last two append approved text to the factual site notes.
-- `NEXT_PUBLIC_METRICS=1` enables studio_event entries in host logs. Filter by event name for totals. Browser events are approximate. Demo completion counts the final decision in payout matching. Browser errors record only a count. Host access logs may retain request metadata. Configure alerts and retention at the host.
+- `NEXT_PUBLIC_METRICS=1` enables studio_event entries in host logs. Filter by event name for totals. Browser events are approximate. Browser errors record only a count. Host access logs may retain request metadata. Configure alerts and retention at the host.
 - Add approved projects in src/data/work.ts with public preview images. The initial entries are independent studio studies.
 
 ## Local checks
 
-Run npm test, npm run typecheck and npm run build. Run `node tests/browser.cjs` and `node tests/studio.cjs` with Playwright on NODE_PATH against the default production build. For tests/launch.cjs use the following dummy settings in a separate shell without real credentials. The browser test intercepts submissions.
+Run npm test, npm run typecheck and npm run build. Run `node tests/browser.cjs`, `node tests/studio.cjs` and `node tests/originals.cjs` with Playwright on NODE_PATH against the default production build. For tests/launch.cjs use the following dummy settings in a separate shell without real credentials. The browser test intercepts submissions.
 
 ```sh
 export SITE_URL=https://studio.example NEXT_PUBLIC_BOOKING_URL=https://calendar.example/newance

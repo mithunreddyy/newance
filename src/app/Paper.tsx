@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import css from './paper.module.css';
 
-export function Paper({ title, edition, children }: { title?: string; edition?: 'work' | 'journal' | 'questions' | 'contact' | 'story'; children: ReactNode }) {
+export function Paper({ title, edition, children }: { title?: string; edition?: 'work' | 'journal' | 'questions' | 'story'; children: ReactNode }) {
   return <div className={edition ? css.paper + ' ' + css[edition] : css.paper} data-form="wall-clay" data-first={title ? '' : undefined} data-solid>
     {title && <h1>{title}</h1>}
     <div className={css.notes + ' reading'}>{children}</div>

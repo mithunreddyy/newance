@@ -36,6 +36,7 @@ const baseURL = process.env.BASE_URL || 'http://127.0.0.1:3381';
       await page.waitForURL('**/services*');
       const tabs = page.getByRole('navigation', { name: 'Kinds of work' }).getByRole('link');
       assert.equal(await tabs.count(), 6);
+      await page.locator('#brand-identity').evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
       for (const index of [1, 2, 3, 4, 5, 0]) {
         await press(tabs.nth(index));
         await tabs.nth(index).and(page.locator('[aria-current]')).waitFor();
