@@ -1,73 +1,60 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { figtree, young } from '../fonts';
 import { money, useUndo } from '../kit';
+import { Back, Count, Find, Pair, Phone, Web, useSay, type Look } from '../pair/Pair';
+import ui from '../pair/pair.module.css';
 import { Head } from './Dahlia';
-import { choose, days, fewest, field, free, missing, put, total, type Bag, type Form2, type Flower } from './logic';
+import { choose, days, field, flower, lacks, missing, move, nearest, orders, put, stages, stems, swap, total, type Bag, type Flower, type Form2 } from './logic';
 import css from './app.module.css';
 
-const blank: Form2 = { name: '', street: '', zip: '', day: '', note: '' };
-const forms = { dinner: 'Dinner plate', ball: 'Ball', cactus: 'Cactus', single: 'Single', pompon: 'Pompon' };
+const look: Look = { bg: '#ebe7dd', side: '#cfc2ae', words: '#18211d', on: '#18211d', onWords: '#f3f1ea', main: '#21392f', pocket: '#f1ede4', face: 'var(--young)', weight: 400 };
+const blank: Form2 = { name: '', street: '', zip: '', day: 'Thursday', note: '' };
+const Bloom = ({ f, s }: { f: Flower; s: number }) => <svg viewBox="-62 -62 124 124" width={s} height={s} aria-hidden="true"><Head f={f} R={48} /></svg>;
 
-function Plant({ f, n }: { f: Flower; n: number }) {
+/** A bunch in its paper, flowers packed from the middle out. */
+function Bunch({ bag }: { bag: Bag }) {
+  const all = Object.entries(bag).flatMap(([k, c]) => Array.from({ length: Math.min(c, 7) }, (_, i) => ({ f: flower(k), h: (i * 37 + k.length * 53) % 97 }))).sort((a, z) => a.h - z.h).slice(0, 16), at = (i: number) => [22 * Math.sqrt(i) * Math.cos(i * 2.4), 17 * Math.sqrt(i) * Math.sin(i * 2.4) - 25].map(Math.round);
+  return <svg viewBox="-130 -125 260 270" className={css.bunch} aria-hidden="true">{all.map((_, i) => <path key={i} d={`M${at(i).join(' ')}Q0 40 ${Math.round(-Math.cos(i * 2.4) * 20)} 140`} stroke="#4b6a3c" strokeWidth="3.5" fill="none" />)}{all.length > 0 && <><path d="M-50 42L50 42 30 140H-30Z" fill="#cbb894" /><path d="M-36 76Q0 88 36 76" stroke="#21392f" strokeWidth="6" fill="none" /></>}{all.map(({ f }, i) => <g key={i} transform={`translate(${at(i).join(' ')})`}><Head f={f} R={31 * Math.sqrt(f.size)} /></g>).reverse()}</svg>;
+}
+/** One plant in the row, drawn to its real height. */
+function Plant({ f, n, out }: { f: Flower; n: number; out: boolean }) {
   const top = 470 - f.tall * 8.2, R = 62 * f.size;
-  return <svg viewBox="-90 0 180 480" aria-hidden="true" data-none={!f.left || undefined}>
-    <path d={`M0 480C-6 ${top + 190} 8 ${top + 110} 0 ${top}`} stroke="#4b6a3c" strokeWidth="5" fill="none" />
-    {[.3, .55, .76].map((t, i) => <g key={t} transform={`translate(0 ${top + (480 - top) * t}) scale(${i % 2 ? -1 : 1} 1) rotate(${-24 + i * 9})`}><path d="M0 0C18-26 50-30 76-14C54 4 22 10 0 0Z" fill={f.id === 'bishop' ? '#33292b' : i % 2 ? '#5d7f49' : '#4b6a3c'} /><path d="M4-1Q40-10 72-14" stroke="#fff3" fill="none" /></g>)}
-    {f.left ? <g transform={`translate(0 ${top})`}><Head f={f} R={R} /></g> : <g transform={`translate(0 ${top})`}><path d="M0 0L44-22" stroke="#21251f" strokeWidth="1.5" /><path className={css.out} d="M34-52h56v32H34l-10-16Z" /><text x="62" y="-30" fontSize="17" fontWeight="650" textAnchor="middle" fill="#21251f">Friday</text></g>}
-    {n > 0 && <g transform={`translate(${Math.min(58, R * .8)} ${top - R * .7})`}><circle r="19" fill="#21251f" /><text textAnchor="middle" y="7" fontSize="20" fontWeight="600" fill="#fff">{n}</text></g>}
-  </svg>;
+  return <svg viewBox="-60 0 120 480" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d={`M0 480C-6 ${top + 190} 8 ${top + 110} 0 ${top}`} stroke="#4b6a3c" strokeWidth="5" fill="none" />{[.3, .55, .76].map((t, i) => <path key={t} transform={`translate(0 ${top + (480 - top) * t}) scale(${i % 2 ? -1 : 1} 1) rotate(${-24 + i * 9})`} d="M0 0C18-26 50-30 76-14C54 4 22 10 0 0Z" fill={f.id === 'bishop' ? '#33292b' : i % 2 ? '#5d7f49' : '#4b6a3c'} />)}
+    <g transform={`translate(0 ${top})`}>{out ? <><path d="M0 0L44-22" stroke="#21251f" strokeWidth="1.5" /><path d="M34-52h56v32H34l-10-16Z" fill="#fdfcf6" /><text x="62" y="-30" fontSize="17" fontWeight="650" textAnchor="middle">Friday</text></> : <Head f={f} R={R} />}</g>{n > 0 && <g transform={`translate(${Math.min(58, R * .8)} ${top - R * .7})`}><circle r="21" fill="#18211d" /><text textAnchor="middle" y="8" fontSize="23" fontWeight="650" fill="#fff">{n}</text></g>}</svg>;
 }
 
 export default function DahliaRow() {
-  const bag = useUndo<Bag>({ jowey: 3, cafe: 1 }), [on, look] = useState('cafe'), [view, go] = useState<'field' | 'bag' | 'done'>('field'), [form, fill] = useState(blank), [tried, tryIt] = useState(false), [seed, turn] = useState(0), row = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null), moved = useRef(false);
-  const t = total(bag.now), f = field.find((x) => x.id === on)!, n = bag.now[on] ?? 0, gaps = tried ? missing(form) : {};
-  useEffect(() => { if (moved.current) { title.current?.focus({ preventScroll: true }); title.current?.closest('[data-top]')?.scrollTo(0, 0); } }, [view]);
-  const open = (v: typeof view) => { moved.current = true; go(v); };
-  const order = (e: React.FormEvent) => { e.preventDefault(); tryIt(true); const g = missing(form), first = Object.keys(g)[0]; if (first) document.getElementById('dr-' + first)?.focus(); else if (!t.short) open('done'); };
-  const text = (k: 'name' | 'street' | 'zip', label: string, more: object) => <label className={css.field}>{label}<input id={'dr-' + k} value={form[k]} onChange={(e) => fill({ ...form, [k]: e.target.value })} aria-invalid={!!gaps[k]} aria-describedby={gaps[k] && 'dr-e-' + k} {...more} />{gaps[k] && <em id={'dr-e-' + k}>{gaps[k]}</em>}</label>;
+  const s = useUndo({ orders, left: Object.fromEntries(field.map((f) => [f.id, f.left])) as Bag, bag: { cafe: 3, kafka: 4 } as Bag }), { orders: all, left, bag } = s.now;
+  const [tab, go] = useState<'orders' | 'site' | 'field' | 'van'>('orders'), [on, open] = useState(206), [q, seek] = useState(''), [pocket, pgo] = useState<'shop' | 'bag' | 'order'>('shop'), [fl, look4] = useState<string | null>(null), [sending, send] = useState(false), [form, fill] = useState(blank), [tried, tryIt] = useState(false), [mine, got] = useState<number | null>(null), [seed, turn] = useState(0), [spot, point] = useState('cafe'), [said, say] = useSay();
+  const o = all.find((x) => x.no === on) ?? all[0], out = lacks(o, left), my = all.find((x) => x.no === mine), f = fl ? flower(fl) : null, t = total(bag), gaps = tried ? missing(form) : {}, found = field.filter((x) => x.name.toLowerCase().includes(q.trim().toLowerCase())), odd = all.filter((x) => lacks(x, left).length).length, who = o.who.split(' ')[0];
+  const add = (id: string, by: number) => s.set((w) => ({ ...w, bag: put(w.bag, id, by, w.left) })), grow = (id: string, by: number) => s.set((w) => ({ ...w, left: { ...w.left, [id]: Math.max(0, w.left[id] + by) } }));
+  const pick = (id: string) => <Count n={bag[id] ?? 0} name={flower(id).name} full={(bag[id] ?? 0) >= left[id]} less={() => add(id, -1)} more={() => add(id, 1)} />;
+  const ten = () => { const b = choose(seed); if (Object.entries(b).every(([id, n]) => left[id] >= n)) s.set((w) => ({ ...w, bag: b })); turn(seed + 1); };
+  const order = (e: React.FormEvent) => {
+    e.preventDefault(); tryIt(true); const bad = Object.keys(missing(form))[0]; if (bad) { document.getElementById('dr-' + bad)?.focus(); return; }
+    const no = Math.max(...all.map((x) => x.no)) + 1; s.set((w) => ({ ...w, bag: {}, orders: [{ no, who: form.name.trim(), where: form.street.trim(), bag: w.bag, stage: 0, card: form.note.trim() || undefined }, ...w.orders] })); got(no); tryIt(false); send(false); pgo('order'); open(no); go('orders'); say(`Order ${no} just came in from a phone.`);
+  };
+  const text = (k: 'name' | 'street' | 'zip' | 'note', label: string, more: object = {}) => <label>{label}<input id={'dr-' + k} value={form[k]} maxLength={40} onChange={(e) => fill({ ...form, [k]: e.target.value })} aria-invalid={!!gaps[k]} aria-describedby={gaps[k] && 'dr-e-' + k} {...more} />{gaps[k] && <em id={'dr-e-' + k}>{gaps[k]}</em>}</label>;
 
-  return <div className={`${css.app} ${figtree.className} ${young.variable}`} data-top>
-    <header>
-      <button type="button" className={css.logo} onClick={() => open('field')}>Dahlia Row</button>
-      <p>Cut on Tuesdays, Thursdays and Saturdays</p>
-      <button type="button" className={css.bag} onClick={() => open('bag')} aria-label={`Your bunch, ${t.stems} stems, ${money(t.all)}`}>{t.stems ? <>{t.stems} stems <b>{money(t.all)}</b></> : 'Nothing picked'}</button>
-    </header>
-
-    {view === 'field' && <>
-      <div className={css.top}>
-        <h3 ref={title} tabIndex={-1}>This is the whole row.<br />Pick what you like.</h3>
-        <div><p>Nine kinds are standing this morning, drawn to height. Ten stems make a bunch.</p><button type="button" className={css.link} onClick={() => { bag.set(choose(seed)); turn(seed + 1); }}>Pick ten for me</button></div>
-      </div>
-      <div className={css.row} ref={row} role="group" aria-label="The flowers">
-        {field.map((x) => <button key={x.id} type="button" aria-pressed={x.id === on} onClick={() => look(x.id)} aria-label={`${x.name}, ${x.tall} inches, ${money(x.price)} a stem, ${x.left ? x.left + ' standing' : 'cut out'}`}><Plant f={x} n={bag.now[x.id] ?? 0} /><span>{x.name}</span></button>)}
-      </div>
-      <div className={css.pick} role="group" aria-label={f.name}>
-        <div><h4>{f.name}</h4><p>{f.note}</p></div>
-        <dl><div><dt>Form</dt><dd>{forms[f.form]}</dd></div><div><dt>Stem</dt><dd>{f.tall} in</dd></div><div><dt>Standing</dt><dd>{f.left - n || 'None'}</dd></div><div><dt>Each</dt><dd>{money(f.price)}</dd></div></dl>
-        <div className={css.count}><button type="button" aria-label={`One ${f.name} fewer`} disabled={!n} onClick={() => bag.set((b) => put(b, on, -1))}>−</button><output>{n}</output><button type="button" aria-label={`One more ${f.name}`} disabled={n >= f.left} onClick={() => bag.set((b) => put(b, on, 1))}>+</button></div>
-        <div className={css.go}><p role="status">{t.short ? `${t.short} more to make a bunch.` : `A bunch of ${t.stems}, for ${money(t.flowers)}.`}</p>{bag.can && <button type="button" className={css.link} onClick={bag.undo}>Undo</button>}<button type="button" className={css.main} disabled={!!t.short} onClick={() => open('bag')}>Send this bunch</button></div>
-      </div>
-    </>}
-
-    {view === 'bag' && <form className={css.till} onSubmit={order} noValidate>
-      <div className={css.bunch}>
-        <h3 ref={title} tabIndex={-1}>{t.stems ? 'Your bunch' : 'Nothing picked yet'}</h3>
-        <svg viewBox="-150 -140 300 250" aria-hidden="true">{t.lines.flatMap((l) => Array.from({ length: Math.min(l.n, 8) }, (_, i) => l.flower.id + i)).slice(0, 19).map((k, i) => { const a = i * 2.39996, q = 27 * Math.sqrt(i); return [q, a, field.find((x) => k.startsWith(x.id))!] as const; }).sort((a, b) => b[0] - a[0]).map(([q, a, x], i) => <g key={i} transform={`translate(${(q * Math.cos(a)).toFixed(1)} ${(q * Math.sin(a) * .8 - 10).toFixed(1)})`}><Head f={x} R={30 * x.size} /></g>)}</svg>
-        <ul>{t.lines.map((l) => <li key={l.flower.id}><span>{l.flower.name}</span><span className={css.count}><button type="button" aria-label={`One ${l.flower.name} fewer`} onClick={() => bag.set((b) => put(b, l.flower.id, -1))}>−</button><output>{l.n}</output><button type="button" aria-label={`One more ${l.flower.name}`} disabled={l.n >= l.flower.left} onClick={() => bag.set((b) => put(b, l.flower.id, 1))}>+</button></span><b>{money(l.cost)}</b></li>)}</ul>
-        {t.stems > 0 && <p className={css.sum}><span>The van{t.van ? `, free over ${money(free)}` : ''}</span><b>{t.van ? money(t.van) : 'Free'}</b></p>}
-        <p className={css.sum}><span>Total</span><b>{money(t.all)}</b></p>
-      </div>
-      <div className={css.where}>
-        <h3>Where to?</h3>
-        {text('name', 'Who they’re for', { autoComplete: 'off' })}{text('street', 'Street', { autoComplete: 'off' })}{text('zip', 'Zip code', { inputMode: 'numeric', maxLength: 5, autoComplete: 'off' })}
-        <fieldset aria-describedby={gaps.day && 'dr-e-day'}><legend>Which cutting day?</legend>{days.map((d, i) => <label key={d}><input id={i ? undefined : 'dr-day'} type="radio" name="dr-day" checked={form.day === d} onChange={() => fill({ ...form, day: d })} />{d}</label>)}{gaps.day && <em id="dr-e-day">{gaps.day}</em>}</fieldset>
-        <label className={css.field}>A card, if you want one<textarea rows={2} maxLength={120} value={form.note} onChange={(e) => fill({ ...form, note: e.target.value })} /><small>{120 - form.note.length} letters left</small></label>
-        <div className={css.end}><button type="button" className={css.link} onClick={() => open('field')}>Back to the row</button><button className={css.main} disabled={!!t.short}>{t.short ? `Pick ${t.short} more first` : `Order for ${money(t.all)}`}</button></div>
-        <p role="status" className={css.soft}>{Object.keys(gaps).length ? `${Object.keys(gaps).length} ${Object.keys(gaps).length > 1 ? 'things are' : 'thing is'} missing.` : 'This is a sample shop. No order or payment is taken.'}</p>
-      </div>
-    </form>}
-
-    {view === 'done' && <div className={css.done}><h3 ref={title} tabIndex={-1}>{t.stems} stems for {form.name.trim()}, cut on {form.day}.</h3><p>They’d go to {form.street.trim()}, {form.zip.trim()}.{form.note.trim() && ` The card says “${form.note.trim()}”`}</p><p>In the real shop this order would now be with the farm. Here, nothing was sent or charged.</p><button type="button" className={css.main} onClick={() => { bag.set({}); fill(blank); tryIt(false); open('field'); }}>Pick another bunch</button></div>}
-  </div>;
+  return <Pair look={look} font={`${figtree.className} ${young.variable}`} said={said}
+    web={<Web who={['Greta', 'The farm']} undo={s} at={tab} go={go} logo={<><Bloom f={flower('world')} s={38} /><b className={css.name}>Dahlia Row</b></>} title={{ orders: 'Thursday’s orders', site: 'The website', field: 'The field', van: 'The van' }[tab]}
+      tabs={[['orders', 'Orders', 'list', odd], ['site', 'The website', 'page'], ['field', 'The field', 'flower'], ['van', 'The van', 'van']]}
+      tools={tab === 'field' ? <Find q={q} set={seek} label="Find a flower" /> : tab === 'site' ? <p>What a customer sees</p> : <p>{all.reduce((a, x) => a + stems(x.bag), 0)} stems, {money(all.reduce((a, x) => a + total(x.bag).flowers, 0))}</p>}>
+      {tab === 'orders' && <div className={ui.split}><div>{stages.map((z, i) => { const l = all.filter((x) => x.stage === i); return l.length > 0 && <section key={z}><h4 className={ui.sub}>{z}<span>{l.length}</span></h4>{l.map((x) => <button key={x.no} type="button" className={`${ui.line} ${css.order}`} aria-pressed={o.no === x.no} onClick={() => open(x.no)}><span>{Object.keys(x.bag).slice(0, 3).map((k) => <Bloom key={k} f={flower(k)} s={44} />)}</span><span><b>{x.who}</b>{stems(x.bag)} stems</span>{lacks(x, left).length ? <em data-hot="">Cut out</em> : <em>{money(total(x.bag).flowers)}</em>}</button>)}</section>; })}</div>
+        <div className={ui.side}><Bunch bag={o.bag} /><p>Order {o.no}. {stages[o.stage]}</p><h4>{o.who}</h4><p>{o.where}</p>{o.card && <p className={css.card}>“{o.card}”</p>}<div className={ui.rows}>{Object.entries(o.bag).map(([k, c]) => <p key={k}><span>{c} {flower(k).name}</span><b>{money(c * flower(k).price)}</b></p>)}</div>
+          {out.map((k) => { const to = nearest(o, k, left); return <div key={k} className={ui.hot}><b>{left[k] ? `Only ${left[k]} ${flower(k).name} left.` : `No ${flower(k).name} until Friday.`}</b>{to ? <button type="button" className={ui.b} onClick={() => { s.set((w) => ({ ...w, orders: w.orders.map((x) => (x.no === o.no ? swap(x, k, to) : x)) })); say(`${o.bag[k]} ${flower(to).name} in its place.`); }}>Use {flower(to).name}</button> : <p>Nothing else is standing in that number. Ring {who}.</p>}</div>; })}
+          {o.stage < 3 && !out.length && <button type="button" className={ui.b} onClick={() => { s.set((w) => ({ ...w, ...move(w.orders, w.left, o.no) })); say(`${who}’s phone says “${stages[o.stage + 1].toLowerCase()}”.`); }}>{['It’s cut', 'It’s on the van', 'It’s delivered'][o.stage]}</button>}</div></div>}
+      {tab === 'site' && <div className={css.site}><header><b>Dahlia Row</b><span>{t.stems ? `${t.stems} stems, ${money(t.flowers)}` : 'Nothing picked'}</span></header><h4>This is the whole row. Pick what you like.</h4><div className={css.row} role="group" aria-label="The flowers">{field.map((x) => <button key={x.id} type="button" aria-pressed={x.id === spot} aria-label={`${x.name}, ${x.tall} inches, ${left[x.id] ? left[x.id] + ' standing' : 'cut out'}`} onClick={() => point(x.id)}><Plant f={x} n={bag[x.id] ?? 0} out={!left[x.id]} /><span>{x.name}</span></button>)}</div><footer><div><b>{flower(spot).name}</b><p>{flower(spot).note}</p></div><b>{money(flower(spot).price)}</b>{pick(spot)}</footer></div>}
+      {tab === 'field' && <div className={css.beds}>{found.map((x) => <div key={x.id} data-out={!left[x.id] || undefined}><Bloom f={x} s={104} /><b>{x.name}</b><p>{left[x.id] ? money(x.price) + ' a stem' : 'Cut out'}</p><Count n={left[x.id]} name={x.name + ' standing'} less={() => grow(x.id, -1)} more={() => grow(x.id, 1)} /></div>)}{!found.length && <p>Nothing called “{q.trim()}” in the field.</p>}</div>}
+      {tab === 'van' && <table className={ui.table}><thead><tr><th>Stop</th><th>Who</th><th>Where</th><th>Stems</th><th>Now</th></tr></thead><tbody>{all.map((x, i) => <tr key={x.no}><td>{i + 1}</td><td><button type="button" onClick={() => { open(x.no); go('orders'); }}>{x.who}</button></td><td>{x.where}</td><td>{stems(x.bag)}</td><td>{stages[x.stage]}</td></tr>)}</tbody></table>}
+    </Web>}
+    phone={<Phone at={pocket} go={(z) => { pgo(z); look4(null); send(false); }} screen={pocket + fl + sending} tabs={[['shop', 'The row', 'flower'], ['bag', 'My bunch', 'bag', t.stems], ['order', 'Order', 'van']]}
+      bar={pocket === 'bag' && t.stems > 0 && !sending ? <button type="button" className={ui.b} disabled={!!t.short} onClick={() => send(true)}>{t.short ? `${t.short} more to make a bunch` : `Send it for ${money(t.all)}`}</button> : f && pocket === 'shop' ? <div className={css.buy}><b>{money(f.price)}</b>{pick(f.id)}</div> : null}>
+      {pocket === 'shop' && !f && <><p>Cut this morning</p><h3>Pick your own</h3><div className={css.grid}>{field.map((x) => <button key={x.id} type="button" disabled={!left[x.id]} onClick={() => look4(x.id)}><Bloom f={x} s={112} /><b>{x.name}</b><span>{left[x.id] ? money(x.price) : 'Back on Friday'}</span>{!!bag[x.id] && <i>{bag[x.id]}</i>}</button>)}</div><button type="button" className={`${ui.b} ${ui.ghost}`} onClick={() => { ten(); pgo('bag'); }}>Pick ten for me</button></>}
+      {pocket === 'shop' && f && <><Back to="The row" go={() => look4(null)} /><div className={css.hero}><Bloom f={f} s={290} /></div><h3>{f.name}</h3><p>{f.note}</p><div className={ui.rows}><p><span>Stem</span><b>{f.tall} inches</b></p><p><span>Standing</span><b>{left[f.id]}</b></p></div></>}
+      {pocket === 'bag' && (sending && t.stems ? <form className={css.form} onSubmit={order} noValidate><Back to="My bunch" go={() => send(false)} /><h3>Where to?</h3>{text('name', 'Who they’re for', { autoComplete: 'off' })}{text('street', 'Street', { autoComplete: 'off' })}{text('zip', 'Zip code', { inputMode: 'numeric' })}<fieldset><legend>Day</legend>{days.map((d) => <label key={d} className={ui.check}><input type="radio" name="dr-day" checked={form.day === d} onChange={() => fill({ ...form, day: d })} />{d}</label>)}</fieldset>{text('note', 'A card, if you want one')}<button className={ui.b}>Order for {money(t.all)}</button><p className={ui.small}>This is a sample. Nobody is charged and nothing is sent.</p></form>
+        : <><h3>{t.stems ? 'My bunch' : 'Nothing picked'}</h3>{t.stems ? <><Bunch bag={bag} /><div className={ui.rows}>{Object.keys(bag).map((k) => <div key={k}><span>{flower(k).name}</span>{pick(k)}</div>)}<p><span>The van{t.van ? '' : ', over $60'}</span><b>{t.van ? money(t.van) : 'Free'}</b></p></div></> : <><p>Ten stems make a bunch.</p><button type="button" className={ui.b} onClick={() => pgo('shop')}>See the row</button></>}</>)}
+      {pocket === 'order' && (my ? <><p>Order {my.no}</p><h3>{['We’ll cut it in the morning.', 'It’s in the bucket.', 'It’s on the van.', 'It’s at the door.'][my.stage]}</h3><Bunch bag={my.bag} /><ol className={css.track}>{stages.map((z, i) => <li key={z} data-on={i <= my.stage || undefined}>{z}</li>)}</ol></> : <><h3>No order yet</h3><p>Pick ten stems or more and we’ll cut them on the day.</p><button type="button" className={ui.b} onClick={() => pgo('bag')}>See my bunch</button></>)}
+    </Phone>} />;
 }

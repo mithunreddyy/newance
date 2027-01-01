@@ -24,3 +24,11 @@ export function habit(p: Plant): number | null {
 }
 /** 0 is standing up, 1 is flat on the sill. */
 export const droop = (p: Plant, day: number) => Math.max(0, Math.min(1, -until(p, day) / Math.max(3, p.every) + (until(p, day) <= 0 ? .35 : 0)));
+/** The next few days, and who drinks on each, if everybody is watered when they ask. A plant that is already late drinks first thing. */
+export function ahead(all: Plant[], day: number, days: number): { day: number; who: number[] }[] {
+  const out = Array.from({ length: days }, (_, i) => ({ day: day + i, who: [] as number[] }));
+  for (const p of all) for (let n = Math.max(0, until(p, day)); n < days; n += Math.max(1, p.every)) out[n].who.push(p.id);
+  return out;
+}
+/** What to leave for whoever waters while you are away. Days with nothing to do are left out. */
+export const list = (all: Plant[], from: number, days: number) => ahead(all, from, days).filter((d) => d.who.length).map((d) => ({ day: d.day, who: d.who.map((id) => all.find((p) => p.id === id)!) }));

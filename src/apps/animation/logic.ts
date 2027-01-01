@@ -35,3 +35,10 @@ export const caption = (clips: Clip[], t: number) => {
 };
 const curve: Record<Ease, string> = { Steady: 'linear', 'Soft landing': 'cubic-bezier(.22,1,.36,1)', 'Slow start': 'cubic-bezier(.5,0,.9,.6)' };
 export const timings = (clips: Clip[]) => clips.map((c) => `/* ${c.name} */\n.${c.id} { animation: ${c.id} ${c.long / 10}s ${curve[c.ease]} ${c.from / 10}s both; }`).join('\n\n') + '\n';
+
+export type Note = { id: number; t: number; who: string; says: string; done?: boolean };
+export const notes: Note[] = [{ id: 1, t: 22, who: 'Ines', says: 'Can the fan start a touch sooner?', done: true }, { id: 2, t: 46, who: 'Ines', says: 'I missed the heat going in. Slower?' }];
+export const quick = ['Too fast here', 'Hold on this', 'I don’t follow', 'Love this'];
+/** A note stays at the moment it was left. Empty ones are not kept. */
+export const leave = (all: Note[], t: number, says: string): Note[] => (says.trim() ? [...all, { id: Math.max(0, ...all.map((n) => n.id)) + 1, t: Math.round(Math.max(0, Math.min(end, t))), who: 'Ines', says: says.trim() }].sort((a, b) => a.t - b.t) : all);
+export const settle = (all: Note[], id: number) => all.map((n) => (n.id === id ? { ...n, done: !n.done } : n));

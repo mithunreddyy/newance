@@ -21,6 +21,6 @@ export default async function AppPage({ params }: Props) {
   return <div className={css.page} data-solid>
     <nav aria-label="Back to Newance"><Link href={`/services/${slug}#app`}>Back to Newance</Link><span>{a.try}</span></nav>
     <h1 className="sr">{a.name}, a working app for {a.client}</h1>
-    <div><Load slug={slug} /></div>
+    <div style={{ backgroundColor: a.tint }}><Load slug={slug} /></div>
   </div>;
 }

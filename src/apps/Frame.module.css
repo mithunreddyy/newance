@@ -3,18 +3,16 @@
 .head h2 { font-size: clamp(2.75rem, 6vw, 6.5rem); }
 .head div p { margin-top: .75rem; font-size: 1.1875rem; line-height: 1.35; max-width: 34em; }
 .head b { font-weight: 650; }
-.window { container-type: inline-size; height: min(860px, 92svh); min-height: 640px; margin-inline: auto; background: #fff; border-radius: 10px; corner-shape: round; overflow: hidden; box-shadow: 0 0 0 1px #18211d24, 0 30px 60px -30px #18211d80; }
-.window[data-phone] { width: min(100%, 390px); height: auto; min-height: 0; }
-.window[data-pocket] { background: none; box-shadow: none; overflow: visible; height: auto; }
+.window { --tall: clamp(640px, 88svh, 800px); container-type: inline-size; min-height: 744px; }
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; margin-top: 1.5rem; }
 .foot > div { display: flex; flex-wrap: wrap; gap: .5rem; }
-@media (max-width: 780px) { .frame { padding-inline: 10px; } .head, .foot { padding-inline: 8px; } .window { height: auto; min-height: 0; } .width { display: none; } }
+@media (max-width: 780px) { .frame { padding-inline: 10px; } .head, .foot { padding-inline: 8px; } }
 :global(body):has(.page) > :is(:global(header), :global(footer)) { display: none; }
-.page { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: auto minmax(0, 1fr); background: #fff; color: var(--ink); }
+.page { position: fixed; inset: 0; z-index: 60; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); background: #fff; color: var(--ink); }
 .page > nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 1rem; background: var(--ink); color: var(--bone); font-size: .9375rem; }
 .page > nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration-color: #f3f1ea88; white-space: nowrap; }
 .page > nav span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.page > div { container-type: inline-size; overflow: auto; overscroll-behavior: contain; }
+.page > div { --tall: clamp(640px, calc(100svh - 104px), 860px); container-type: inline-size; overflow: auto; overscroll-behavior: contain; padding: clamp(10px, 2.2vw, 30px); display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; } @media (max-width: 780px) { .page > div { align-content: start; } }
 /* What every app starts from: none of our own headings or soft corners. */
 :where(.window, .page > div) *, :where(.window, .page > div) *::before, :where(.window, .page > div) *::after { corner-shape: round; }
 :where(.window, .page > div) :is(h3, h4, h5, p) { font: inherit; letter-spacing: inherit; max-width: none; text-wrap: wrap; margin: 0; }

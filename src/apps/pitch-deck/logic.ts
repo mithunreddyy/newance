@@ -13,3 +13,14 @@ export type Ask = { raise: number; build: number; test: number };
 /** What is left for people after the first line is built and tested. It can go below zero, and the slide says so. */
 export const split = ({ raise, build, test }: Ask) => ({ build, test, people: raise - build - test, months: Math.max(0, Math.floor((raise - build - test) / 0.06)) });
 export const step = (at: number, by: number, n: number) => Math.max(0, Math.min(n - 1, at + by));
+
+/** What the room asks. Each one opens a slide, and some of them change a number on it. */
+export type Question = { who: string; asks: string; slide: number; size?: number; ask?: Partial<Ask> };
+export const questions: Question[] = [
+  { who: 'Ruth', asks: 'What if you only raise 1.6?', slide: 5, ask: { raise: 1.6 } },
+  { who: 'Dev', asks: 'Does a bigger battery fix it?', slide: 2, size: 400 },
+  { who: 'Ruth', asks: 'What happens when it freezes?', slide: 4 },
+  { who: 'Sam', asks: 'Can you build it for less?', slide: 5, ask: { build: 0.7 } },
+];
+/** The numbers after a question. What it doesn’t mention stays as it was. */
+export const heard = (q: Question, size: number, ask: Ask) => ({ size: q.size ?? size, ask: { ...ask, ...q.ask } });

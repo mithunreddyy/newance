@@ -1,9 +1,9 @@
 import { at, type Clip } from './logic';
 const mix = (a: number[], b: number[], t: number) => `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t))})`;
 /** One frame of the film. Everything in it comes from the time and the clips. */
-export function House({ clips, t }: { clips: Clip[]; t: number }) {
+export function House({ clips, t, className, near }: { clips: Clip[]; t: number; className?: string; near?: boolean }) {
   const on = (id: string) => at(clips.find((c) => c.id === id)!, t), air = on('air'), fan = on('fan') * 2160, pipe = on('pipe'), rad = on('rad'), room = on('room'), n = (v: number) => +v.toFixed(1);
-  return <svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  return <svg viewBox={near ? "270 60 600 500" : "0 0 1200 560"} preserveAspectRatio="xMidYMax slice" aria-hidden="true" className={className}>
     <path d="M0 0H1200V560H0Z" fill="#26352f" /><path d="M0 330C160 250 300 300 460 262S800 190 1200 268V560H0Z" fill="#2e4038" /><path d="M0 400C240 340 420 392 640 366S1000 350 1200 378V560H0Z" fill="#3b5047" />
     {Array.from({ length: 44 }, (_, i) => <circle key={i} cx={n((i * 197 + t * (1.2 + (i % 3) * .5)) % 1200)} cy={n((i * 89 + t * (3 + (i % 4))) % 440)} r={1.6 + (i % 3) * .9} fill="#f3f1ea" opacity={.35 + (i % 3) * .2} />)}
     <path d="M0 452C300 418 700 440 1200 424V560H0Z" fill="#ccd5cf" /><path d="M0 500C340 470 760 492 1200 478V560H0Z" fill="#b7c3bb" />

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { choose, field, missing, put, total } from './logic.ts';
+import { choose, field, lacks, missing, move, nearest, orders, put, stems, swap, total } from './logic.ts';
 
 test('stems add up, and the van is free over sixty dollars', () => {
   const bag = put(put({}, 'jowey', 6), 'bishop', 4);
@@ -20,3 +20,10 @@ test('the form names each thing that is missing', () => {
   assert.match(missing({ name: 'a', street: 'b', zip: '90210', day: 'Tuesday', note: '' }).zip!, /further/);
   assert.deepEqual(missing({ name: 'a', street: 'b', zip: '05401', day: 'Tuesday', note: '' }), {});
 });
+test('an order can’t be cut while a flower is missing, and can once it is swapped', () => {
+  const left = Object.fromEntries(field.map((f) => [f.id, f.left])), tom = orders.find((o) => o.no === 206)!;
+  assert.deepEqual(lacks(tom, left), ['star']); assert.equal(move(orders, left, 206).orders, orders);
+  const to = nearest(tom, 'star', left)!, next = swap(tom, 'star', to); assert.equal(stems(next.bag), stems(tom.bag)); assert.deepEqual(lacks(next, left), []);
+  const done = move([next], left, 206); assert.equal(done.orders[0].stage, 1); assert.equal(done.left.thomas, 5); assert.equal(move(done.orders, done.left, 206).left.thomas, 5);
+});
+test('an empty field has nothing to offer', () => assert.equal(nearest(orders[0], 'cafe', {}), null));

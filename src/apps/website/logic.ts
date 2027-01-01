@@ -16,10 +16,10 @@ export type Bag = Record<string, number>;
 export const fewest = 10, carry = 9, free = 60;
 
 /** Never more than is standing, never less than none. */
-export function put(bag: Bag, id: string, by: number): Bag {
+export function put(bag: Bag, id: string, by: number, left?: Bag): Bag {
   const f = field.find((x) => x.id === id);
   if (!f) return bag;
-  const n = Math.max(0, Math.min(f.left, (bag[id] ?? 0) + by));
+  const n = Math.max(0, Math.min(left?.[id] ?? f.left, (bag[id] ?? 0) + by));
   if (n === (bag[id] ?? 0)) return bag;
   const next = { ...bag, [id]: n };
   if (!n) delete next[id];
@@ -47,4 +47,27 @@ export function missing(f: Form2): Partial<Record<keyof Form2, string>> {
   else if (!f.zip.trim().startsWith('05')) out.zip = 'That’s further than the van goes. We drive to zip codes starting 05.';
   if (!days.includes(f.day)) out.day = 'Pick a day.';
   return out;
+}
+
+export type Order = { no: number; who: string; where: string; bag: Bag; stage: number; card?: string };
+export const stages = ['To cut', 'In the bucket', 'On the van', 'At the door'];
+export const orders: Order[] = [
+  { no: 204, who: 'Bea Lindgren', where: '4 Mill Road', bag: { cafe: 3, jowey: 4, kafka: 5 }, stage: 0, card: 'For Nana. Ninety.' }, { no: 205, who: 'Café Marrow', where: '14 Tanner Lane', bag: { tangerine: 8, honka: 6 }, stage: 0 },
+  { no: 206, who: 'Tom Achebe', where: '71 Canal Street', bag: { thomas: 4, star: 2, world: 5 }, stage: 0, card: 'Sorry about the car.' }, { no: 203, who: 'Ruth Amsel', where: '9 Chapel Walk', bag: { bishop: 10 }, stage: 1 }, { no: 202, who: 'Ivo Marsh', where: '30 Hill Street', bag: { kafka: 7, world: 7 }, stage: 2 },
+];
+export const flower = (id: string) => field.find((f) => f.id === id)!;
+export const stems = (b: Bag) => Object.values(b).reduce((t, n) => t + n, 0);
+/** The flowers an order still needs that aren’t standing. Once it is cut, it needs nothing. */
+export const lacks = (o: Order, left: Bag) => (o.stage ? [] : Object.keys(o.bag).filter((id) => o.bag[id] > (left[id] ?? 0)));
+/** The flower nearest in price that there is enough of, on top of what the order already takes. */
+export function nearest(o: Order, id: string, left: Bag): string | null {
+  const fit = field.filter((f) => f.id !== id && (left[f.id] ?? 0) >= o.bag[id] + (o.bag[f.id] ?? 0)).sort((a, b) => Math.abs(a.price - flower(id).price) - Math.abs(b.price - flower(id).price));
+  return fit[0]?.id ?? null;
+}
+export function swap(o: Order, from: string, to: string): Order { const bag = { ...o.bag, [to]: (o.bag[to] ?? 0) + o.bag[from] }; delete bag[from]; return { ...o, bag }; }
+/** Moves an order on. Cutting it takes the stems out of the field, and it can’t be cut while something is missing. */
+export function move(all: Order[], left: Bag, no: number): { orders: Order[]; left: Bag } {
+  const o = all.find((x) => x.no === no); if (!o || o.stage >= stages.length - 1 || lacks(o, left).length) return { orders: all, left };
+  const rest = { ...left }; if (!o.stage) for (const [id, n] of Object.entries(o.bag)) rest[id] -= n;
+  return { orders: all.map((x) => (x === o ? { ...o, stage: o.stage + 1 } : x)), left: rest };
 }

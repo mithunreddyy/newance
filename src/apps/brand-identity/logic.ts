@@ -24,3 +24,17 @@ export function lines(title: string, most: number): string[] {
 export const advice = (c: number) => (c < 6 ? 'Two minutes. Bring a coat.' : c < 11 ? 'Short swim. Warm hat after.' : c < 16 ? 'Ten minutes is plenty.' : 'Stay in as long as you like.');
 /** The whiskers and the second wave fill in when the mark is tiny, so they go. */
 export const small = (px: number) => px < 40;
+
+export type Swim = { id: number; day: string; date: number; at: string; name: string; where: string; far: string; room: number; who: string[] };
+export const members = ['Ida Moreau', 'Kit Osei', 'Lorna Webb', 'Mateus Reis', 'Nell Hart', 'Priya Nair', 'Rafe Dunn', 'Sol Ekberg', 'Tamsin Cole', 'Uri Blum', 'Wen Zhao', 'Yara Haddad'];
+const but = (n: string) => members.filter((x) => x !== n);
+export const swims: Swim[] = [
+  { id: 1, day: 'Saturday', date: 14, at: '6.40 am', name: 'First light', where: 'the weir', far: '800 m', room: 12, who: but('Nell Hart').slice(0, 9) }, { id: 2, day: 'Saturday', date: 14, at: '10 am', name: 'Learners', where: 'Mill pool', far: '200 m', room: 8, who: members.slice(5, 9) },
+  { id: 3, day: 'Sunday', date: 15, at: '7 am', name: 'Bridge to bridge', where: 'Stone bridge', far: '2.1 km', room: 10, who: [...members.slice(0, 5), ...members.slice(6, 9)] }, { id: 4, day: 'Wednesday', date: 18, at: '6.15 pm', name: 'After work', where: 'the weir', far: '1 km', room: 12, who: members.slice(7) },
+];
+/** The last fourteen mornings, in degrees. */
+export const river = [15, 15, 14, 14, 13.5, 14, 13, 12.5, 13, 12, 12.5, 12, 11.5, 12];
+/** Under eight degrees every swim is off. */
+export const off = (c: number) => c < 8;
+/** Books a place, or gives it back. A full swim takes nobody else. */
+export const book = (all: Swim[], id: number, name: string) => all.map((s) => (s.id !== id ? s : s.who.includes(name) ? { ...s, who: s.who.filter((n) => n !== name) } : s.who.length < s.room ? { ...s, who: [...s.who, name] } : s));

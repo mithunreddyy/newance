@@ -28,3 +28,11 @@ export function stop(s: Site): string | null {
 export const change = (s: Site, id: number, c: Partial<Dish>): Site => ({ ...s, dishes: s.dishes.map((d) => (d.id === id ? { ...d, ...c } : d)) });
 export const add = (s: Site, part: Dish['part']): Site => ({ ...s, dishes: [...s.dishes, { id: Math.max(0, ...s.dishes.map((d) => d.id)) + 1, name: '', text: '', price: 0, part }] });
 export const swap = <T,>(a: T[], i: number, by: number) => { const k = i + by; if (k < 0 || k >= a.length) return a; const b = [...a]; [b[i], b[k]] = [b[k], b[i]]; return b; };
+
+export type Order = { no: number; who: string; dish: string; done?: boolean };
+export const orders: Order[] = [{ no: 31, who: 'Petra', dish: 'Cheese toastie' }, { no: 30, who: 'Sol', dish: 'Bean stew', done: true }];
+/** A guest asks for one. It goes by the page they can see, so a dish marked sold out and published can’t be asked for. */
+export function hold(live: Site, all: Order[], id: number, who: string): Order[] {
+  const d = live.dishes.find((x) => x.id === id);
+  return d && !d.out ? [{ no: Math.max(0, ...all.map((o) => o.no)) + 1, who, dish: d.name }, ...all] : all;
+}

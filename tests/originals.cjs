@@ -111,7 +111,7 @@ async function check(browser, width) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
   await page.locator('[data-job=automations] a').click();
   await page.waitForURL('**/services/automations#app');
-  await page.locator('#app').getByText('Two guests, one Garden.').waitFor();
+  await page.locator('#app').getByText('Two guests, one Garden.').locator('visible=true').first().waitFor();
   assert.deepEqual(errors, []);
   await page.close();
   console.log('Originals passed', width);

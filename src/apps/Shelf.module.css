@@ -17,4 +17,5 @@
 .three > :global(.btn) { margin-top: 2rem; } .note { margin-top: 3rem; }
 @media (max-width: 780px) { .shelf ul, .three ul { gap: 2rem; } .shelf li[data-job], .three li:is(:first-child, :not(:first-child)) { grid-column: 1 / -1; } .plate, .three .plate { height: 88vw; } .shelf :is([data-job=website], [data-job=pitch-deck], [data-job=animation], [data-job=web-app], [data-job=automations]) .plate, .three li:first-child .plate { height: 68vw; } .line > span { font-size: 1.0625rem; } }
 @media (min-width: 781px) { .shelf :is([data-job=website], [data-job=full-stack]) .plate { height: auto; aspect-ratio: 1560 / 860; } }
-:is([data-job=full-stack], [data-job=website], [data-job=web-app], [data-job=animation], [data-job=pitch-deck], [data-job=design-engineering], [data-job=automations]) .plate { --at: 0% 0%; }
+:is([data-job=website], [data-job=web-app], [data-job=animation], [data-job=pitch-deck], [data-job=design-engineering], [data-job=automations]) .plate { --at: 0% 0%; }
+:is([data-job=brand-identity], [data-job=mobile-app]) .plate { --at: 50% 0%; } [data-job=full-stack] .plate { --at: 100% 0%; }

@@ -1,35 +1,27 @@
-export type Job = { id: number; owner: string; bike: string; work: string; half: number; at: number | null; who: number; parts: [string, number][]; ask?: string; yes?: boolean; done?: boolean };
-/** The day runs from nine to five in half hours. Lunch is at one, for everybody. */
-export const people = ['Ana', 'Theo', 'Mina'], slots = 16, lunch = 8, rate = 30;
+export type Stage = 'waiting' | 'working' | 'asked' | 'ready' | 'gone';
+export type Kind = 'racer' | 'cargo' | 'town' | 'kids';
+export type Job = { id: number; owner: string; bike: string; kind: Kind; colour: string; work: string; who: string; stage: Stage; steps: { name: string; done: boolean }[]; parts: [string, number][]; due: string; found?: { what: string; fix: string; cost: number } };
+/** Every step is a quarter of an hour. */
+export const quarter = 15;
+const job = (id: number, owner: string, bike: string, kind: Kind, colour: string, work: string, who: string, stage: Stage, steps: string[], did: number, parts: [string, number][], due: string, found?: Job['found']): Job => ({ id, owner, bike, kind, colour, work, who, stage, steps: steps.map((name, i) => ({ name, done: i < did })), parts, due, found });
+export const finds = [{ what: 'The chain is worn out', fix: 'New chain', cost: 38 }, { what: 'The back tyre is split', fix: 'New back tyre', cost: 42 }, { what: 'The fork is cracked', fix: 'New fork', cost: 85 }];
 export const day: Job[] = [
-  { id: 311, owner: 'R. Okafor', bike: 'Brompton, black', work: 'New brake blocks', half: 2, at: 0, who: 0, parts: [['Brake blocks, pair', 14]], done: true },
-  { id: 312, owner: 'J. Lindqvist', bike: 'Cargo bike', work: 'Full service', half: 5, at: 1, who: 1, parts: [['Chain', 32], ['Cassette', 48], ['Cables', 18]] },
-  { id: 313, owner: 'P. Marsh', bike: 'Ridgeback tourer', work: 'True back wheel', half: 2, at: 2, who: 2, parts: [['Two spokes', 4]] },
-  { id: 314, owner: 'S. Bello', bike: 'Kids’ 20 inch', work: 'Puncture', half: 1, at: 3, who: 0, parts: [['Inner tube', 7]] },
-  { id: 315, owner: 'D. Castellanos', bike: 'Steel racer, 1984', work: 'Replace headset', half: 3, at: 5, who: 0, parts: [['Headset', 41]], ask: 'The fork is cracked. A new one is $85.' },
-  { id: 316, owner: 'H. Nakamura', bike: 'Hybrid, grey', work: 'Gears skip', half: 2, at: 9, who: 1, parts: [] },
-  { id: 317, owner: 'L. Price', bike: 'Gravel bike', work: 'Tubeless setup', half: 3, at: null, who: 0, parts: [['Sealant', 12], ['Valves', 16]] },
-  { id: 318, owner: 'A. Petrov', bike: 'Town bike', work: 'Puncture', half: 1, at: null, who: 0, parts: [['Inner tube', 7]] },
-  { id: 319, owner: 'M. Oyelaran', bike: 'Tandem', work: 'New chain, both', half: 4, at: null, who: 0, parts: [['Two chains', 64]] },
-  { id: 320, owner: 'C. Whitlock', bike: 'Folding bike', work: 'Hinge is loose', half: 1, at: null, who: 0, parts: [] },
+  job(312, 'Jonas Lindqvist', 'Cargo bike', 'cargo', '#21392f', 'Full service', 'Theo', 'working', ['Wash and check over', 'New chain and cassette', 'New brake cables', 'Ride it round the block'], 2, [['Chain', 32], ['Cassette', 48], ['Cables', 18]], '12 pm'),
+  job(315, 'Dolores Castellanos', 'Steel racer, 1984', 'racer', '#44697a', 'Replace headset', 'Ana', 'asked', ['Take the fork out', 'Press the new headset in', 'Set the bars straight'], 1, [['Headset', 41]], '1 pm', finds[2]),
+  job(316, 'Hana Nakamura', 'Town bike', 'town', '#7f978a', 'Gears skip', 'Theo', 'waiting', ['Straighten the hanger', 'Set the gears', 'Ride it round the block'], 0, [], '3 pm'),
+  job(317, 'Lewis Price', 'Gravel bike', 'racer', '#59493a', 'Tubeless tyres', 'Mina', 'waiting', ['Tape the rims', 'Fit valves and sealant', 'Leave it an hour'], 0, [['Sealant', 12], ['Valves', 16]], '4 pm'),
+  job(314, 'Sade Bello', 'Kids’ 20 inch', 'kids', '#a98a5f', 'Puncture', 'Theo', 'ready', ['Find the hole', 'New inner tube'], 2, [['Inner tube', 7]], '11 am'),
+  job(311, 'Remi Okafor', 'Town bike', 'town', '#18211d', 'New brake blocks', 'Ana', 'ready', ['Fit the blocks', 'Set the levers'], 2, [['Brake blocks', 14]], '10 am'),
 ];
-export const clock = (s: number) => { const h = 9 + Math.floor(s / 2); return `${h > 12 ? h - 12 : h}${s % 2 ? '.30' : ''} ${h < 12 ? 'am' : 'pm'}`; };
-/** Why a job can’t go there, or nothing if it can. */
-export function blocked(jobs: Job[], id: number, who: number, at: number): string | null {
-  const j = jobs.find((x) => x.id === id);
-  if (!j) return 'That job isn’t here.';
-  if (at < 0 || at + j.half > slots) return 'That runs past five.';
-  if (at < lunch + 1 && at + j.half > lunch) return 'That runs through lunch.';
-  const hit = jobs.find((x) => x.id !== id && x.at !== null && x.who === who && at < x.at + x.half && x.at < at + j.half);
-  return hit ? `${people[who]} has ${hit.owner}’s ${hit.work.toLowerCase()} then.` : null;
-}
-export const place = (jobs: Job[], id: number, who: number, at: number) => (blocked(jobs, id, who, at) ? jobs : jobs.map((j) => (j.id === id ? { ...j, who, at } : j)));
-/** The first gap it fits, earliest first. */
-export function gap(jobs: Job[], id: number): { who: number; at: number } | null {
-  for (let at = 0; at < slots; at++) for (let who = 0; who < people.length; who++) if (!blocked(jobs, id, who, at)) return { who, at };
-  return null;
-}
-export const bill = (j: Job) => { const parts = j.parts.reduce((t, p) => t + p[1], 0), fork = j.yes ? 85 : 0; return { parts: parts + fork, labour: j.half * rate, all: parts + fork + j.half * rate }; };
-/** One thing stands out: an owner who has to say yes before the work can go on. */
-export const waiting = (jobs: Job[]) => jobs.find((j) => j.ask && j.yes === undefined && !j.done);
-export const find = (jobs: Job[], q: string) => { const w = q.trim().toLowerCase(); return w ? jobs.filter((j) => `${j.id} ${j.owner} ${j.bike} ${j.work}`.toLowerCase().includes(w)) : []; };
+export const stage: Record<Stage, string> = { waiting: 'Waiting', working: 'On the stand', asked: 'Needs an answer', ready: 'Ready', gone: 'Collected' };
+export const bill = (j: Job) => { const parts = j.parts.reduce((t, p) => t + p[1], 0), labour = j.steps.length * quarter; return { parts, labour, all: parts + labour }; };
+export const did = (j: Job) => j.steps.filter((s) => s.done).length;
+const edit = (all: Job[], id: number, f: (j: Job) => Job) => all.map((j) => (j.id === id ? f(j) : j));
+/** Work stops while the owner is being asked, so nothing can be ticked. */
+export const tick = (all: Job[], id: number, i: number) => edit(all, id, (j) => (j.stage === 'asked' || j.stage === 'gone' || !j.steps[i] ? j : { ...j, stage: 'working', steps: j.steps.map((s, k) => (k === i ? { ...s, done: !s.done } : s)) }));
+export const ask = (all: Job[], id: number, found: Job['found']) => edit(all, id, (j) => ({ ...j, stage: 'asked', found }));
+/** Yes puts the part on the bill. No leaves the bill as it was. Either way the work goes on. */
+export const answer = (all: Job[], id: number, yes: boolean) => edit(all, id, (j) => (j.stage !== 'asked' || !j.found ? j : { ...j, stage: 'working', found: undefined, parts: yes ? [...j.parts, [j.found.fix, j.found.cost] as [string, number]] : j.parts }));
+export const finish = (all: Job[], id: number) => edit(all, id, (j) => (did(j) === j.steps.length && j.stage !== 'asked' ? { ...j, stage: 'ready' } : j));
+export const collect = (all: Job[], id: number) => edit(all, id, (j) => (j.stage === 'ready' ? { ...j, stage: 'gone' } : j));
+export const find = (all: Job[], q: string) => { const w = q.trim().toLowerCase(); return all.filter((j) => `${j.id} ${j.owner} ${j.bike} ${j.work}`.toLowerCase().includes(w)); };

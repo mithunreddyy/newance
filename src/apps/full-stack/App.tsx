@@ -1,49 +1,39 @@
 'use client';
 import { useState } from 'react';
 import { dela, figtree } from '../fonts';
-import { db, serve, short, type Ask, type Reply } from './logic';
+import { useUndo } from '../kit';
+import { Count, Pair, Phone, Web, useSay, type Look } from '../pair/Pair';
+import ui from '../pair/pair.module.css';
+import { Bowl } from './Bowl';
+import { db, serve, short, type Ask, type Db, type Reply } from './logic';
 import css from './app.module.css';
 
-type Line = { id: number; ask: Ask; reply: Reply };
-const first: Line[] = [{ id: 0, ask: { as: 'guest', method: 'GET', path: '/menu' }, reply: serve(db, { as: 'guest', method: 'GET', path: '/menu' })[1] }];
-const stock = { noodles: 'Noodles', broth: 'Broth', eggs: 'Eggs' } as Record<string, string>;
-
-function Bowl({ bag }: { bag: Record<string, number> }) {
-  const eggs = Math.min(4, (bag.miso ?? 0) + (bag.double ?? 0) * 2 + (bag.egg ?? 0)), noodles = (bag.miso ?? 0) + (bag.plain ?? 0) + (bag.double ?? 0) > 0;
-  return <svg viewBox="0 0 420 230" aria-hidden="true">
-    <ellipse cx="214" cy="212" rx="128" ry="11" fill="#18211d" opacity=".18" /><path d="M36 84H384C384 160 318 208 262 208H158C102 208 36 160 36 84Z" fill="#21392f" /><path d="M262 84H384C384 160 318 208 262 208H212C262 186 276 130 262 84Z" fill="#18211d" opacity=".34" /><path d="M58 122Q210 168 362 122" stroke="#ccd5cf" strokeWidth="4" fill="none" opacity=".75" />
-    <ellipse cx="210" cy="84" rx="174" ry="38" fill="#fdfcf6" /><ellipse cx="210" cy="87" rx="158" ry="30" fill={noodles ? '#b98a50' : '#e0dbcd'} />
-    {noodles && <><g fill="none" stroke="#ecd8a4" strokeWidth="7" strokeLinecap="round">{[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M${88 + i * 7} ${76 + i * 6}q24-${15 - i} 48 0t48 0 48 0 48 0`} />)}</g>{[[262, 70], [276, 78], [254, 82], [284, 90], [268, 96], [296, 80]].map(([x, y], i) => <ellipse key={i} cx={x} cy={y} rx="6.500" ry="4" fill={i % 2 ? '#5d7f49' : '#8fa86a'} />)}</>}
-    {Array.from({ length: eggs }, (_, i) => <g key={i} transform={`translate(${[128, 316, 176, 226][i]} ${[72, 92, 64, 98][i]}) rotate(${[-12, 10, 6, -4][i]})`}><ellipse cy="4" rx="30" ry="19" fill="#18211d" opacity=".16" /><ellipse rx="30" ry="19" fill="#fdfcf6" /><ellipse rx="14" ry="10" fill="#d9983a" /><ellipse cx="-4" cy="-3" rx="5" ry="3" fill="#f0c27a" /></g>)}
-    {noodles && <path d="M330 4L238 84M352 12L254 88" stroke="#8f7350" strokeWidth="7" strokeLinecap="round" />}
-  </svg>;
-}
+const look: Look = { bg: '#eae5da', side: '#18211d', words: '#f3f1ea', on: '#d9cdbd', onWords: '#18211d', main: '#21392f', pocket: '#efe9dd', face: 'var(--dela)', weight: 400 };
+type Line = { ask: Ask; reply: Reply };
+const menu: Ask = { as: 'guest', method: 'GET', path: '/menu' }, stock: Record<string, string> = { noodles: 'Noodles', broth: 'Broth', eggs: 'Eggs' };
+const wrong = (l: Line) => (l.reply.status > 399 ? (l.reply.body as { error: string }).error : null);
 
 export default function LongNoodle() {
-  const [d, store] = useState(db), [log, write] = useState(first), [bag, fill] = useState<Record<string, number>>({ miso: 1 }), [table, sit] = useState(2), [said, say] = useState(''), [no, refused] = useState<string | null>(null), [open, read] = useState<number | null>(null);
-  const ask = (a: Ask) => { const [next, reply] = serve(d, a); store(next); write((l) => [...l, { id: l.length, ask: a, reply }]); return [next, reply] as const; };
-  const total = Object.entries(bag).reduce((t, [id, n]) => t + n * d.dishes.find((x) => x.id === id)!.price, 0), count = Object.values(bag).reduce((a, b) => a + b, 0), mine = d.orders.filter((o) => o.no >= 72);
-  const put = (id: string, by: number) => { refused(null); fill((b) => { const n = Math.max(0, Math.min(9, (b[id] ?? 0) + by)), c = { ...b, [id]: n }; if (!n) delete c[id]; return c; }); };
-  const order = () => { const [, r] = ask({ as: 'guest', method: 'POST', path: '/orders', body: { table, items: bag } }); if (r.status === 201) { say(`Number ${(r.body as { no: number }).no} is with the kitchen.`); refused(null); fill({}); } else { const e = (r.body as { error: string }).error; refused(e); say(''); } };
-  const words = (items: Record<string, number>) => Object.entries(items).map(([id, n]) => `${n} ${d.dishes.find((x) => x.id === id)!.name.toLowerCase()}`).join(', ');
-  return <div className={`${css.app} ${figtree.className} ${dela.variable}`}>
-    <section className={css.guest} aria-label="What the guest sees">
-      <header><h3>Long <br />Noodle</h3><label>Table<select value={table} onChange={(e) => sit(+e.target.value)}>{Array.from({ length: 9 }, (_, i) => <option key={i}>{i + 1}</option>)}</select></label></header>
-      <Bowl bag={bag} />
-      <ul>{d.dishes.map((x) => { const out = short(d, { [x.id]: 1 }), n = bag[x.id] ?? 0; return <li key={x.id} data-out={out.length > 0 || undefined}><div><b>{x.name}</b><span>{out.length ? `No ${out.join(' or ')} left` : x.text}</span></div><span>${x.price}</span><div className={css.count}><button type="button" aria-label={`One ${x.name} fewer`} disabled={!n} onClick={() => put(x.id, -1)}>−</button><output>{n}</output><button type="button" aria-label={`One more ${x.name}`} disabled={out.length > 0 || n > 8} onClick={() => put(x.id, 1)}>+</button></div></li>; })}</ul>
-      {no && <p role="alert" className={css.no}><b>{no}.</b> Somebody got there first. Nothing was taken from the cupboard.</p>}
-      <button type="button" className={css.send} disabled={!count} onClick={order}>{count ? `Order for $${total}` : 'Pick something'}</button>
-      <p role="status">{said || (mine.length ? '' : 'Pay at the door, like everybody.')} {mine.filter((o) => o.state === 'ready').length > 0 && `Number ${mine.filter((o) => o.state === 'ready').map((o) => o.no).join(' and ')} is ready.`}</p>
-    </section>
-    <section className={css.kitchen} aria-label="What the kitchen sees">
-      <h4>Kitchen</h4>
-      <div className={css.rail}>{d.orders.filter((o) => o.state !== 'ready').map((o) => <article key={o.no} data-new={o.state === 'new' || undefined}><header><b>{o.no}</b><span>Table {o.table}</span></header><ul>{Object.entries(o.items).map(([id, n]) => <li key={id}>{n} × {d.dishes.find((x) => x.id === id)!.name}</li>)}</ul><button type="button" onClick={() => ask({ as: 'cook', method: 'PATCH', path: '/orders/' + o.no })}>{o.state === 'new' ? 'Start it' : 'It’s ready'}</button></article>)}{d.orders.every((o) => o.state === 'ready') && <p>Nothing to cook.</p>}</div>
-      <div className={css.stock}><h4>Cupboard</h4><ul>{Object.entries(d.stock).map(([k, v]) => <li key={k}><span>{stock[k]}</span><i aria-hidden="true">{Array.from({ length: d.full[k] }, (_, i) => <u key={i} data-on={i < v || undefined} />)}</i><b>{v || 'None'}</b></li>)}</ul><button type="button" onClick={() => ask({ as: 'cook', method: 'PATCH', path: '/stock' })}>The delivery came</button></div>
-    </section>
-    <section className={css.log} aria-label="What the server was asked">
-      <header><h4>Server</h4><p>Every press goes through here first.</p><button type="button" onClick={() => ask({ as: 'guest', method: 'PATCH', path: '/orders/71' })}>Try it as a cheeky guest</button></header>
-      <ol>{[...log].reverse().slice(0, 30).map((l) => <li key={l.id} data-bad={l.reply.status > 399 || undefined}><button type="button" aria-expanded={open === l.id} onClick={() => read(open === l.id ? null : l.id)}><b>{l.reply.status}</b><span>{l.ask.method} {l.ask.path}</span><em>{l.reply.status > 399 ? (l.reply.body as { error: string }).error : l.ask.body ? words((l.ask.body as { items: Record<string, number> }).items) : 'from the ' + l.ask.as}</em></button>{open === l.id && <pre tabIndex={0}>{JSON.stringify({ sent: l.ask.body ?? null, got: l.reply.body }, null, 1)}</pre>}</li>)}</ol>
-      <p>The server and its data are running in your browser. Reload and the night starts again.</p>
-    </section>
-  </div>;
+  const s = useUndo<{ d: Db; log: Line[] }>(() => ({ d: db, log: [{ ask: menu, reply: serve(db, menu)[1] }] })), { d, log } = s.now;
+  const [tab, go] = useState<'orders' | 'stock' | 'server'>('orders'), [open, read] = useState<number | null>(null), [pocket, pgo] = useState<'menu' | 'bowl' | 'mine'>('menu'), [bag, fill] = useState<Record<string, number>>({ miso: 1 }), [table, sit] = useState(2), [no, refuse] = useState<string | null>(null), [said, say] = useSay();
+  // Every press in either app is one request. The server decides, then both screens show what it kept.
+  const ask = (a: Ask) => { const [next, reply] = serve(d, a); s.set((w) => ({ d: next, log: [...w.log, { ask: a, reply }] })); return reply; };
+  const dish = (id: string) => d.dishes.find((x) => x.id === id)!, total = Object.entries(bag).reduce((t, [id, n]) => t + n * dish(id).price, 0), count = Object.values(bag).reduce((a, b) => a + b, 0), mine = d.orders.filter((o) => o.no >= 72), cooking = d.orders.filter((o) => o.state !== 'ready'), last = log[log.length - 1];
+  const put = (id: string, by: number) => { refuse(null); fill((b) => { const n = Math.max(0, Math.min(9, (b[id] ?? 0) + by)), c = { ...b, [id]: n }; if (!n) delete c[id]; return c; }); };
+  const order = () => { const r = ask({ as: 'guest', method: 'POST', path: '/orders', body: { table, items: bag } }); if (r.status === 201) { const n = (r.body as { no: number }).no; refuse(null); fill({}); pgo('mine'); go('orders'); say(`Number ${n} just came in from table ${table}.`); } else { refuse((r.body as { error: string }).error); say(`The server said no. ${(r.body as { error: string }).error}.`); } };
+
+  return <Pair look={look} font={`${figtree.className} ${dela.variable}`} said={said}
+    web={<Web who={['Mei', 'The kitchen']} undo={s} at={tab} go={go} logo={<b className={css.name}>Long<br />Noodle</b>} title={{ orders: 'On the stove', stock: 'The cupboard', server: 'The server' }[tab]}
+      tabs={[['orders', 'Orders', 'pot'], ['stock', 'Cupboard', 'shelf'], ['server', 'Server', 'sums']]} tools={<p>{tab === 'server' ? 'Every press goes through here' : `${cooking.length} to cook`}</p>}>
+      {tab === 'orders' && <><div className={css.rail}>{cooking.map((o) => <article key={o.no} data-new={o.state === 'new' || undefined}><header><b>{o.no}</b><span>Table {o.table}</span></header><ul>{Object.entries(o.items).map(([id, n]) => <li key={id}><b>{n}</b>{dish(id).name}</li>)}</ul><button type="button" className={`${ui.b} ${o.state === 'new' ? ui.ghost : ''}`} onClick={() => { ask({ as: 'cook', method: 'PATCH', path: '/orders/' + o.no }); say(o.state === 'new' ? `Number ${o.no} is on the stove.` : `Table ${o.table}’s phone says it’s ready.`); }}>{o.state === 'new' ? 'Start it' : 'It’s ready'}</button></article>)}{!cooking.length && <p>Nothing to cook. Order something on the phone.</p>}</div>
+        <div className={css.strip}>{Object.entries(d.stock).map(([k, v]) => <p key={k}><b>{v || 'No'}</b> {stock[k].toLowerCase()}</p>)}<p data-bad={wrong(last) ? '' : undefined}>{wrong(last) ? <><b>{last.reply.status}</b> {wrong(last)}</> : <><b>{last.reply.status}</b> {last.ask.method} {last.ask.path}</>}</p></div></>}
+      {tab === 'stock' && <div className={css.stock}>{Object.entries(d.stock).map(([k, v]) => <div key={k}><h4>{stock[k]}</h4><i aria-hidden="true">{Array.from({ length: d.full[k] }, (_, i) => <u key={i} data-on={i < v || undefined} />)}</i><b>{v || 'None'}</b></div>)}<button type="button" className={ui.b} onClick={() => { ask({ as: 'cook', method: 'PATCH', path: '/stock' }); say('The cupboard is full, and the menu knows.'); }}>The delivery came</button></div>}
+      {tab === 'server' && <div className={css.log}><button type="button" className={`${ui.b} ${ui.ghost}`} onClick={() => { ask({ as: 'guest', method: 'PATCH', path: '/orders/71' }); read(null); }}>Try it as a cheeky guest</button><ol>{log.map((l, i) => <li key={i} data-bad={(wrong(l) && i === log.length - 1) || undefined}><button type="button" aria-expanded={open === i} onClick={() => read(open === i ? null : i)}><b>{l.reply.status}</b><span>{l.ask.method} {l.ask.path}</span><em>{wrong(l) ?? 'from the ' + l.ask.as}</em></button>{open === i && <pre tabIndex={0}>{JSON.stringify({ sent: l.ask.body ?? null, got: l.reply.body }, null, 1)}</pre>}</li>).reverse()}</ol><p>The server and its data run in your browser. Start again and the night starts again.</p></div>}
+    </Web>}
+    phone={<Phone at={pocket} go={pgo} screen={pocket} tabs={[['menu', 'Menu', 'list'], ['bowl', 'My bowl', 'pot', count], ['mine', 'Orders', 'bell']]}
+      bar={pocket === 'menu' && count > 0 ? <button type="button" className={ui.b} onClick={() => pgo('bowl')}>See my bowl, ${total}</button> : pocket === 'bowl' && count > 0 ? <button type="button" className={ui.b} onClick={order}>Order for ${total}</button> : null}>
+      {pocket === 'menu' && <><h3>Hungry?</h3><Bowl bag={bag} /><div className={css.menu}>{d.dishes.map((x) => { const out = short(d, { [x.id]: 1 }); return <div key={x.id} data-out={out.length > 0 || undefined}><p><b>{x.name}</b><span>{out.length ? `No ${out.join(' or ')} left` : x.text}</span></p><b>${x.price}</b><Count n={bag[x.id] ?? 0} name={x.name} full={out.length > 0 || (bag[x.id] ?? 0) > 8} less={() => put(x.id, -1)} more={() => put(x.id, 1)} /></div>; })}</div></>}
+      {pocket === 'bowl' && (count ? <><h3>My bowl</h3><Bowl bag={bag} />{no && <div role="alert" className={ui.hot}><b>{no}.</b><p>Somebody got there first. Nothing was taken, and nothing was charged.</p></div>}<div className={ui.rows}>{Object.entries(bag).map(([id, n]) => <div key={id}><span>{dish(id).name}</span><Count n={n} name={dish(id).name} full={n > 8} less={() => put(id, -1)} more={() => put(id, 1)} /></div>)}<div><span>Table</span><Count n={table} name="table number" full={table > 8} less={() => sit(Math.max(1, table - 1))} more={() => sit(table + 1)} /></div></div></> : <><h3>An empty bowl</h3><Bowl bag={{}} /><button type="button" className={ui.b} onClick={() => pgo('menu')}>See the menu</button></>)}
+      {pocket === 'mine' && <>{mine.length ? [...mine].reverse().map((o) => <div key={o.no} className={css.mine}><p>Number {o.no}, table {o.table}</p><h3>{{ new: 'The kitchen has it.', cooking: 'It’s on the stove.', ready: 'It’s ready.' }[o.state]}</h3><Bowl bag={o.items} /></div>) : <><h3>No order yet</h3><button type="button" className={ui.b} onClick={() => pgo('bowl')}>See my bowl</button></>}<p>Pay at the door, like everybody.</p></>}
+    </Phone>} />;
 }

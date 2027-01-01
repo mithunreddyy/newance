@@ -108,7 +108,7 @@ Bricolage Grotesque, one variable file kept in the project (weight 200 to 800, w
 - **Home, the odd case:** between the rooms and the lamp (`src/app/odd/`). Twelve payments. You clear the first, a rule does the rest and stops at order 1047, which is the only orange thing on the screen. Move the rule and it asks more often, or lets the $12 through without asking. `odd.ts` is tested.
 - **Home, the lamp:** the screen before the last (`src/app/lamp/`). Scraps of paper hang between a lamp and a wall, each cut so its shadow lands in place from one spot only. It finds the spot once when you reach it, then the lamp is yours: drag it, use the arrow keys, or type another word. The cutting and the shadows are worked out in `light.ts`, tested. One scrap is orange.
 - **Services, the strips:** the first screen of `/services` (`Strips.tsx`). Twelve strips turn on one pin and a strip is as long as its starting price is high. The one you pick is orange. All twelve apps follow.
-- **All services:** `Shelf.tsx`. The four groups with services, each with its name and large pictures taken from the working apps. No two rows are cut the same way. Each opens its service page at the app. Growth and Evolution close the page together and say they have no set price. When an app changes, take its picture in `public/apps` again, about 1500 wide, cut to its most recognisable part.
+- **All services:** `Shelf.tsx`. The four groups with services, each with its name and large pictures taken from the working apps. No two rows are cut the same way. Each opens its service page at the app. Growth and Evolution close the page together and say they have no set price. When an app changes, take its picture in `public/apps` again, about 1500 wide, cut to its most recognisable part. Narrow rows lead with the phone.
 - **Studio page, letters as things:** six full screens on the bare lit wall (`src/app/studio/Wall.tsx`, forms `wall-clay`, `wall-fog`, `wall-tan`). Each has one big thing to take hold of, made of letters except in Before, a few words at its foot and one orange. In order: Notice, Before, Ripple, Try, Yours, Turn.
 - **Notice:** the word hangs from beams. The small orange I is the one to notice. Press a letter and it grows and takes the orange, then every beam slides until it is level. The balance is worked out in `hang.ts`, tested. On a phone the word hangs downwards. Its shadows are blurred once and moved, never blurred on each frame.
 - **Before:** one lamp shop’s page, before and after, with a line you drag between them. The lamp stands in the same place on both, so the line runs down its middle: off on the left, lit on the right. Old words sit left of it and new words right, so both can be read at rest. The new page puts the facts on the things they measure, and its lamp brightens as you show more. The room is a real 3D scene: every light ray is followed as it leaves the bulb, passes the linen and bounces off the wall, floor and chair. It is worked out once and kept as pictures in `public/room`, so the page needs no WebGL. The scene and the way to render it again are in `review/room-3d/`. It is a picture: nothing on it can be pressed.
@@ -170,7 +170,7 @@ One JPG per page in `public/share`, 1200 by 630, taken from the stage itself. Wh
 
 ## Service pages
 
-Keep the original 3D banner on each service page. Below it stands one working app, made for a made-up client, and nothing competes with it (`src/apps/`). Fictional projects live in Work. Let the page scroll normally. Label fictional work and simulations plainly.
+Keep the original 3D banner on each service page. Below it stands one pair, a web app and its phone app, made for a made-up client, and nothing competes with it (`src/apps/`). Fictional projects live in Work. Let the page scroll normally. Label fictional work and simulations plainly.
 
 ### Twelve working apps
 
@@ -180,7 +180,7 @@ Otter, Halite, Northside, Heat, moved, Dahlia Row, Marrow, Spoke, Sill, Hearth, 
 - **One thing to take hold of:** a row of flowers, a dial, a timeline, a week. Words come second.
 - **One orange, and it means look here:** the flower that’s cut out, the cold water, the cracked fork, the two guests in one room. Never a second one for decoration. The flowers keep their own colours.
 - **A client may have its own lettering and its own corners.** The grounds stay ours: stone, bone, ink, pine, sage. Matte, no gloss, no bright full screens.
-- **Everything can be undone** or started again, works by keyboard, and fits a phone in one column. An app lays itself out from the width of its frame, so “Phone width” is honest.
+- **Everything can be undone** or started again, works by keyboard, and fits a phone in one column. An app lays itself out from the width of its frame, so nothing is a picture of a phone.
 - Say what is simulated inside the app, where it matters: nothing is sent, no AI model runs, the server is in the browser.
 - The fonts are in `src/apps/fonts`, under the licence beside them. They load only with the app.
 

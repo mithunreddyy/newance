@@ -23,13 +23,14 @@ const baseURL = process.env.BASE_URL || 'http://127.0.0.1:3381';
         await hero.locator('[data-spot]').waitFor();
         assert.equal(await hero.locator('button[data-walk]').count(),1);
         assert.equal(await hero.locator('a[href^="/start"]').getAttribute('href'),'/start?service='+slug);
-        // The working app: it loads, fits, goes to phone width, starts again and opens on its own. tests/apps.cjs uses each one.
+        // The working app: it loads, fits, shows both or switches between them, starts again and opens on its own. tests/apps.cjs uses each one.
         const app = page.locator('#app'), held = app.locator('button, input');
         await app.scrollIntoViewIfNeeded();
         await page.waitForFunction(() => document.querySelectorAll('#app button, #app input').length > 3);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, slug);
-        const narrow = app.getByRole('button', { name: 'Phone width' });
-        if (width > 780 && slug !== 'mobile-app') { await narrow.click(); assert.equal(await narrow.getAttribute('aria-pressed'), 'true'); assert(await app.evaluate((el) => el.querySelector('[data-phone]').offsetWidth) <= 390); await narrow.click(); }
+        const web = app.getByRole('region', { name: 'Web app' }), phone = app.getByRole('region', { name: 'Phone app' });
+        if (width > 1300) assert(await web.isVisible() && await phone.isVisible(), slug);
+        else { const pick = app.getByRole('button', { name: 'Web app', exact: true }); await pick.click(); assert(await web.isVisible() && !(await phone.isVisible()), slug); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, slug); }
         await app.getByRole('button', { name: 'Start again' }).click();
         await page.waitForFunction(() => document.querySelectorAll('#app button, #app input').length > 3);
         assert((await held.count()) > 3);

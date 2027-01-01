@@ -8,8 +8,8 @@ Next.js App Router, React, strict TypeScript, CSS Modules. No UI library, icon s
 ```
 src/app/                    pages, globals.css (tokens and shared classes)
 src/app/services/           the strips, then all twelve working apps in their groups (built by src/apps/Shelf.tsx)
-src/app/services/[slug]/    one page for all twelve services: the banner, the working app, then the details
-src/apps/                   twelve working apps, one for each service. Each has App.tsx, logic.ts, its tests and its own style. list.ts names the clients, Frame.tsx holds an app on a service page, Load.tsx fetches only the one shown
+src/app/services/[slug]/    one page for all twelve services: the banner, the working apps, then the details
+src/apps/                   twelve made-up clients, one for each service. Each is a web app and a phone app on the same data. pair/ is the shell they share. Each has App.tsx, logic.ts, its tests and its own style. list.ts names the clients, Frame.tsx holds an app on a service page, Load.tsx fetches only the one shown
 src/app/apps/[slug]/        the same app at full size
 src/app/OneLine.tsx         draw one line on the home page, and it becomes six pieces
 src/app/name/               the big word you type into on the home page. It follows the visitor round the site

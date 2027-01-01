@@ -22,3 +22,12 @@ export const clock = (q: number) => { const h = Math.floor(q / 4) % 24, m = (q %
 export function saved(points: Point[]) { let sum = 0, top = 0; for (let q = 0; q < quarters; q++) { const t = now(points, q) - low; sum += t; top = Math.max(top, t); } return top ? Math.round((1 - sum / (top * quarters)) * 100) : 0; }
 export const turn = (deg: number) => snap(low + (Math.max(-135, Math.min(135, deg)) + 135) / 270 * (high - low));
 export const angle = (t: number) => -135 + (t - low) / (high - low) * 270;
+
+/** How the dial behaves: how big each click is, and the warmest anybody can turn it to. */
+export type Feel = { click: 0.5 | 1; most: number };
+export const feel: Feel = { click: 0.5, most: 26 };
+export const allow = (v: number, f: Feel) => Math.max(low, Math.min(f.most, Math.round(v / f.click) * f.click));
+export type Room = { name: string; by: number; on: boolean };
+export const rooms: Room[] = [{ name: 'Living room', by: 0, on: true }, { name: 'Bedroom', by: -2, on: true }, { name: 'Bathroom', by: 1.5, on: true }, { name: 'Spare room', by: -4, on: false }];
+/** A room follows the house, a few degrees either side. Off means it is only kept from freezing. */
+export const warmth = (house: number, r: Room) => (r.on ? snap(house + r.by) : low);

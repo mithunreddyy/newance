@@ -1,16 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bill, blocked, clock, day, find, gap, lunch, place, slots, waiting } from './logic.ts';
-test('the day starts without a clash', () => { for (const j of day) if (j.at !== null) assert.equal(blocked(day, j.id, j.who, j.at), null, String(j.id)); });
-test('a job can’t overlap, run past five or run through lunch', () => {
-  assert.match(blocked(day, 318, 1, 2)!, /Theo has/); assert.match(blocked(day, 319, 2, slots - 1)!, /past five/); assert.match(blocked(day, 318, 2, lunch)!, /lunch/);
-  assert.equal(place(day, 318, 1, 2), day);
+import { answer, ask, bill, collect, day, did, find, finish, finds, tick } from './logic.ts';
+const get = (all: typeof day, id: number) => all.find((j) => j.id === id)!;
+test('a bike goes from the stand to its owner', () => {
+  let all = tick(tick(day, 312, 2), 312, 3); assert.equal(did(get(all, 312)), 4);
+  all = finish(all, 312); assert.equal(get(all, 312).stage, 'ready'); assert.equal(get(collect(all, 312), 312).stage, 'gone');
 });
-test('the first gap really is free, and a full day has none', () => {
-  const g = gap(day, 317)!; assert.equal(blocked(day, 317, g.who, g.at), null);
-  const full = [0, 1, 2].flatMap((who) => [[0, 8], [9, 7]].map(([at, half], i) => ({ ...day[0], id: who * 10 + i, who, at, half })));
-  assert.equal(gap([...full, { ...day[7], id: 99 }], 99), null);
+test('nobody can finish early, or work on a bike while its owner is being asked', () => {
+  assert.equal(get(finish(day, 312), 312).stage, 'working'); assert.equal(did(get(tick(day, 315, 1), 315)), 1); assert.equal(get(collect(day, 312), 312).stage, 'working');
 });
-test('the bill adds the fork only when they say yes', () => { const j = day.find((x) => x.id === 315)!; assert.equal(bill({ ...j, yes: true }).all - bill(j).all, 85); });
-test('one owner is waiting, until they answer', () => { assert.equal(waiting(day)!.id, 315); assert.equal(waiting(day.map((j) => (j.id === 315 ? { ...j, yes: false } : j))), undefined); });
-test('search and times', () => { assert.equal(find(day, 'puncture').length, 2); assert.equal(find(day, '  ').length, 0); assert.deepEqual([clock(0), clock(7), clock(9)], ['9 am', '12.30 pm', '1.30 pm']); });
+test('a yes goes on the bill and a no does not', () => {
+  const was = bill(get(day, 312)).all, asked = ask(day, 312, finds[1]);
+  assert.equal(bill(get(asked, 312)).all, was); assert.equal(bill(get(answer(asked, 312, true), 312)).all, was + 42); assert.equal(bill(get(answer(asked, 312, false), 312)).all, was); assert.equal(get(answer(asked, 312, false), 312).stage, 'working');
+});
+test('search finds a name, a bike or a number, and nothing is lost', () => { assert.equal(find(day, 'town').length, 2); assert.equal(find(day, '317')[0].owner, 'Lewis Price'); assert.equal(find(day, ' ').length, day.length); assert.equal(find([], 'x').length, 0); });
