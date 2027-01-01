@@ -102,12 +102,13 @@ Bricolage Grotesque, one variable file kept in the project (weight 200 to 800, w
 ## Layout
 
 - **Home, first screen:** the headline, “A little different changes everything.”, is painted across the boards, so it only reads from one place. One letter, the e in “different”, is the only orange tile and sits out of line. Phones have their own arrangement, `home-tall`. After One line, the tour names the six groups, one picture each.
-- **Home, the name:** the second screen (`src/app/name/`). “What do you call it?” is the label and the answer is the picture: you type straight into a word as wide as the screen. Twelve drawings of it sit below, one for each service, and each opens that service. The word is shared for the visit (`useChoice('own')`), so it is also in the lamp, the samples, the wall on Work, the brief and the poster. It is kept in the tab’s memory and never sent.
-- **Home, the rooms:** the same rooms as the services page, one picture for each group that has services (`<Rooms short />`). Growth and Evolution stay in the rail and open on the services page. The list beside each picture opens that group’s services. The last room leads to the odd case, the lamp, then the closing screen. The words and the six cards fade with their room and are clipped to it.
+- **Home, the name:** the second screen (`src/app/name/`). “What do you call it?” is the label and the answer is the picture: you type straight into a word as wide as the screen. Twelve drawings of it sit below, one for each service, and each opens that service. The word is shared for the visit (`useChoice('own')`), so it is also in the lamp, the wall on Work, the brief and the poster. It is kept in the tab’s memory and never sent.
+- **Home, three apps:** under the name (`Three` in `src/apps/Shelf.tsx`). Three pictures taken from working apps. Each opens its service page at the app.
+- **Home, the rooms:** one full screen for each group that has services (`src/stage/Rooms.tsx`). The group’s name is cut out of paper, nearly as wide as the screen. Over the picture, every second letter hangs in front of it and the others behind. The letters cast real shadows and part a little as you scroll. Words stay small, at the foot of the screen. The list beside each picture opens that group’s services. Growth and Evolution stay in the row of cards and open on the services page. The last room leads to the odd case, the lamp, then the closing screen. The words and the cards fade with their room and are clipped to it.
 - **Home, the odd case:** between the rooms and the lamp (`src/app/odd/`). Twelve payments. You clear the first, a rule does the rest and stops at order 1047, which is the only orange thing on the screen. Move the rule and it asks more often, or lets the $12 through without asking. `odd.ts` is tested.
 - **Home, the lamp:** the screen before the last (`src/app/lamp/`). Scraps of paper hang between a lamp and a wall, each cut so its shadow lands in place from one spot only. It finds the spot once when you reach it, then the lamp is yours: drag it, use the arrow keys, or type another word. The cutting and the shadows are worked out in `light.ts`, tested. One scrap is orange.
-- **Services, the strips:** the first screen of `/services` (`Strips.tsx`). Twelve strips turn on one pin and a strip is as long as its starting price is high. The one you pick is orange. The six rooms follow.
-- **All services:** six rooms (`src/stage/Rooms.tsx`), one full screen for each piece of work. The group’s name is cut out of paper, nearly as wide as the screen. Over the picture, every second letter hangs in front of it and the others behind. The letters cast real shadows and part a little as you scroll. The name holds still while the picture in front of it is rebuilt for the next service. Each room has its own ground and its own paper (`rooms` in `forms.ts`). Words stay small, at the foot of the screen: the service on the left, the rest of its group on the right. Six cards stand on the bottom edge the way the bar hangs from the top one, and the room you are in stands taller. A room opens less than other pictures while scrolling, so its name can be read wherever you stop. The address follows the room.
+- **Services, the strips:** the first screen of `/services` (`Strips.tsx`). Twelve strips turn on one pin and a strip is as long as its starting price is high. The one you pick is orange. All twelve apps follow.
+- **All services:** `Shelf.tsx`. The four groups with services, each with its name and large pictures taken from the working apps. No two rows are cut the same way. Each opens its service page at the app. Growth and Evolution close the page together and say they have no set price. When an app changes, take its picture in `public/apps` again, about 1500 wide, cut to its most recognisable part.
 - **Studio page, letters as things:** six full screens on the bare lit wall (`src/app/studio/Wall.tsx`, forms `wall-clay`, `wall-fog`, `wall-tan`). Each has one big thing to take hold of, made of letters except in Before, a few words at its foot and one orange. In order: Notice, Before, Ripple, Try, Yours, Turn.
 - **Notice:** the word hangs from beams. The small orange I is the one to notice. Press a letter and it grows and takes the orange, then every beam slides until it is level. The balance is worked out in `hang.ts`, tested. On a phone the word hangs downwards. Its shadows are blurred once and moved, never blurred on each frame.
 - **Before:** one lamp shop’s page, before and after, with a line you drag between them. The lamp stands in the same place on both, so the line runs down its middle: off on the left, lit on the right. Old words sit left of it and new words right, so both can be read at rest. The new page puts the facts on the things they measure, and its lamp brightens as you show more. The room is a real 3D scene: every light ray is followed as it leaves the bulb, passes the linen and bounces off the wall, floor and chair. It is worked out once and kept as pictures in `public/room`, so the page needs no WebGL. The scene and the way to render it again are in `review/room-3d/`. It is a picture: nothing on it can be pressed.
@@ -169,17 +170,28 @@ One JPG per page in `public/share`, 1200 by 630, taken from the stage itself. Wh
 
 ## Service pages
 
-Keep the six rooms on the service index and the original 3D banner on each service page. Below the banner each service has one thing to play with, the word sample, and nothing competes with it. Fictional projects live in Work. The sample responds to touch and keyboard. Let the page scroll normally. Reduced motion keeps each choice and shows the result immediately. Label fictional work and simulations plainly.
+Keep the original 3D banner on each service page. Below it stands one working app, made for a made-up client, and nothing competes with it (`src/apps/`). Fictional projects live in Work. Let the page scroll normally. Label fictional work and simulations plainly.
+
+### Twelve working apps
+
+Otter, Halite, Northside, Heat, moved, Dahlia Row, Marrow, Spoke, Sill, Hearth, Long Noodle, Pine Lake and Number Nine. Each is something the client would use on an ordinary morning.
+
+- **Real first.** Every result is worked out in a tested `logic.ts` from what you do. It opens halfway through the job, with something to decide.
+- **One thing to take hold of:** a row of flowers, a dial, a timeline, a week. Words come second.
+- **One orange, and it means look here:** the flower that’s cut out, the cold water, the cracked fork, the two guests in one room. Never a second one for decoration. The flowers keep their own colours.
+- **A client may have its own lettering and its own corners.** The grounds stay ours: stone, bone, ink, pine, sage. Matte, no gloss, no bright full screens.
+- **Everything can be undone** or started again, works by keyboard, and fits a phone in one column. An app lays itself out from the width of its frame, so “Phone width” is honest.
+- Say what is simulated inside the app, where it matters: nothing is sent, no AI model runs, the server is in the browser.
+- The fonts are in `src/apps/fonts`, under the licence beside them. They load only with the app.
 
 ### One word, twelve ways
 
-Each service page opens, under its banner, with a full-screen sample that starts from the visitor’s own word (`src/samples/`). The word goes with them from service to service. Seal, Point, Rule, Trail, Street, Parts, Route, Pocket, Handover, Layers, Swarm and Drive each show what that service does, in our own letters.
+Twelve drawings start from the visitor’s own word (`src/samples/`). They are on Home and on the poster. Seal, Point, Rule, Trail, Street, Parts, Route, Pocket, Handover, Layers, Swarm and Drive each show what that service does, in our own letters.
 
 - The letters are outlines taken from Bricolage Grotesque (`glyphs.json`, 160 characters), so a drawing can be saved as an SVG that needs no font.
-- The sums are in `type.ts`, tested. The drawings are in `pieces.tsx`. `Sample.tsx` is the frame: a word, one slider, sometimes one choice, four papers.
+- The sums are in `type.ts`, tested. The drawings are in `pieces.tsx`.
 - One orange in each. Every result comes from the word: the heights, the distance, the gear ratio, the number of points.
 - A letter we don’t have is kept, never dropped. It shows as a box, and in Swarm its dots wait for a person.
-- It plays once when you reach it and again when the word changes. Reduced motion goes straight to the end.
 
 ## Worktable and Editions
 

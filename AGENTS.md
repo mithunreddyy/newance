@@ -7,8 +7,10 @@ Next.js App Router, React, strict TypeScript, CSS Modules. No UI library, icon s
 
 ```
 src/app/                    pages, globals.css (tokens and shared classes)
-src/app/services/           six rooms, one screen for each service (built by src/stage/Rooms.tsx, also used on the home page)
-src/app/services/[slug]/    one page for all twelve services: the banner, the word sample, then the details
+src/app/services/           the strips, then all twelve working apps in their groups (built by src/apps/Shelf.tsx)
+src/app/services/[slug]/    one page for all twelve services: the banner, the working app, then the details
+src/apps/                   twelve working apps, one for each service. Each has App.tsx, logic.ts, its tests and its own style. list.ts names the clients, Frame.tsx holds an app on a service page, Load.tsx fetches only the one shown
+src/app/apps/[slug]/        the same app at full size
 src/app/OneLine.tsx         draw one line on the home page, and it becomes six pieces
 src/app/name/               the big word you type into on the home page. It follows the visitor round the site
 src/app/odd/                the payment that waits for a person, on the home page
@@ -16,7 +18,7 @@ src/app/poster/             the visitor’s word drawn twelve ways on one sheet,
 src/app/lamp/               the lamp near the end of the home page. light.ts holds the cutting and the shadows
 src/app/work/               the wall of slats (Slats.tsx), then ten projects. Each has a page of its own. studies/ holds four of them and their rules
 src/app/contact/            one page to write to us. The visitor’s words line up as they answer
-src/samples/                one word, twelve ways: a sample for each service, made from the visitor’s word. type.ts holds the sums, word.ts the word’s rules, Drawing.tsx draws any of them anywhere
+src/samples/                one word, twelve ways: a drawing for each service, made from the visitor’s word, for the home page and the poster. type.ts holds the sums, word.ts the word’s rules, Drawing.tsx draws any of them anywhere
 src/stage/                  the 3D stage: forms (the pictures, painted on boards), engine (WebGL), Stage, Scene and Big, Walk (see it from the side)
 src/components/             Header, Chrome (footer), cards and Mark (logo), Price, useStay (keeps keyboard focus)
 src/app/studio/             the Studio page: six screens, each a thing made of letters
@@ -39,7 +41,7 @@ Next.js may be newer than your training. Its docs are in `node_modules/next/dist
 2. Results are computed from input the visitor can change. Never play back a fixed script.
 3. `logic.ts` is pure, has no imports, and keeps every item: what it can't handle is shown, never dropped.
 4. `logic.test.ts` covers the normal case, the odd case and empty input. It uses `node:test` and imports `./logic.ts` with the extension.
-5. Interactive studies are client components. A service’s sample goes in `src/samples/`. A fictional project goes in `src/app/work/`. Use `Moment` for a full-screen interaction. Say plainly what is simulated. If no AI model runs, say so.
+5. Interactive studies are client components. A service’s working app goes in `src/apps/`. A fictional project goes in `src/app/work/`. Use `Moment` for a full-screen interaction. Say plainly what is simulated. If no AI model runs, say so.
 6. Every choice can be undone, and the sample can be restored.
 7. Same first render on server and client: no `Date.now()`, `Math.random()` or `window` while rendering.
 
@@ -64,7 +66,7 @@ Real buttons, links, labels and table headers. Everything works by keyboard with
 
 The build reads the public site origin from `SITE_URL` and the owner’s calendar link from `NEXT_PUBLIC_BOOKING_URL`. Use the owner’s HTTPS addresses. Leave both unset when unknown. Rebuild after changing them. Never commit local environment files.
 
-GitHub Actions runs tests, typecheck and build. For browser regressions, run `npm run start -- --hostname 127.0.0.1 --port 3381` after building. In a second terminal run `node tests/browser.cjs` and `node tests/word.cjs` with an existing Playwright installation on `NODE_PATH` and its Chromium browser available.
+GitHub Actions runs tests, typecheck and build. For browser regressions, run `npm run start -- --hostname 127.0.0.1 --port 3381` after building. In a second terminal run `node tests/browser.cjs`, `node tests/apps.cjs` and `node tests/word.cjs` with an existing Playwright installation on `NODE_PATH` and its Chromium browser available.
 
 ## Before you finish
 Run `npm test`, `npm run typecheck` and `npm run build`. Open the page at 1440px and 390px. Click every control, trigger the odd case, then empty the input. If you can't run something, say so. Finish by listing what you changed, what you didn't check, and any fact you need from the owner.

@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { angle, apart, clock, day, drop, high, low, now, pull, quarters, saved, split, turn } from './logic.ts';
+test('the night before runs into the morning', () => { assert.equal(now(day, 0), 15); assert.equal(now(day, 24), 20); assert.equal(now(day, 95), 15); });
+test('a point can’t pass its neighbour or leave the day', () => { assert.equal(pull(day, 1, 0, 18)[1].at, day[0].at + apart); assert.equal(pull(day, 3, 999, 99)[3].at, quarters - apart); assert.equal(pull(day, 3, 90, 99)[3].to, high); assert.equal(pull(day, 0, day[0].at, day[0].to), day); });
+test('a new point goes in the longest stretch, up to six', () => { let p = day; for (let i = 0; i < 9; i++) p = split(p); assert.equal(p.length, 6); assert(p.every((x, i) => !i || x.at > p[i - 1].at)); });
+test('the last point can’t be taken away', () => assert.equal(drop([day[0]], 0).length, 1));
+test('the dial and its angle agree', () => { for (let t = low; t <= high; t += .5) assert.equal(turn(angle(t)), t); });
+test('a flat day saves nothing', () => { assert.equal(saved([{ at: 0, to: 20 }]), 0); assert(saved(day) > 0); assert.equal(saved([{ at: 0, to: low }]), 0); });
+test('times read like times', () => assert.deepEqual([clock(0), clock(26), clock(50)], ['12 am', '6.30 am', '12.30 pm']));

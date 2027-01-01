@@ -103,24 +103,15 @@ async function check(browser, width) {
   const kept = await page.inputValue('#kept');
   assert.match(kept, /What is it\?\nPeople order lamps[\s\S]+Sunday evening[\s\S]+Who will use it\?\nHotels/);
   assert.doesNotMatch(kept, /isn’t working/);
-  // One word goes round all twelve services, and each drawing can be kept.
-  await visit('/services/brand-identity');
-  const word = page.locator('#word'), { services } = await import('../src/data/services.ts');
-  await word.getByLabel('Your word').fill('odd');
-  for (const [i, s] of services.entries()) {
-    await page.waitForURL('**/services/' + s.slug + '*');
-    await page.waitForFunction((slug) => document.querySelector('main [data-form]')?.dataset.form === slug, s.slug);
-    assert.equal(await word.getByLabel('Your word').inputValue(), 'odd', s.slug);
-    const file = page.waitForEvent('download');
-    await word.getByText('Save the drawing').click();
-    const saved = await file, svg = require('node:fs').readFileSync(await saved.path(), 'utf8');
-    assert.match(saved.suggestedFilename(), /^odd-[a-z]+\.svg$/);
-    assert.match(svg, /^<svg [\s\S]*<path/);
-    assert.doesNotMatch(svg, /NaN|undefined|data-grow|var\(/, s.slug);
-    if (process.env.KEEP) await saved.saveAs(process.env.KEEP + '/' + width + '-' + i + '.svg');
-    await word.getByText(/^Take it to/).click();
-  }
-  await page.waitForURL('**/services/brand-identity*');
+  // The services page shows all twelve apps, and each opens its own service.
+  await visit('/services');
+  const jobs = page.locator('[data-job]');
+  assert.equal(await jobs.count(), 12);
+  for (const img of await jobs.locator('img').all()) { await img.scrollIntoViewIfNeeded(); await img.evaluate((el) => el.decode()); }
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+  await page.locator('[data-job=automations] a').click();
+  await page.waitForURL('**/services/automations#app');
+  await page.locator('#app').getByText('Two guests, one Garden.').waitFor();
   assert.deepEqual(errors, []);
   await page.close();
   console.log('Originals passed', width);

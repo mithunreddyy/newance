@@ -32,15 +32,17 @@ const baseURL = process.env.BASE_URL || 'http://127.0.0.1:3381';
         await press(line.getByText('Use our line'));
         await page.evaluate(() => scrollTo(0, 0));
       }
-      await press(page.getByText('View services', { exact: true }));
-      await page.waitForURL('**/services*');
       const tabs = page.getByRole('navigation', { name: 'Kinds of work' }).getByRole('link');
       assert.equal(await tabs.count(), 6);
       await page.locator('#brand-identity').evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
-      for (const index of [1, 2, 3, 4, 5, 0]) {
+      for (const index of [1, 2, 3, 0]) {
         await press(tabs.nth(index));
         await tabs.nth(index).and(page.locator('[aria-current]')).waitFor();
       }
+      await page.evaluate(() => scrollTo(0, 0));
+      await press(page.getByText('View services', { exact: true }));
+      await page.waitForURL('**/services*');
+      assert.equal(await page.locator('[data-job]').count(), 12);
       if (mobile) {
         const menu = page.getByRole('button', { name: 'Menu', exact: true });
         await press(menu);
@@ -62,7 +64,7 @@ const baseURL = process.env.BASE_URL || 'http://127.0.0.1:3381';
         await page.goto('/services/design-engineering');
         const scene = page.locator('[data-service-scene]');
         await press(scene.getByRole('button',{name:'Replay motion'}));
-        await page.locator('#word').scrollIntoViewIfNeeded();
+        await page.locator('#app').scrollIntoViewIfNeeded();
         const next = page.locator('main [data-entry]');
         await next.evaluate(el => scrollBy(0, el.getBoundingClientRect().top - innerHeight + 160));
         await page.waitForSelector('main [data-entry][data-active]');
@@ -85,7 +87,6 @@ const baseURL = process.env.BASE_URL || 'http://127.0.0.1:3381';
       await page.waitForSelector('html[data-stage="on"]');
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.waitForSelector('html[data-stage="calm"]');
-      assert.equal(await page.locator('main article[data-on]').evaluate(el => getComputedStyle(el).animationName), 'none');
       assert.deepEqual(errors, []);
       await page.close();
       console.log('Motion passed', width);

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Walk } from '@/stage/Walk';
 import { Rooms } from '@/stage/Rooms';
 import { Big, Scene } from '@/stage/Scene';
+import { Three } from '@/apps/Shelf';
 import { Lamp } from './lamp/Lamp';
 import { Name } from './name/Name';
 import { Odd } from './odd/Odd';
@@ -27,9 +28,10 @@ export default function Home() {
         </div>
       </section>
       <Name />
+      <Three />
       <Fan />
       <OneLine />
-      <Rooms short />
+      <Rooms />
       <Odd />
       <Lamp />
       <Scene form="turn">

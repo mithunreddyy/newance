@@ -23,32 +23,19 @@ const baseURL = process.env.BASE_URL || 'http://127.0.0.1:3381';
         await hero.locator('[data-spot]').waitFor();
         assert.equal(await hero.locator('button[data-walk]').count(),1);
         assert.equal(await hero.locator('a[href^="/start"]').getAttribute('href'),'/start?service='+slug);
-        // The word sample: type, an odd letter, nothing, then back.
-        const sample = page.locator('#word'), field = sample.getByLabel('Your word'), said = sample.locator('[role=status]'), art = sample.locator('svg');
-        await sample.scrollIntoViewIfNeeded();
-        const before = await art.innerHTML();
-        await field.fill('odd');
-        assert.notEqual(await art.innerHTML(), before, slug);
-        assert.match(await art.getAttribute('aria-label'), /^odd\. /);
-        await field.fill('漢x');
-        assert((await art.locator('path').count()) > 0);
-        if (slug === 'ai-agents') assert.match(await said.innerText(), /wait for a person/);
-        const range = sample.getByRole('slider');
-        await range.press('End'); const end = await art.innerHTML();
-        await range.press('Home');
-        assert.notEqual(await art.innerHTML(), end, slug);
-        for (const key of await sample.locator('[role=group] button').all()) { await key.click(); assert.equal(await key.getAttribute('aria-pressed'), 'true'); }
-        assert.doesNotMatch(await art.innerHTML(), /NaN|undefined|Infinity/, slug);
-        await field.fill('');
-        assert.equal(await said.innerText(), 'Type a word to begin.');
-        assert(await sample.getByText('Save the drawing').isDisabled());
-        await field.fill('WWWWWWWWWW');
+        // The working app: it loads, fits, goes to phone width, starts again and opens on its own. tests/apps.cjs uses each one.
+        const app = page.locator('#app'), held = app.locator('button, input');
+        await app.scrollIntoViewIfNeeded();
+        await page.waitForFunction(() => document.querySelectorAll('#app button, #app input').length > 3);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, slug);
-        await sample.getByText('Start again').click();
-        assert.equal(await field.inputValue(), 'newance');
-        assert.equal(await page.locator('main figure,#featured,#sample,#workshop').count(),0);
-        if (reduced) assert.equal(await sample.evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a.effect.getComputedTiming().endTime>1).length),0,slug);
-        // The question under the sample goes to the brief only when it is answered, and can be taken back.
+        const narrow = app.getByRole('button', { name: 'Phone width' });
+        if (width > 780 && slug !== 'mobile-app') { await narrow.click(); assert.equal(await narrow.getAttribute('aria-pressed'), 'true'); assert(await app.evaluate((el) => el.querySelector('[data-phone]').offsetWidth) <= 390); await narrow.click(); }
+        await app.getByRole('button', { name: 'Start again' }).click();
+        await page.waitForFunction(() => document.querySelectorAll('#app button, #app input').length > 3);
+        assert((await held.count()) > 3);
+        assert.equal(await app.getByRole('link', { name: 'Open it full size' }).getAttribute('href'), '/apps/' + slug);
+        if (reduced) assert.equal(await app.evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a.effect.getComputedTiming().endTime>1).length),0,slug);
+        // The question under the app goes to the brief only when it is answered, and can be taken back.
         const choice = page.getByRole('region',{name:'Project decision'}), answers = choice.locator('button');
         await answers.first().click();
         assert.equal(await choice.getByRole('link').getAttribute('href'),'/start?service='+slug);

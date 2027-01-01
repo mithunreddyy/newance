@@ -1,0 +1,15 @@
+/** Twelve made-up clients, one working app each. `tint` is the ground it sits on here. `odd` is the one orange thing in it. */
+export const apps: Record<string, { name: string; client: string; does: string; odd: string; tint: string; try: string }> = {
+  'brand-identity': { name: 'Otter', client: 'a river swimming club', does: 'Volunteers make their own notices, and can’t pick colours nobody can read.', odd: 'How cold the water is', tint: '#d1d9d5', try: 'Change a notice, then save it.' },
+  'pitch-deck': { name: 'Halite', client: 'a maker of salt batteries', does: 'A deck with its sums inside. Change a number while the room is asking about it.', odd: 'The evening nobody covers', tint: '#e6e4dc', try: 'Open slide 3 and resize the battery.' },
+  'design-system': { name: 'Northside', client: 'a city library', does: 'Five parts and one set of rules. Change a rule and every part follows.', odd: 'The overdue book', tint: '#dcd2c5', try: 'Pick a pale colour and see what it says.' },
+  animation: { name: 'Heat, moved', client: 'a heat pump fitter', does: 'A ten second film on its timeline. Every part can be moved.', odd: 'The heat', tint: '#d9d7cd', try: 'Press play, then drag a bar.' },
+  website: { name: 'Dahlia Row', client: 'a flower farm', does: 'A shop that is one row in a field. Pick the stems, and check out.', odd: 'The one that’s cut out', tint: '#d9d7cd', try: 'Pick ten stems and order them.' },
+  'framer-webflow': { name: 'Marrow', client: 'a corner café', does: 'The café’s page, and the editor its owner opens before the doors do.', odd: 'What guests can’t see yet', tint: '#e6e4dc', try: 'Mark a dish sold out, then publish.' },
+  'web-app': { name: 'Spoke', client: 'a bike workshop', does: 'The whole day on one screen: who is fixing what, and when it’s ready.', odd: 'The owner who hasn’t said yes', tint: '#d1d9d5', try: 'Drag a waiting bike onto the day.' },
+  'mobile-app': { name: 'Sill', client: 'people with too many plants', does: 'It knows who is thirsty, and says nothing when nobody is.', odd: 'The thirsty one', tint: '#dcd2c5', try: 'Water a plant, then skip to tomorrow.' },
+  'design-engineering': { name: 'Hearth', client: 'a thermostat maker', does: 'A dial, and a day you can pull into shape by finger or by keyboard.', odd: 'The warmth right now', tint: '#e6e4dc', try: 'Drag the evening up two degrees.' },
+  'full-stack': { name: 'Long Noodle', client: 'a noodle bar', does: 'The guest, the kitchen and the cupboard, all on the same data.', odd: 'The order it had to refuse', tint: '#dcd2c5', try: 'Order until the eggs run out.' },
+  'ai-agents': { name: 'Pine Lake', client: 'a campsite', does: 'A front desk that answers from the camp’s own guide, and shows the line.', odd: 'The question it won’t guess at', tint: '#d1d9d5', try: 'Ask about cars, then about nuts.' },
+  automations: { name: 'Number Nine', client: 'a small guesthouse', does: 'Bookings that look after themselves, until two people want one room.', odd: 'Two guests, one room', tint: '#d9d7cd', try: 'Settle the two guests who want the Garden.' },
+};

@@ -43,7 +43,7 @@ export const look = () => again?.();
  * One canvas behind every page. It reads the page instead of being told: whichever [data-form] element is
  * at the middle of the screen, pointed at or focused is the picture the boards make.
  */
-export function Stage() {
+function Wall() {
   const canvas = useRef<HTMLCanvasElement>(null), read = useRef<() => void>(undefined), path = usePathname();
 
   useEffect(() => {
@@ -145,3 +145,6 @@ export function Stage() {
   useEffect(() => { read.current?.(); }, [path]);
   return <canvas ref={canvas} className={css.stage} aria-hidden="true" />;
 }
+
+/** A full-size app covers the whole screen, so nothing is drawn behind it. */
+export function Stage() { return usePathname().startsWith('/apps/') ? null : <Wall />; }

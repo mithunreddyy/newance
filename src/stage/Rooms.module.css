@@ -17,18 +17,14 @@
   .about[data-on], .list { animation: lift 300ms var(--ease); }
   @keyframes lift { from { translate: 0 var(--travel); } }
   .rail { scroll-behavior: smooth; }
-  .list a { transition: translate 150ms var(--ease); }
-  .list a[aria-current] { translate: -.5rem; }
 }
 .about:not([data-on]) a { pointer-events: none; }
 .about h2 { font-size: clamp(1.5rem, 1rem + 1.2vw, 2.25rem); line-height: 1; }
 .about p { margin-top: 0.625rem; line-height: 1.35; }
-.about .price { font-weight: 600; }
 .about :global(.btn) { margin-top: 1.125rem; }
 .list { right: var(--gutter); max-width: 22vw; text-align: right; }
 .list a { display: block; padding-block: 0.3125rem; line-height: 1.2; text-decoration: none; }
 @media (pointer: coarse) { .list a { padding-block: 0.8rem; } }
-.list a[aria-current] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; }
 /* Six cards stand on the bottom edge, the way the bar hangs from the top one. The room you are in stands taller. */
 /* Only the backing extends above the tab. The label and scroll bounds stay fixed. */
 .rail { --drop: 0.75rem; position: absolute; inset: auto var(--gutter) 0; display: flex; align-items: end; height: 3.75rem; gap: 0.3125rem; overflow: auto hidden; scrollbar-width: none; pointer-events: auto; }

@@ -28,6 +28,6 @@ export function Name() {
         {!empty && <Link className="btn decide" href="/poster">See the poster</Link>}
       </div>
     </div>
-    <ul ref={box}>{pieces.map(([slug, name]) => <li key={slug}><Link href={`/services/${slug}#word`}><span className={css.art}>{Drawing && <Drawing slug={slug} word={drawn} W={600} H={460} aria-hidden="true" />}</span>{name}</Link></li>)}</ul>
+    <ul ref={box}>{pieces.map(([slug, name]) => <li key={slug}><Link href={'/services/' + slug}><span className={css.art}>{Drawing && <Drawing slug={slug} word={drawn} W={600} H={460} aria-hidden="true" />}</span>{name}</Link></li>)}</ul>
   </section>;
 }

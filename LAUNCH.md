@@ -37,7 +37,7 @@ Check /robots.txt, /sitemap.xml and /llms.txt on the production origin. The serv
 
 ## Local checks
 
-Run npm test, npm run typecheck and npm run build. Run `node tests/browser.cjs`, `node tests/studio.cjs` and `node tests/originals.cjs` with Playwright on NODE_PATH against the default production build. For tests/launch.cjs use the following dummy settings in a separate shell without real credentials. The browser test intercepts submissions.
+Run npm test, npm run typecheck and npm run build. Run `node tests/browser.cjs`, `node tests/apps.cjs`, `node tests/service-work.cjs`, `node tests/studio.cjs` and `node tests/originals.cjs` with Playwright on NODE_PATH against the default production build. For tests/launch.cjs use the following dummy settings in a separate shell without real credentials. The browser test intercepts submissions.
 
 ```sh
 export SITE_URL=https://studio.example NEXT_PUBLIC_BOOKING_URL=https://calendar.example/newance

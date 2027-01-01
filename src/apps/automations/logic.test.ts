@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { decide, free, fresh, inbox, jobs, rules, run } from './logic.ts';
+const all = (s: ReturnType<typeof run>) => s.booked.length + s.turned.length + s.queue.length + (s.waiting ? 1 : 0);
+test('it stops at the first clash and loses nobody', () => { const s = run(fresh(), rules); assert.equal(s.waiting!.b.who, 'Lily Brandt'); assert.equal(s.booked.length, 3); assert.equal(all(s), inbox.length); });
+test('another room settles a clash, and the next stop is a deposit', () => { let s = run(fresh(), rules); const r = free(s, s.waiting!.b); assert(r.length); s = run(decide(s, rules, r[0]), rules); assert.equal(all(s), inbox.length); while (s.waiting) { s = run(decide(s, rules, 'say no'), rules); } assert.equal(s.booked.length + s.turned.length, inbox.length); });
+test('a person can’t put two guests in one room', () => { const s = run(fresh(), rules); assert.equal(decide(s, rules, s.waiting!.b.room), s); assert.equal(decide(s, rules, 'let in'), s); });
+test('a lower deposit asks less often', () => { const stops = (deposit: number) => { let n = 0, s = run(fresh(), { ...rules, deposit }); while (s.waiting) { n++; s = run(decide(s, rules, 'say no'), { ...rules, deposit }); } return n; }; assert(stops(0) < stops(50)); });
+test('jobs follow the switches', () => { assert.equal(jobs(inbox[0], rules).length, 3); assert.deepEqual(jobs(inbox[0], { ...rules, text: false, clean: false, invoice: false }), []); assert.match(jobs(inbox[1], rules)[2], /Receipt/); assert.match(jobs(inbox[6], rules)[0], /the Novaks/); });
+test('an empty inbox is finished at once', () => { const s = fresh([]); assert.equal(run(s, rules), s); });

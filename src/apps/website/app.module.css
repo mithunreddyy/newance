@@ -1,0 +1,35 @@
+.app { min-height: 100%; height: 100%; overflow: auto; display: flex; flex-direction: column; background: #e6e0d6; color: #21251f; font-size: 16px; line-height: 1.4; }
+.app header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 14px 28px; border-bottom: 1px solid #21251f26; }
+.logo { font: 400 24px/1 var(--young); min-height: 44px; }
+.bag { min-height: 44px; font-weight: 500; text-decoration: underline; text-underline-offset: 5px; } .bag b { font-weight: 700; margin-left: 6px; }
+.top { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding: 26px 28px 0; }
+.app h3 { font: 400 clamp(32px, 4.6cqi, 62px)/1.02 var(--young); letter-spacing: -.02em; outline: 0; }
+.top > div { max-width: 270px; }
+.link { text-decoration: underline; text-underline-offset: 4px; font-weight: 600; min-height: 44px; }
+.row { flex: 1; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); align-items: end; padding: 0 14px; min-height: 300px; background: linear-gradient(#0000 calc(100% - 66px), #cbbfae 0); }
+.row button { display: grid; grid-template-rows: minmax(0, 1fr) 66px; height: 100%; text-align: center; min-height: 0; }
+.row svg { width: 100%; height: 100%; min-height: 0; overflow: visible; transform-origin: 50% 100%; transition: transform .5s cubic-bezier(.2,1.4,.4,1); }
+.row span { padding: 9px 4px; font-size: 15px; line-height: 1.15; font-weight: 500; }
+.row [aria-pressed=true] svg { transform: rotate(1.5deg) scale(1.06); } .row [aria-pressed=true] span { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.row button:hover svg { transform: rotate(-1.5deg); } .row button:focus-visible { outline-offset: -3px; }
+.pick { display: grid; grid-template-columns: 1.15fr 1.5fr auto auto; gap: 26px; align-items: center; padding: 16px 28px 18px; background: #21251f; color: #f3f1ea; }
+.pick h4 { font: 400 25px/1.1 var(--young); } .pick dl { display: flex; gap: 24px; } .pick dt { font-size: 14px; color: #c3c9bf; } .pick dd { font-weight: 600; white-space: nowrap; }
+.count { display: inline-flex; align-items: center; border: 1px solid currentColor; } .count button { width: 44px; height: 44px; text-align: center; font-size: 22px; } .count button:disabled { opacity: .35; } .count output { min-width: 30px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.go { display: grid; grid-template-columns: auto auto; justify-content: end; align-items: center; gap: 2px 16px; } .go p { grid-column: 1 / -1; text-align: right; } .go .main { grid-column: 2; }
+.main { min-height: 48px; padding: 0 22px; background: #f3f1ea; color: #21251f; font-weight: 700; } .main:disabled { background: #4a5148; color: #fff; }
+.till { display: grid; grid-template-columns: 1fr 1fr; flex: 1; } .bunch { padding: 28px; background: #d9cdbd; } .where { padding: 28px; display: grid; gap: 16px; align-content: start; }
+.bunch svg { display: block; width: min(100%, 360px); margin: 6px auto; } .till h3 { font-size: 36px; }
+.bunch li { display: grid; grid-template-columns: 1fr auto 62px; align-items: center; padding: 6px 0; border-top: 1px solid #21251f30; } .bunch b { text-align: right; font-weight: 700; } .sum { display: flex; justify-content: space-between; border-top: 1px solid #21251f30; padding: 11px 0; }
+.field { display: grid; gap: 4px; font-weight: 600; } .field :is(input, textarea) { height: 48px; border: 0; border-bottom: 2px solid #21251f; background: #fdfcf6; padding: 0 12px; font-size: 17px; font-weight: 400; } .field textarea { height: auto; padding: 10px 12px; resize: none; } .field small { font-weight: 400; color: #545a51; font-size: 14px; }
+.app em { font-style: normal; font-weight: 500; color: #a31621; } .field [aria-invalid=true] { border-color: #a31621; background: #fff; }
+.where fieldset { border: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; } .where legend { font-weight: 600; } .where fieldset label { display: flex; align-items: center; gap: 8px; min-height: 44px; } .where fieldset input { width: 20px; height: 20px; accent-color: #21251f; } .where fieldset em { flex-basis: 100%; }
+.where .main { background: #21251f; color: #fff; } .out { fill: #ee6038; } .end { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .soft { color: #545a51; }
+.done { flex: 1; display: grid; align-content: center; justify-items: start; gap: 16px; padding: 40px 28px; background: #f3f1ea; } .done h3 { max-width: 13em; } .done p { max-width: 36em; } .done .main { background: #21251f; color: #fff; }
+@container (max-width: 860px) {
+  .app { height: auto; overflow: visible; } .app header { padding: 8px 16px; } .app header p { display: none; }
+  .top { display: block; padding: 20px 16px 0; } .top > div { margin-top: 10px; max-width: none; }
+  .row { grid-template-columns: repeat(9, 128px); overflow-x: auto; height: 430px; flex: none; padding: 30px 10px 0; background: linear-gradient(#0000 calc(100% - 66px), #cbbfae 0); }
+  .pick { grid-template-columns: 1fr auto; gap: 14px; padding: 18px 16px; } .pick dl, .go { grid-column: 1 / -1; justify-content: space-between; } .go p { text-align: left; }
+  .till { grid-template-columns: minmax(0, 1fr); } .bunch, .where { padding: 20px 16px; } .till h3 { font-size: 32px; } .done { min-height: 480px; padding: 30px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .row svg { transition: none; } }

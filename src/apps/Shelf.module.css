@@ -1,0 +1,20 @@
+.shelf, .three { position: relative; z-index: 1; background: var(--bone); color: var(--ink); padding: clamp(3rem, 7vw, 7rem) var(--gutter); }
+.group { scroll-margin-top: 4.5rem; } .group + .group { margin-top: clamp(4rem, 9vw, 9rem); }
+.group header, .three header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .5rem 3rem; margin-bottom: 1.5rem; }
+.group h2, .three h2 { font-size: clamp(3rem, 8vw, 8.5rem); } .group header p, .three header p { max-width: 24em; font-size: 1.1875rem; line-height: 1.35; }
+.shelf ul, .three ul { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 4rem) clamp(.75rem, 1.6vw, 1.75rem); }
+.shelf li { scroll-margin-top: 5rem; }
+.shelf li a, .three li a { display: block; text-decoration: none; } .shelf li a > span:last-child, .three li a > span:last-child { display: block; margin-top: .125rem; }
+.plate { display: block; height: clamp(20rem, 40vw, 40rem); overflow: hidden; border-radius: var(--radius-s); } .plate img { width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50% 50%); display: block; }
+.line { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-top: .875rem; font-size: clamp(1.1875rem, 1.6vw, 1.5rem); line-height: 1.15; } .line b { font-weight: 600; letter-spacing: -.02em; } .line > span { white-space: nowrap; font-weight: 600; }
+@media (hover: hover) { .shelf a:hover b, .three a:hover b { text-decoration: underline; text-underline-offset: .16em; text-decoration-thickness: 2px; } }
+/* No two rows are cut the same way. */
+.shelf [data-job] { grid-column: span 6; }
+.shelf :is([data-job=pitch-deck], [data-job=animation], [data-job=web-app], [data-job=design-engineering], [data-job=automations]) { grid-column: span 7; }
+.shelf :is([data-job=brand-identity], [data-job=design-system], [data-job=framer-webflow], [data-job=mobile-app], [data-job=ai-agents]) { grid-column: span 5; }
+.shelf :is([data-job=website], [data-job=full-stack]) { grid-column: 1 / -1; }
+.three li { grid-column: span 4; } .three .plate { height: clamp(20rem, 36vw, 36rem); } .three li:first-child { grid-column: span 6; } .three li:not(:first-child) { grid-column: span 3; }
+.three > :global(.btn) { margin-top: 2rem; } .note { margin-top: 3rem; }
+@media (max-width: 780px) { .shelf ul, .three ul { gap: 2rem; } .shelf li[data-job], .three li:is(:first-child, :not(:first-child)) { grid-column: 1 / -1; } .plate, .three .plate { height: 88vw; } .shelf :is([data-job=website], [data-job=pitch-deck], [data-job=animation], [data-job=web-app], [data-job=automations]) .plate, .three li:first-child .plate { height: 68vw; } .line > span { font-size: 1.0625rem; } }
+@media (min-width: 781px) { .shelf :is([data-job=website], [data-job=full-stack]) .plate { height: auto; aspect-ratio: 1560 / 860; } }
+:is([data-job=full-stack], [data-job=website], [data-job=web-app], [data-job=animation], [data-job=pitch-deck], [data-job=design-engineering], [data-job=automations]) .plate { --at: 0% 0%; }
