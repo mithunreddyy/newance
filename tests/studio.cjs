@@ -175,6 +175,9 @@ const baseURL = 'http://127.0.0.1:3381';
       assert.equal(await page.inputValue('#brief'),'A real shop');
       await click('Delete saved draft');
       await visit('/studio');
+      // The letter board once grew wider than the page and took its button with it.
+      assert(await page.getByRole('switch', {name:'Show NEW instead of OLD'}).evaluate(board =>
+        [...board.children, board.closest('section').querySelector('.btn')].every(el => el.getBoundingClientRect().right <= innerWidth)));
       const board = page.getByRole('switch', {name:'Show NEW instead of OLD'});
       await board.focus();
       await board.press('Enter');

@@ -273,7 +273,6 @@ export const forms = {
     x: 40 + i * 366, y: k * 310, w: 366, h: 310, z: [[-6, 26], [38, 6], [2, 32]][i][k], fill, draw: (p) => p.say(t, 183, 520 - k * 310, { size: 580, weight: 700, col, align: 'center' }),
   }))) },
 } satisfies Record<string, Form>;
-export type FormName = keyof typeof forms;
 
 // One line, made into pieces. Prints are kept by name, so every line gets a new one.
 const lines = new Map<string, Form>(); let drawn = 0;
