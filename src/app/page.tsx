@@ -7,6 +7,8 @@ import { Walk } from '@/stage/Walk';
 import { Rooms } from '@/stage/Rooms';
 import { Big, Scene } from '@/stage/Scene';
 import { Lamp } from './lamp/Lamp';
+import { Name } from './name/Name';
+import { Odd } from './odd/Odd';
 import { OneLine } from './OneLine';
 import css from './page.module.css';
 
@@ -24,9 +26,11 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <Name />
       <Fan />
       <OneLine />
       <Rooms short />
+      <Odd />
       <Lamp />
       <Scene form="turn">
         <Big lines={['The difference', 'is in the', 'details.']} />

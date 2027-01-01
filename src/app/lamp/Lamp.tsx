@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { arrow, drag } from '@/components/drag';
+import { useChoice } from '@/app/studio/table/session';
 import { glide } from '@/scenes/glide';
 import { cast, cut, hang, type Point } from './light';
 import css from './Lamp.module.css';
@@ -14,7 +15,7 @@ type Bit = { at: Point; w: number; h: number; depth: number; hot: boolean; ink: 
 export function Lamp() {
   const section = useRef<HTMLElement>(null), wall = useRef<HTMLCanvasElement>(null), bulb = useRef<HTMLButtonElement>(null);
   const at = useRef<Point>(off), size = useRef({ w: 1, h: 1, k: 1 }), bits = useRef<Bit[]>([]), shade = useRef<HTMLCanvasElement>(null), stop = useRef(() => {});
-  const [word, setWord] = useState(ours), [say, setSay] = useState<'' | 'near' | 'reads'>(''), latest = useRef(word);
+  const [word, setWord] = useChoice('own'), [say, setSay] = useState<'' | 'near' | 'reads'>(''), latest = useRef(word);
   latest.current = word;
 
   const draw = () => {
@@ -90,7 +91,8 @@ export function Lamp() {
     });
     return () => { gone = true; size.disconnect(); seen?.disconnect(); stop.current(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(build, [word]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The word can change elsewhere on the page, so cutting waits for a pause in the typing.
+  useEffect(() => { const t = setTimeout(build, 180); return () => clearTimeout(t); }, [word]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const hold = (e: PointerEvent<HTMLButtonElement>) => { stop.current(); const a = at.current, { w, h } = size.current; drag(e, (dx, dy) => put(a.x + dx / w, a.y + dy / h), () => {}); };
   const nudge = (e: KeyboardEvent) => {
@@ -120,7 +122,7 @@ export function Lamp() {
       </button>
     </div>
     <div className={css.foot}>
-      <label>Cut another word<input value={word} maxLength={14} autoComplete="off" spellCheck={false} onChange={(e) => setWord(e.target.value)} /></label>
+      <label>Cut another word<input value={word} maxLength={10} autoComplete="off" spellCheck={false} onChange={(e) => setWord(e.target.value)} /></label>
       <p role="status">{!text ? 'Type a word and it gets cut up.' : say === 'reads' ? 'It reads. Only the light moved.' : say === 'near' ? 'Nearly. A little more.' : 'One spot makes this a word.'}</p>
       <div>
         {word !== ours && <button type="button" className="btn" onClick={() => setWord(ours)}>Put newance back</button>}

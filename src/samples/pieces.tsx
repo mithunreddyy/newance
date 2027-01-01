@@ -27,7 +27,7 @@ const lost = (set: Letter[]) => set.find((l) => !l.known)?.ch;
 
 /** Brand identity. Each letter is stamped round a ring of its own, and the first one sits in the middle. */
 function Seal({ set, W, H, ink, v }: Art) {
-  const all = list(set), R = Math.min(W * 0.47, H * 0.46), core = R * Math.max(0.16, 0.5 - all.length * 0.04), band = Math.min(R * 0.3, (R - core) / all.length), wide = W > 800;
+  const all = list(set), R = Math.min(W * 0.47, H * 0.46), core = R * Math.max(0.16, 0.5 - all.length * 0.04), band = Math.min(R * 0.3, (R - core) / all.length), wide = W > 800 && W > H;
   const seal = all.map((l, i) => {
     const r = core + band * (all.length - i - 0.5), h = band * 0.8, w = (l.box[2] - l.box[0]) * h / (l.box[3] - l.box[1] || 1), count = Math.max(3, Math.floor(2 * Math.PI * (r - h * 0.28) / (Math.min(w, h * 2.2) + band * 0.16)));
     const d = fit(l, h * 2.2, h, 0, -r);
@@ -88,7 +88,7 @@ function Trail({ set, W, H, ink, v, k }: Art) {
 
 /** Website. The word is a street. The later it gets, the more windows are lit. One door is open. */
 function Street({ set, W, H, ink, v }: Art) {
-  const up = upper(set), word = line(up, W * 0.84, H * 0.7, W * 0.48, H * 0.55), s = word.s, sy = Math.max(s, Math.min(s * 2.5, H * 0.72 / 680)), y = H * 0.9, deep = Math.min(26, 90 * s), all = list(up), home = Math.floor(all.length / 2);
+  const up = upper(set), word = line(up, W * 0.84, H * 0.7, W * 0.48, H * 0.55), s = word.s, sy = Math.max(s, Math.min(s * (H > W ? 4 : 2.5), H * 0.72 / 680)), y = H * 0.9, deep = Math.min(26, 90 * s), all = list(up), home = Math.floor(all.length / 2);
   const pane = 46, lit = 0.12 + 0.75 * (v - 18) / 6;
   let seen = -1;
   return <>

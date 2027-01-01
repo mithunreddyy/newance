@@ -1,0 +1,28 @@
+.odd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 3rem) clamp(2rem, 7vw, 8rem); align-content: center; min-height: 100svh; padding: calc(var(--bar) + 1rem) var(--gutter) 3rem; background: var(--sage); color: var(--ink); }
+.odd h2 { grid-column: 1 / -1; max-width: 17em; font-size: clamp(2.5rem, 5.6vw, 6.5rem); min-height: 1.8em; }
+.pile { align-self: start; }
+.pile li { display: grid; grid-template-columns: 1fr 1fr minmax(0, 1.5fr); gap: .75rem; padding: .5rem 1rem; margin-bottom: 3px; background: var(--sheet); border-radius: 8px; line-height: 1.35; box-shadow: 0 1px 3px #18211d2e; rotate: var(--tilt); translate: var(--push); font-variant-numeric: tabular-nums; }
+.pile li:nth-child(3n) { background: #e9e0d5; }
+.pile b { text-align: right; font-weight: 600; }
+.pile[data-going] li { rotate: 0deg; translate: 0; }
+.pile[data-going] li[data-wait] { translate: 1.25rem; outline: 2px solid var(--ink); }
+.side { display: grid; gap: 1.5rem; align-content: start; }
+.case { padding: clamp(1.25rem, 2.4vw, 2.5rem); border-radius: var(--radius); background: var(--flame); rotate: -2deg; box-shadow: 0 1.5rem 2.5rem -1.25rem #18211d90; font-size: 1.1875rem; line-height: 1.35; }
+.case[data-calm] { background: var(--sheet); rotate: 0deg; }
+.case strong { display: block; margin: .35rem 0 .75rem; font-size: clamp(2.75rem, 5.4vw, 6rem); font-weight: 600; font-stretch: 90%; line-height: .92; letter-spacing: -.045em; }
+.case div, .rule > div:last-child { display: flex; flex-wrap: wrap; gap: .625rem; margin-top: 1.25rem; }
+.rule > div:last-child { margin-top: .75rem; }
+.small { font-size: 1rem; }
+.small a { display: inline-block; padding-block: .65rem; text-decoration-color: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  .pile li { transition: rotate 500ms var(--ease) calc(var(--i) * 55ms), translate 500ms var(--ease) calc(var(--i) * 55ms); }
+  .case:not([data-calm]) { animation: stop 600ms var(--ease) 500ms backwards; }
+  @keyframes stop { from { opacity: 0; transform: translateX(-3rem) rotate(4deg); } }
+}
+@media (max-width: 900px) {
+  .odd { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .side { order: 1; }
+  .pile { order: 2; }
+  .pile li { grid-template-columns: 5.1rem 6rem minmax(0, 1fr); gap: .35rem; padding-inline: .6rem; font-size: .9375rem; }
+  .pile[data-going] li[data-wait] { translate: 0; }
+}

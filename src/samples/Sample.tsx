@@ -6,9 +6,10 @@ import { services } from '@/data/services';
 import { glide } from '@/scenes/glide';
 import { font, papers, pieces, type Paper } from './pieces';
 import { letters } from './type';
+import { file, filename, keep } from './Drawing';
+import { ours } from './word';
 import css from './Sample.module.css';
 
-const ours = 'newance';
 const title = (slug: string) => services.find((s) => s.slug === slug)!.title.join(' ').replace('High stakes presentation, p', 'P').replace('Production-ready d', 'D').replace(' development', '').replace('software/app', 'app');
 
 /** One word, twelve ways. The visitor's word goes with them from service to service, and each makes something else of it. */
@@ -30,15 +31,7 @@ export function Sample({ slug }: { slug: string }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const type = (to: string) => { write(to); if (seen.current) play(); };
 
-  const save = () => {
-    const copy = svg.current!.cloneNode(true) as SVGSVGElement;
-    copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); copy.setAttribute('width', String(size.W)); copy.setAttribute('height', String(size.H));
-    for (const el of copy.querySelectorAll('[data-grow]')) { el.removeAttribute('data-grow'); el.removeAttribute('style'); }
-    // A drawing program reads the attribute and may not read the style.
-    for (const el of copy.querySelectorAll<SVGElement>('[style*=translate]')) { el.setAttribute('transform', el.style.transform.replace(/px/g, '')); el.removeAttribute('style'); }
-    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' })), a = document.createElement('a');
-    a.href = url; a.download = `${word.trim().replace(/[^\p{L}\p{N}]+/gu, '-') || 'word'}-${piece.name.toLowerCase()}.svg`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+  const save = () => keep(file(svg.current!, size.W, size.H), `${filename(word)}-${piece.name.toLowerCase()}.svg`);
   const changed = word !== ours || v !== (piece.run?.[1] ?? piece.slide.at) || k !== 0 || paper !== piece.paper;
   const say = empty ? 'Type a word to begin.' : piece.say(set, v, k), { Draw } = piece;
 
@@ -60,6 +53,7 @@ export function Sample({ slug }: { slug: string }) {
       <div>
         {changed && <button type="button" className="btn" onClick={() => { stop.current(); write(ours); slide(piece.run?.[1] ?? piece.slide.at); pick(0); stock(piece.paper); }}>Start again</button>}
         <button type="button" className="btn" disabled={empty} onClick={save}>Save the drawing</button>
+        <Link className="btn" href="/poster">See all twelve</Link>
         <Link className="btn decide" href={`/services/${next.slug}#word`}>Take it to {title(next.slug)}</Link>
       </div>
     </div>
