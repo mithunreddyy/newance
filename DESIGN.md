@@ -118,6 +118,7 @@ Bricolage Grotesque, one variable file kept in the project (weight 200 to 800, w
 - **Ripple, Studio page:** a field of one letter that behaves like water. Drag the stone or press anywhere, and each letter changes weight and width as the wave passes. The rules are in `src/app/studio/water.ts`, tested. It moves once when you reach it and stops when it settles. The stone is its only orange. This is the one place type goes under 400, because the thin letters are the low water.
 - **Start, three sheets:** one question on each. The one you are answering opens wide with ruled lines, and the others wait with your words on them. A sheet stays open until you go to another, so a button never moves as you press it. The wall takes the colour of the group you pick (`wall-<group>`). Any one answer is enough. On a phone the sheets stand in a pile.
 - **Work, the wall:** the first screen of `/work` (`Slats.tsx`). Eighteen three-sided slats carry two projects at a time, so halfway between them you see both. Drag it, slide it or walk a project at a time. The pictures in `public/work` are taken from the covers below. Take one again when its cover changes.
+- **Work, four about the odd case:** City run, Atlas, First post and On balance (`src/app/work/studies/`) began on the service pages. A route goes round a closed bridge, a letter without a source waits for the printer, and a payment that doesn’t match is held. The rules are in `logic.ts`, tested.
 - **Contact, the line-up:** the visitor’s first answer hangs on nine boards at different depths (`src/app/contact/`). Each of three answers walks them round until it reads, then the way on turns orange. The questions are the same three as the brief, and the answers go into it. The maths is in `boards.ts`, tested.
 - **Pricing:** one sheet of coloured paper cut into twelve. A piece takes as much of the sheet as it costs, so the area is the price. The biggest piece in the middle is the only orange one. Lift a piece out and the others are cut smaller to make room. The work stands in the gap, on the studio’s ground, beside a sheet with the three things that change its price and ruled lines to write on. One piece is out at a time, and none at first. At 1190px and below every pair of pieces is a row of its own. The cuts and colours are in `Quote.tsx`, the sizes come from `services.ts`. The notes go into the brief, inside the browser tab only. No totals and no ranges: nobody has given us those numbers.
 - Other wide screens: words left, picture right. A scene is one screen tall, a little more when it stays while you scroll.
@@ -164,7 +165,17 @@ One JPG per page in `public/share`, 1200 by 630, taken from the stage itself. Wh
 
 ## Service pages
 
-Keep the six rooms on the service index and the original 3D banner on each service page. Below the banner, give each service its own interaction. Print a drawn mark on a carton and bottle. Turn on the lamp to see the page at night. Edit the lunch menu and the place setting changes too. The work responds to touch and keyboard. Let the page scroll normally. Reduced motion keeps each choice and shows the result immediately. Label fictional work and simulations plainly.
+Keep the six rooms on the service index and the original 3D banner on each service page. Below the banner each service has one thing to play with, the word sample, and nothing competes with it. Fictional projects live in Work. The sample responds to touch and keyboard. Let the page scroll normally. Reduced motion keeps each choice and shows the result immediately. Label fictional work and simulations plainly.
+
+### One word, twelve ways
+
+Each service page opens, under its banner, with a full-screen sample that starts from the visitor’s own word (`src/samples/`). The word goes with them from service to service. Seal, Point, Rule, Trail, Street, Parts, Route, Pocket, Handover, Layers, Swarm and Drive each show what that service does, in our own letters.
+
+- The letters are outlines taken from Bricolage Grotesque (`glyphs.json`, 160 characters), so a drawing can be saved as an SVG that needs no font.
+- The sums are in `type.ts`, tested. The drawings are in `pieces.tsx`. `Sample.tsx` is the frame: a word, one slider, sometimes one choice, four papers.
+- One orange in each. Every result comes from the word: the heights, the distance, the gear ratio, the number of points.
+- A letter we don’t have is kept, never dropped. It shows as a box, and in Swarm its dots wait for a person.
+- It plays once when you reach it and again when the word changes. Reduced motion goes straight to the end.
 
 ## Worktable and Editions
 

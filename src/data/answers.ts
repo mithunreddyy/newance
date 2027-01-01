@@ -8,7 +8,7 @@ export const questions = [
   ['What if I don’t know which service fits?', 'Choose “Not sure yet” in the brief. Write what you want someone to do and where they get stuck.', '/start', 'Write a brief'],
   ['How much does a website cost?', 'A Newance website starts at ' + services.find(s => s.slug === 'website')!.from + ' USD. The number of page types, the writing and the systems it connects to affect the quote. Hosting and other companies’ fees are separate.', '/services/website', 'See what’s included'],
   ['What changes the price?', 'A single page with a contact link and a shop connected to live stock need different amounts of work. Pick a service on the price sheet to see what changes the cost.', '/pricing', 'Compare starting prices'],
-  ['Can I see examples?', 'Try six fictional projects. Play an eclipse, switch a juice label or find adjacent berths on a night train.', '/work', 'See selected work'],
+  ['Can I see examples?', 'Try ten fictional projects. Play an eclipse, plan a courier’s round or find adjacent berths on a night train.', '/work', 'See selected work'],
   ['Can I show you a page in progress?', 'Mark a screenshot in Your page. Take your notes to the brief and print the folder to share the picture yourself.', '/your-page', 'Mark a page'],
   ['Who can read my brief?', 'Anyone who has a copied link can read the words. The link leaves out your artwork.', '/privacy', 'See where your details go'],
   booking ? ['How do I book a call with Newance?', 'Choose a time on the scheduling page and finish the booking there. You can prepare a question first and paste it into the booking notes.', '/book', 'Book a call'] :

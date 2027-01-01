@@ -39,6 +39,30 @@ export const studies = [
     decision: 'Each switch lifts one thread in the first row. The loom shifts that row by one place on every pass. Reverse the direction halfway through to make a chevron.',
   },
   {
+    slug: 'city-run', name: 'City run', image: 'web-app', href: '/services/web-app', action: 'Explore web apps',
+    niche: 'Courier', discipline: 'Web app',
+    question: 'What happens to the round when the bridge closes?',
+    decision: 'Pick the stops and the shortest run is worked out again. Each block is 100 m and the last stop ends the run. Close the bridge and the courier goes round by the south end. The streets are made up.',
+  },
+  {
+    slug: 'atlas', name: 'Atlas', image: 'mobile-app', href: '/services/mobile-app', action: 'Explore mobile apps',
+    niche: 'Pocket observatory', discipline: 'Mobile app',
+    question: 'Can a phone teach you three constellations?',
+    decision: 'One constellation fills the screen and one star is orange, so you know where to begin. Swipe the sky or use the buttons, then record what you found. All three are imaginary.',
+  },
+  {
+    slug: 'first-post', name: 'First post', image: 'ai-agents', href: '/services/ai-agents', action: 'Explore AI agents',
+    niche: 'Print shop', discipline: 'AI agent, simulated',
+    question: 'Who answers when the guide can’t?',
+    decision: 'A letter gets a draft only when the print shop’s guide covers it, and the draft names its page. Take the guide away, or add a second copy that disagrees, and it stops for the printer. The replies follow fixed rules. No AI model runs and no mail is sent.',
+  },
+  {
+    slug: 'on-balance', name: 'On balance', image: 'automations', href: '/services/automations', action: 'Explore automations',
+    niche: 'Accounts', discipline: 'Automation, simulated',
+    question: 'Three payments match. What happens to the fourth?',
+    decision: 'Exact payments clear by themselves. Change the odd one and the scale tips, the amount is worked out and the order waits for a person. Nothing is paid or refunded here.',
+  },
+  {
     slug: 'your-page', name: 'Interval', image: 'your-page', href: '/your-page', action: 'Mark a page',
     niche: 'Independent cinema', discipline: 'Booking page review',
     question: 'What’s missing from a midnight screening before you can book a seat?',

@@ -6,7 +6,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { formOf } from '@/stage/forms';
 import { Replay } from './Replay';
-import { Artwork, Decision } from './Artwork';
+import { Sample } from '@/samples/Sample';
+import { Decision } from './Decision';
 import { Price } from '@/components/Price';
 import { decisions } from '@/data/answers';
 import { Breadcrumbs, Structured, offer, studio } from '@/components/Structured';
@@ -53,7 +54,7 @@ export default async function ServicePage({ params }: Props) {
           <ProjectActions service={slug} />
         </div>
       </section>
-      <Artwork slug={slug} />
+      <Sample key={slug} slug={slug} />
       <div className="sheet" data-solid>
         <div className="inner">
           <Decision key={slug} slug={slug}/>

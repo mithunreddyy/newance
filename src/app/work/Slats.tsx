@@ -25,7 +25,7 @@ export function Slats() {
   const next = () => (still ? (near === last ? 0 : near + 1) : first + 1), back = () => (still ? near - 1 : first);
   const dragged = useRef(0);
   const keys = (e: KeyboardEvent) => { const to = arrow(e); if (to) go(keep((to[0] || -to[1]) > 0 ? (still ? near + 1 : first + 1) : back(), 0, last)); };
-  return <section className={css.walk} aria-label="Six projects on one wall">
+  return <section className={css.walk} aria-label="Ten projects on one wall">
     {/* Everything here can be done with the slider and the two buttons. */}
     <div ref={frame} className={css.sign} aria-hidden="true" onPointerDown={(e) => { dragged.current = e.clientX; pull(e); }} onClick={(e) => { if (Math.abs(e.clientX - dragged.current) < 7) go(next()); }}>
       <div style={{ '--count': count } as CSSProperties}>

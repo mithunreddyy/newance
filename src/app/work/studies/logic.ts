@@ -1,5 +1,3 @@
-export const seats = ['A','B','C'].flatMap(row => [1,2,3,4].map(n=>row+n));
-
 export const letters = [
   { subject:'Paper samples', question:'Can I get a sample?', topic:'paper' },
   { subject:'Studio pickup', question:'Can I collect my prints?', topic:'pickup' },

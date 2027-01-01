@@ -9,7 +9,7 @@ export default function Work() {
   return <div className={css.gallery} data-form="wall-clay" data-first data-solid>
     <header className={css.heading}>
       <h1>Selected work</h1>
-      <p>Six fictional projects you can try. Move the moon, weave a pattern or find a cabin on the night train.</p>
+      <p>Ten fictional projects you can try. Move the moon, close a bridge or find the payment that doesn’t match.</p>
     </header>
     <Exhibition/>
   </div>;

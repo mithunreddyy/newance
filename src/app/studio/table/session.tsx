@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { Line } from '@/stage/line';
+import type { Evidence } from '@/app/work/studies/logic';
 import { original } from '../lab/identity';
 import type { Plate, Print } from '@/app/editions/model';
 import { initial, phoneButton, plan, type Project } from './project';
@@ -46,10 +47,11 @@ export function usePlan(job: Project) {
 
 // Per-control subscriptions keep a playing film from repainting the entire studio.
 const choices = {
-  contact:['','',''],callQuestion:'',callTime:'',design:original, stamp:false, frame:49, flavor:1, flat:false, mono:false, walk:0, width:94, size:2,
+  contact:['','',''], own:'newance',callQuestion:'',callTime:'',design:original, stamp:false, frame:49, flavor:1, flat:false, mono:false, walk:0, width:94, size:2,
   threads:[true,true,false,false], reverse:true, stock:initial.stock, interval:2,
   gallery:-1, paper:0, offset:0, spacing:-2, coverage:100, depth:true, format:0,
-  petals:22, tilt:0, word:'TURN', timing:45, spring:true,
+  stops:['Print shop','Flower market','Museum'], closed:false, sky:0, charted:[] as string[],
+  letter:0, evidence:'verified' as Evidence, tray:false, paid:78, held:false,
 };
 const current = {...choices};
 export function useChoice<K extends keyof typeof choices>(key:K) {
