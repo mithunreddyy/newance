@@ -4,7 +4,7 @@ import { track } from '@/data/events';
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { liftPrint } from '../editions/Travel';
 import { Enclosure } from '../editions/Visit';
-import { Signature, remember, usePlan, useStudio } from '@/app/studio/table/session';
+import { Signature, remember, useChoice, usePlan, useStudio } from '@/app/studio/table/session';
 import { initial, summary } from '@/app/studio/table/project';
 import { presentation } from '@/app/studio/table/Proof';
 import { Enquiry } from '../contact/Enquiry';
@@ -12,11 +12,15 @@ import { booking } from '@/data/booking';
 import { groups, services } from '@/data/services';
 import { look } from '@/stage/Stage';
 import { formOf } from '@/stage/forms';
+import { useDrawings } from '@/samples/useDrawings';
+import { given, opening, ours } from '@/samples/word';
 import { takeNotes } from './notes';
 import { fold, unfold, type Shared } from './share';
 import css from './page.module.css';
 
 let draft: Shared | undefined;
+/** The first line we wrote for them, so it can follow a new word without touching theirs. */
+let wrote = '';
 let priced: {service:string; text:string} | undefined;
 const draftKey = 'newance.brief.v1';
 const unsure = 'Not sure yet';
@@ -25,6 +29,7 @@ const questions = [['brief', 'What is it?'], ['who', 'Who will use it?'], ['now'
 /** Three sheets, one for each question. The one you are answering opens wide and the others wait, with your words on them. `first` is a service or a group. */
 export default function Brief({ first, canSend }: { first: string; canSend: boolean }) {
   const { line, picture, job, enclosure } = useStudio();
+  const [word, rename] = useChoice('own'), called = given(word), Drawing = useDrawings(!!called)?.default;
   const choices = summary(job, usePlan(job));
   const [folder, setFolder] = useState<string[]>([]);
   const [art, setArt] = useState('');
@@ -88,6 +93,10 @@ export default function Brief({ first, canSend }: { first: string; canSend: bool
         for (let i = 1; id in answers; i++) id = 'kept' + i;
         answers[id] = notes;
       }
+      // Once. If they cleared the line, or wrote their own, it stays that way.
+      const begin = opening(word), had = answers.brief?.trim() ?? '';
+      if (had ? had === wrote : begin !== wrote) answers.brief = begin;
+      wrote = begin;
       load({ service: first || saved.service, answers });
       open();
     }
@@ -200,9 +209,20 @@ export default function Brief({ first, canSend }: { first: string; canSend: bool
           {job !== initial && ![kept, ...more].some(text => text?.includes(choices)) && <button type="button" className="btn" onClick={() => { if (kept === undefined) setKept(choices); else setMore([...more, choices]); setFolder([]); setDone(''); setError(false); }}>Include studio choices</button>}
         </div>}
         <div className={css.sheets}>
+          {called && !shared && <div className={css.cover} data-solid>
+            {Drawing ? <Drawing slug="brand-identity" word={called} W={600} H={600} aria-hidden="true" /> : <svg viewBox="0 0 1 1" aria-hidden="true" />}
+            <strong>{called}</strong>
+            <button type="button" className="btn" onClick={() => {
+              const box = sheet.current!.querySelector<HTMLTextAreaElement>('#brief')!;
+              if (box.value.trim() === wrote) box.value = '';
+              rename(ours); draft = snapshot(); setFolder([]);
+              progress(written().map(t => t.id).filter(id => questions.some(([key]) => key === id)));
+              box.focus();
+            }}>Take the cover off</button>
+          </div>}
           {questions.map(([id, ask], i) => (
             // A sheet opens when its question is focused and stays open after, so a button never moves away as you press it.
-            <div key={id} className={css.sheet} data-open={open === i || undefined} data-solid onClick={(e) => { if (open !== i && !(e.target as Element).closest('button, a')) e.currentTarget.querySelector('textarea')!.focus(); }}>
+            <div key={id} className={css.sheet} data-n={i} data-open={open === i || undefined} data-solid onClick={(e) => { if (open !== i && !(e.target as Element).closest('button, a')) e.currentTarget.querySelector('textarea')!.focus(); }}>
               <label htmlFor={id}>{ask}</label>
               <textarea id={id} className="ruled" rows={1} placeholder=" " onFocus={() => setOpen(i)} aria-invalid={(!i && error) || undefined} aria-describedby={!i && error ? 'error' : undefined} />
               {!i && <p id="error" role="alert" className={css.error}>{error && 'Write a line about what it is, then try again.'}</p>}
@@ -225,6 +245,7 @@ export default function Brief({ first, canSend }: { first: string; canSend: bool
       {folder.length > 0 && <article className={css.folder} id="folder" tabIndex={-1}>
         {!shared && <Signature width={140} />}
         <h2>{service?.name ?? group?.name ?? 'Project brief'}</h2>
+        {called && Drawing && !shared && <Drawing className={css.seal} slug="brand-identity" word={called} W={600} H={600} role="img" aria-label={`A seal made from ${called}`} />}
         {!shared && enclosure && <Enclosure value={enclosure} full/>}
         {folder.map((page, i) => <p key={i}>{page}</p>)}
         {art && <img src={art} alt="The twelve pieces from your worktable" />}

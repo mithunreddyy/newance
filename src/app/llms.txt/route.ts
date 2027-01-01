@@ -12,7 +12,7 @@ export function GET() {
     '## Services', '', 'Starting prices in USD. Hosting and third-party fees are separate.', '',
     ...services.map(s => link(s.name, '/services/' + s.slug) + ' · From ' + s.from + '. ' + s.line),
     '', '## Independent studio studies', '', ...studies.map(s => link(s.name, '/work/' + s.slug) + ' · ' + s.question),
-    '', '## Working notes', '', ...articles.map(a => link(a.title, '/journal/' + a.slug)), link('Studio tools', '/studio/lab'),
+    '', '## Working notes', '', ...articles.map(a => link(a.title, '/journal/' + a.slug)), link('Studio tools', '/studio/lab'), link('One word, twelve ways', '/poster'),
     '', '## Studio', '', link('About Newance', '/about'), link('Journal', '/journal'), link('Pricing', '/pricing'),
     link('Common questions', '/faq'), link(booking ? 'Book a call' : 'Plan a call', '/book'), link('Project brief', '/start'), link('Contact', '/contact'), '',
   ];
