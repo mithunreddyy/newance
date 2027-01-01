@@ -3,6 +3,7 @@
 import { studies } from '@/data/work';
 import { useChoice } from '../studio/table/session';
 import { Preview } from './Preview';
+import { Slats } from './Slats';
 import css from './work.module.css';
 import scene from './Study.module.css';
 
@@ -11,6 +12,7 @@ export function Exhibition() {
   const study = studies[at];
   const move = (delta:number) => show((at+delta+studies.length)%studies.length);
   return <>
+    {!study && <Slats/>}
     <div className={css.switcher}>
       <div className="picks">
         <button aria-pressed={!study} onClick={()=>show(-1)}>Gallery</button>

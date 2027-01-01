@@ -10,6 +10,9 @@ src/app/                    pages, globals.css (tokens and shared classes)
 src/app/services/           six rooms, one screen for each service (built by src/stage/Rooms.tsx, also used on the home page)
 src/app/services/[slug]/    one page for all twelve services. Artwork.tsx picks the study, logic.ts holds the rules
 src/app/OneLine.tsx         draw one line on the home page, and it becomes six pieces
+src/app/lamp/               the lamp near the end of the home page. light.ts holds the cutting and the shadows
+src/app/work/               the wall of slats (Slats.tsx), then six projects. Each has a page of its own
+src/app/contact/            one page to write to us. The visitor’s words line up as they answer
 src/stage/                  the 3D stage: forms (the pictures, painted on boards), engine (WebGL), Stage, Scene and Big, Walk (see it from the side)
 src/components/             Header, Chrome (footer), cards and Mark (logo), Price, useStay (keeps keyboard focus)
 src/app/studio/             the Studio page: six screens, each a thing made of letters
