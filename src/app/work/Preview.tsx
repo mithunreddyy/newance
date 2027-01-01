@@ -4,6 +4,7 @@ import { useChoice } from '../studio/table/session';
 import { Spread, type Props } from './Spread';
 import { Umbra, Zest, Fell, Weft } from './Projects';
 import { Nightline } from './Nightline';
+import { City, Atlas, Post, Balance } from './studies/Studies';
 
 import { Adjust } from '@/components/Range';
 import { initial, plan } from '../studio/table/project';
@@ -26,6 +27,10 @@ export function Preview(props: Props) {
     case 'fell': return <Fell {...props} />;
     case 'nightline': return <Nightline {...props} />;
     case 'weft': return <Weft {...props} />;
+    case 'city-run': return <City {...props} />;
+    case 'atlas': return <Atlas {...props} />;
+    case 'first-post': return <Post {...props} />;
+    case 'on-balance': return <Balance {...props} />;
     default: return <Original {...props} />;
   }
 }

@@ -1,0 +1,49 @@
+/* Four covers, each drawn to the same sheet as the rest of Work. */
+.city,.atlas,.post,.balance {
+  isolation:isolate; position:relative; overflow:hidden; aspect-ratio:1.12;
+  container-type:inline-size; border-radius:var(--radius-l); line-height:1;
+}
+.city > strong,.atlas > strong,.post > strong,.balance > strong { position:absolute; z-index:1; top:5%; left:5%; font-size:14cqw; line-height:.9; font-weight:600; letter-spacing:-.055em; }
+
+.city { background:var(--pine); color:var(--sheet); }
+.city svg { position:absolute; left:-1%; bottom:-1%; width:102%; overflow:visible; }
+
+.atlas { background:#101e28; color:var(--sheet); }
+.atlas[data-swipe=true] { touch-action:pan-y; cursor:grab; }
+.hills { position:absolute; inset:auto 0 0; width:100%; height:38%; }
+.chart { position:absolute; inset:13% 0 auto 4%; width:92%; overflow:visible; }
+.atlas b { position:absolute; left:6%; bottom:6%; font-size:5.5cqw; font-weight:550; letter-spacing:-.03em; }
+
+.post { background:var(--honey); color:var(--ink); }
+.envelope { position:absolute; inset:27% 14% 6%; rotate:3deg; }
+.envelope[data-review=true] { translate:-5% 3%; rotate:-5deg; }
+.flap,.fold { position:absolute; inset:38% 0 0; background:#152c23; z-index:-1; }
+.flap::before { content:''; position:absolute; inset:-40% 0 99%; background:#152c23; clip-path:polygon(0 100%,50% 0,100% 100%); }
+.fold { inset:71% 0 0; z-index:0; background:var(--pine); clip-path:polygon(0 0,50% 62%,100% 0,100% 100%,0 100%); }
+.paper { position:absolute; inset:-5% 7% 10%; padding:3.5cqw 4cqw; background:var(--sheet); box-shadow:0 1cqw 3cqw #18211d40; font-size:3.6cqw; line-height:1.25; }
+.paper > div { display:flex; justify-content:space-between; padding-bottom:2cqw; border-bottom:1px solid; }
+.paper b { display:block; margin:2.6cqw 0 1.6cqw; font-size:5.6cqw; line-height:1.02; letter-spacing:-.03em; }
+.paper em { display:block; margin-top:1.8cqw; color:var(--mark); font-style:normal; font-weight:600; }
+.envelope small { position:absolute; z-index:1; left:50%; bottom:4%; translate:-50% 0; rotate:-6deg; padding:1cqw 2.4cqw; border:2px solid var(--sheet); color:var(--sheet); font-size:3.6cqw; line-height:1.2; white-space:nowrap; }
+.envelope small[data-held=true] { background:var(--flame); border-color:var(--flame); color:var(--ink); font-weight:600; }
+
+.balance { background:var(--sage); color:var(--ink); }
+.scale { position:absolute; left:11%; top:20%; width:78%; fill:currentColor; text-anchor:middle; overflow:visible; }
+.arm,.needle { transform-origin:380px 266px; }
+.balance ul { position:absolute; inset:auto 5% 4%; display:grid; grid-template-columns:repeat(4,1fr); gap:1.5cqw; list-style:none; font-size:3.2cqw; font-variant-numeric:tabular-nums; }
+.balance li { display:grid; gap:.8cqw; padding:1.6cqw; border-top:2px solid; }
+.balance li[data-review=true] { background:var(--flame); rotate:-3deg; font-weight:600; }
+
+@media(prefers-reduced-motion:no-preference) {
+  .hills path,.dust { transition:transform 1.2s var(--ease); }
+  .envelope { transition:translate .8s var(--ease),rotate .8s var(--ease); }
+  .arm,.pan,.needle { transition:transform .72s cubic-bezier(.23,1.58,.41,1); }
+  .route,.trace { animation:draw 1.3s var(--ease); }
+  .star { animation:rise .63s var(--ease) backwards; }
+  :global([data-project]) .block { animation:build .72s var(--ease) backwards; }
+  :global([data-project]) .paper { animation:extract .88s var(--ease); }
+  @keyframes draw { from { stroke-dasharray:0 1; } to { stroke-dasharray:1 1; } }
+  @keyframes rise { from { transform:rotate(75deg) scale(.05); } }
+  @keyframes build { from { translate:0 -65px; opacity:0; } }
+  @keyframes extract { from { transform:translateY(30%) rotate(-7deg); opacity:0; } }
+}

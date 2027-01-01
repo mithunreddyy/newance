@@ -102,8 +102,7 @@ const baseURL = 'http://127.0.0.1:3381';
 
       for (const slug of ['automations', 'ai-agents']) {
         await visit('/services/' + slug);
-        await page.locator('main figure[data-study="'+slug+'"] figcaption').waitFor();
-        assert.equal(await page.locator('main input:not([data-study] input[type=range], #word input), main textarea, #sample, #featured, #workshop').count(), 0);
+        assert.equal(await page.locator('main input:not(#word input), main textarea, #sample, #featured, #workshop').count(), 0);
         await page.locator('main summary').press('Enter');
         await page.locator('main details[open] p').first().waitFor();
       }
@@ -136,7 +135,7 @@ const baseURL = 'http://127.0.0.1:3381';
       await page.getByLabel('Shop name').fill('Lumen');
       await page.getByText('Explore Brand identity').click();
       await page.waitForURL('**/services/brand-identity');
-      await page.getByRole('button', {name:'Print the packaging'}).waitFor();
+      await page.getByRole('heading', {name:'Seal'}).waitFor();
       await page.goBack();
       await page.getByText('Zoom out').waitFor();
       await page.getByText('Put this in a brief').click();

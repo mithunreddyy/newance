@@ -62,7 +62,7 @@ const baseURL = process.env.BASE_URL || 'http://127.0.0.1:3381';
         await page.goto('/services/design-engineering');
         const scene = page.locator('[data-service-scene]');
         await press(scene.getByRole('button',{name:'Replay motion'}));
-        await page.locator('main figure').scrollIntoViewIfNeeded();
+        await page.locator('#word').scrollIntoViewIfNeeded();
         const next = page.locator('main [data-entry]');
         await next.evaluate(el => scrollBy(0, el.getBoundingClientRect().top - innerHeight + 160));
         await page.waitForSelector('main [data-entry][data-active]');

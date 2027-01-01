@@ -40,7 +40,7 @@ async function check(browser, width) {
   assert.equal(await lamp.getByLabel('Cut another word').inputValue(), 'newance');
 
   await visit('/work');
-  const wall = page.getByRole('region', { name: 'Six projects on one wall' }), slider = wall.getByRole('slider');
+  const wall = page.getByRole('region', { name: 'Ten projects on one wall' }), slider = wall.getByRole('slider');
   await wall.getByText('Umbra and Zest').waitFor();
   await wall.getByRole('button', { name: 'Keep walking' }).click();
   await wall.getByRole('heading', { name: 'Zest', exact: true }).waitFor();

@@ -1,4 +1,4 @@
-.sample { position: relative; display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); gap: .75rem; min-height: 100svh; padding: 5rem var(--gutter) 1.75rem; scroll-margin-top: calc(-1 * var(--bar)); background: var(--sheet-ground); color: var(--sheet-ink); overflow: clip; transition: background-color 200ms; }
+.sample { position: relative; display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); gap: .75rem; min-height: 100svh; margin-bottom: calc(-1 * clamp(1.5rem, 3vw, 2.75rem)); padding: 5rem var(--gutter) calc(1.75rem + clamp(1.5rem, 3vw, 2.75rem)); scroll-margin-top: calc(-1 * var(--bar)); background: var(--sheet-ground); color: var(--sheet-ink); overflow: clip; transition: background-color 200ms; }
 .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .5rem 2.5rem; }
 .head h2 { font-size: clamp(2.5rem, 5vw, 5.25rem); }
 .head p { max-width: 27em; font-size: 1.125rem; line-height: 1.35; }

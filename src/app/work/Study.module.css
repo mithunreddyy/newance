@@ -8,6 +8,10 @@
 .study[data-project=fell] { --ground-art:#afbeab; }
 .study[data-project=nightline] { --ground-art:#283d66; color:#f7edda; }
 .study[data-project=weft] { --ground-art:#e8dabc; color:#572531; }
+.study[data-project=city-run] { --ground-art:#2d4a3e; color:#fdfcf6; }
+.study[data-project=atlas] { --ground-art:#1b2f3c; color:#fdfcf6; }
+.study[data-project=first-post] { --ground-art:#cdb89c; }
+.study[data-project=on-balance] { --ground-art:#a9bcb0; }
 .study[data-project=your-page] { --ground-art:#102c24; color:#e4ebd2; }
 .stage {
   display:grid;
