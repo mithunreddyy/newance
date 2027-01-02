@@ -80,7 +80,6 @@ th { text-align: start; font-weight: 400; }
 }
 
 [data-tone='dark'] { color: var(--bone); --press: var(--bone); --on-press: var(--ink); }
-.columns { display: grid; grid-template-columns: var(--columns); }
 .soft { color: var(--soft); }
 .num { white-space: nowrap; }
 
@@ -123,7 +122,6 @@ th { text-align: start; font-weight: 400; }
   text-decoration: none;
   cursor: pointer;
 }
-.btn.compact { min-height: 44px; padding: .5rem .875rem; font-size: 1rem; }
 .btn.decide { --face: var(--press); --type: var(--on-press); border-color: var(--rim); }
 .picks { display: flex; flex-wrap: wrap; gap: .5rem; }
 .picks :is(label,button) { min-height: 46px; padding: .45rem .95rem; font-size: 1rem; }
@@ -351,7 +349,6 @@ input[type=checkbox], input[type=radio], input[type=range] { accent-color: var(-
   html { --bar: 4.75rem; }
   .sheet { padding-block: 1.75rem; }
   .btn { min-height: 48px; padding-inline: 1rem; font-size: 1rem; }
-  .columns { grid-template-columns: minmax(0, 1fr); }
   :where(input:not([type=range]), select, textarea) { font-size: max(1rem, 1em); }
   .picks label { min-height: 44px; padding-inline: .8rem; }
   summary { min-height: 48px; }

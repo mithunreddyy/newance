@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import paper from '@/components/PaperLinks.module.css';
 import { booking } from '@/data/booking';
 import { canSend, email, location } from '@/data/studio';
@@ -28,6 +27,5 @@ export default async function Call({ searchParams }: { searchParams: Promise<{ s
         {location && <p>{location}</p>}
       </div>
     </CallSheet>
-    <nav className={css.tabs} aria-label="Studio information"><Link href="/services">Explore services</Link><Link href="/pricing">See starting prices</Link><Link href="/privacy">Privacy</Link></nav>
   </div>;
 }

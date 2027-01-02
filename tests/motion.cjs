@@ -18,20 +18,6 @@ const baseURL = process.env.BASE_URL || 'http://127.0.0.1:3381';
       await page.goto('/');
       await page.waitForSelector('html[data-stage="on"]');
       const stage = await page.locator('body > canvas').elementHandle();
-      if (mobile) {
-        const line = page.locator('[data-line]');
-        await line.evaluate(el => scrollBy(0, el.getBoundingClientRect().top - innerHeight + 140));
-        await line.locator('svg').waitFor();
-        assert.notEqual(await line.locator('svg').evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
-        await line.evaluate(el => scrollBy(0, el.getBoundingClientRect().bottom - innerHeight + 220));
-        await page.waitForSelector('[data-entry][data-active]');
-        await line.locator('canvas').waitFor();
-        await press(line.locator('button'));
-        await line.locator('svg[data-mode=draw]').waitFor();
-        assert.equal(await line.locator('canvas').count(), 0);
-        await press(line.getByText('Use our line'));
-        await page.evaluate(() => scrollTo(0, 0));
-      }
       const tabs = page.getByRole('navigation', { name: 'Kinds of work' }).getByRole('link');
       assert.equal(await tabs.count(), 6);
       await page.locator('#brand-identity').evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
@@ -73,16 +59,6 @@ const baseURL = process.env.BASE_URL || 'http://127.0.0.1:3381';
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
         await page.setViewportSize({ width, height: 844 });
       }
-      await page.goto('/studio/table');
-      const piece = page.locator('[data-ready] button[data-piece]').first();
-      await piece.focus();
-      const before = await piece.boundingBox();
-      await piece.press('ArrowRight');
-      await piece.evaluate(async el => {
-        await Promise.all(el.getAnimations().map(animation => animation.finished));
-      });
-      const dx = (await piece.boundingBox()).x - before.x;
-      assert(dx > 2 && dx < 10, 'Unexpected desk movement: ' + dx);
       await page.goto('/services');
       await page.waitForSelector('html[data-stage="on"]');
       await page.emulateMedia({ reducedMotion: 'reduce' });

@@ -9,7 +9,7 @@ import { cards } from './cards';
 import css from './Header.module.css';
 
 const pages = [['/work', 'Work'], ['/services', 'Services'], ['/pricing', 'Pricing'], ['/studio', 'Studio'], ['/about', 'About']];
-const shortcuts = [['/studio/table', 'Worktable'], ['/studio/lab', 'Studio tools'], ['/your-page', 'Your page'], ['/journal', 'Journal'], ['/faq', 'FAQ'], ['/contact', 'Contact']];
+const shortcuts = [['/studio/lab', 'Studio tools'], ['/your-page', 'Your page'], ['/journal', 'Journal'], ['/faq', 'FAQ'], ['/contact', 'Contact']];
 
 export function Header() {
   const path = usePathname(), now = useNow(), page = path.match(/^\/services\/(.+)/)?.[1];

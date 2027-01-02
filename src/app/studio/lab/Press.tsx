@@ -1,7 +1,5 @@
 'use client';
-import Link from 'next/link';
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { useRouter } from 'next/navigation';
 import { Adjust } from '@/components/Range';
 import { arrange, blocks, inks, initial, pattern, type Print } from './poster';
 import { draw, loop, paper } from './print';
@@ -25,7 +23,6 @@ function Frame({progress, playing, frame, onSeek}: {
 }
 
 export function Press() {
-  const router = useRouter();
   const [p, set] = useState(initial), [history, remember] = useState<Print[]>([]);
   const [tool, choose] = useState('Blocks'), [playing, play] = useState(false);
   const [frame, seek] = useState(0), [status, report] = useState('');
@@ -33,9 +30,6 @@ export function Press() {
   const custom = p.block === blocks.length;
   const sheet = useRef<HTMLCanvasElement>(null);
   const progress = useRef(0);
-  useEffect(() => {
-    if (/^#(order|exceptions|scope|flow|ink)$/.test(location.hash)) router.replace('/studio/table/order' + location.hash);
-  }, [router]);
 
   function change(edit: Partial<Print>) {
     remember(old => [...old.slice(-49), p]);
@@ -187,7 +181,6 @@ export function Press() {
       <div className={css.actions}>
         <button disabled={!history.length} onClick={() => { pause(); set(history[history.length-1]); remember(history.slice(0,-1)); report(''); }}>Undo</button>
         <button onClick={() => { play(false); seek(0); select(3); change(initial); }}>Reset poster</button>
-        <Link href="/studio/table">Worktable</Link>
       </div>
       <div className={css.save}>
         <button className="btn decide" onClick={() => save(false)}>Save PNG</button>

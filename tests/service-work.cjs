@@ -36,12 +36,6 @@ const baseURL = process.env.BASE_URL || 'http://127.0.0.1:3381';
         assert((await held.count()) > 3);
         assert.equal(await app.getByRole('link', { name: 'Open it full size' }).getAttribute('href'), '/apps/' + slug);
         if (reduced) assert.equal(await app.evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a.effect.getComputedTiming().endTime>1).length),0,slug);
-        // The question under the app goes to the brief only when it is answered, and can be taken back.
-        const choice = page.getByRole('region',{name:'Project decision'}), answers = choice.locator('button');
-        await answers.first().click();
-        assert.equal(await choice.getByRole('link').getAttribute('href'),'/start?service='+slug);
-        await answers.first().click();
-        assert.equal(await choice.getByRole('link').count(),0);
         await page.locator('main summary').press('Enter');
         await page.locator('main details[open] a').first().waitFor();
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,slug);

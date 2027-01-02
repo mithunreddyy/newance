@@ -40,21 +40,6 @@
 .notes { white-space: pre-line; overflow-wrap: anywhere; max-height: 9rem; overflow: auto; }
 .tear p:empty { display: none; }
 .tear :global(.btn) { padding-inline: 1rem; }
-.tabs { display: flex; flex-wrap: wrap; gap: .5rem; font-size: 1rem; }
-.tabs a { box-shadow: var(--key-shadow); min-height: 48px; padding: .75rem 1.125rem; text-decoration: none; background: var(--bone); border-radius: var(--radius-s) var(--radius-s) 0 0; }
-.tabs a:nth-child(2) { background: var(--sage); }
-.tabs a:last-child { background: var(--pine); color: var(--bone); }
-.tabs a:is(:focus-visible,:active) { text-decoration: underline; }
-@media (hover: hover) { .tabs a:hover { text-decoration: underline; } }
-@media (prefers-reduced-motion: no-preference) {
-  .tabs a { transition: var(--key-motion); }
-  .tabs a:active { scale: .97; box-shadow: var(--well); }
-  @media (hover: hover) { .tabs a:hover { translate: 0 -.25rem; } }
-}
-@media (max-width: 600px) {
-  .tabs { display: grid; grid-template-columns: 1fr 1.25fr auto; gap: 2px; }
-  .tabs a { display: grid; align-items: center; padding: .75rem .375rem; line-height: 1.1; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
-}
 @media (max-width: 900px), (max-width: 1100px) and (orientation: portrait) {
   .room { padding-block: var(--bar) 1.5rem; gap: 1.5rem; min-height: 0; }
   .intro, .sheet, .inputs { gap: 1rem; }

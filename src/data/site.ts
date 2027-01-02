@@ -3,7 +3,7 @@ export const address: string = process.env.SITE_URL?.trim().replace(/\/$/, '') |
 if (address && (new URL(address).protocol !== 'https:' || new URL(address).origin !== address)) throw new Error('SITE_URL must be an HTTPS address.');
 
 /** The picture people see when a page is shared. The files are in public/share. */
-export function preview(name: string, alt: string, path = name === 'home' ? '/' : name === 'worktable' ? '/studio/table' : '/' + name) {
+export function preview(name: string, alt: string, path = name === 'home' ? '/' : '/' + name) {
   if (!address) return {};
   const url = address + path;
   const image = address + '/share/' + name + '.jpg';

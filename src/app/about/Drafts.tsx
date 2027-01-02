@@ -2,7 +2,6 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { arrow, drag } from '@/components/drag';
 import { keep } from './reach';
-import { Shop } from '../studio/Shop';
 import css from './Table.module.css';
 
 const drafts: { name: string; why: string; page: ReactNode }[] = [
@@ -10,30 +9,6 @@ const drafts: { name: string; why: string; page: ReactNode }[] = [
   { name: 'Only words', why: 'You can read the whole page and never see a lamp.', page: <div className={css.only}><b>Oak &amp; Brass</b><p>Light changes a room.</p></div> },
   { name: 'The sale', why: 'It sells for one weekend. After that, this is the cheap shop.', page: <div className={css.sale}><b>Oak &amp; Brass</b><p>20%<br />off</p><span>Every lamp, this weekend</span><i /></div> },
 ];
-export function Archive() {
-  const [draft, select] = useState(0);
-  const [cut, reveal] = useState(48);
-  return <section data-solid className={css.archive}>
-    <h2>What we kept.</h2>
-    <div className="picks">{drafts.map(({name},i)=>
-      <button key={name} aria-pressed={draft===i} onClick={()=>{select(i);reveal(48);}}>{name}</button>)}</div>
-    <div className={css.compare} aria-hidden="true"
-      onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);
-        const r=e.currentTarget.getBoundingClientRect();
-        reveal(Math.round(100*(r.right-e.clientX)/r.width));}}
-      onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)){
-        const r=e.currentTarget.getBoundingClientRect();
-        reveal(Math.max(0,Math.min(100,Math.round(100*(r.right-e.clientX)/r.width))));
-      }}}>
-      <Shop after/>
-      <div key={draft} className={css.front} style={{clipPath:'inset(0 '+cut+'% 0 0)'}}>{drafts[draft].page}</div>
-      <i style={{right:cut+'%'}}/>
-    </div>
-    <label>Reveal the final page · {cut}%<input type="range" min="0" max="100" value={cut} onChange={e=>reveal(Number(e.target.value))}/></label>
-    <p role="status">{cut===0?'Early draft. ':cut===100?'Final page. ':''}{drafts[draft].why} {['One lamp gives your eye a place to land.','The chair shows how large the lamp is.','The pool of light shows what you’re buying.'][draft]}</p>
-  </section>;
-}
-
 const flat = drafts.map((_, i) => ({ x: 0, y: 0, z: drafts.length - i, turned: false }));
 
 /** Three pages that were dropped. Pick one up, move it, and turn it over to read why. */

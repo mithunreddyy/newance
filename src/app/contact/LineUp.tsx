@@ -5,7 +5,7 @@ import { drag } from '@/components/drag';
 import { Book } from '@/components/Book';
 import { glide } from '@/scenes/glide';
 import { keepNotes } from '../start/notes';
-import { useChoice } from '../studio/table/session';
+import { useChoice } from '@/app/session';
 import { boards, excerpt, eye, note, round, scale } from './boards';
 import { Enquiry } from './Enquiry';
 import css from './LineUp.module.css';

@@ -59,12 +59,6 @@ function Wall() {
       const phone = innerWidth <= 1100 && innerWidth <= innerHeight, mid = innerHeight / 2, tall = c.clientHeight, all = [...document.querySelectorAll<HTMLElement>('[data-form]:not([data-row])')];
       const here = all.filter(e => {
         const r = e.getBoundingClientRect();
-        // On Home, keep the headline until it clears the header. The drawing
-        // has its own print, so the first room can enter at the bottom edge.
-        if (e.hasAttribute('data-line')) {
-          const headline = e.previousElementSibling?.querySelector('[data-spot]');
-          return r.height && (!headline || headline.getBoundingClientRect().bottom <= (phone ? 62 : 84));
-        }
         if (e.hasAttribute('data-entry')) return r.height && r.top <= (phone ? innerHeight : innerHeight * 0.85);
         return r.height && r.top <= (phone ? innerHeight * 0.66 : mid);
       }).pop();
@@ -85,8 +79,7 @@ function Wall() {
       const away = inPage || enters ? inset - r.top : el.nextElementSibling ? 0 : Math.max(0, innerHeight - r.bottom);
       // Across a solid sample, the boards enter in their own space instead
       // of travelling from the previous picture several screens away.
-      const handoff = changed && !!shown && (shown.hasAttribute('data-line') ||
-        el.hasAttribute('data-line') || (inPage && el.hasAttribute('data-entry')));
+      const handoff = changed && !!shown && inPage && el.hasAttribute('data-entry');
       if (changed) { all.forEach((e) => e.toggleAttribute('data-active', e === el)); shown = el; }
       el.querySelectorAll<HTMLElement>('[data-row]').forEach((e) => e.toggleAttribute('data-active', e.dataset.form === name));
       if (engine) {

@@ -1,6 +1,6 @@
 'use client';
-import { Ink } from '../studio/lab/Ink';
-import { remember } from '@/app/studio/table/session';
+import { Ink } from './Ink';
+import { remember } from '@/app/session';
 import { keepNotes } from '@/app/start/notes';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';

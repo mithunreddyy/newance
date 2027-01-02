@@ -100,8 +100,6 @@
 @media print {
   .page:has(.folder) .form, .extras { display: none; }
   .folder { width: 100%; margin: 0; padding: 0; box-shadow: none; outline: none; animation: none; }
-  .folder:has([data-plate]) { display: flow-root; background: white; }
-  .folder:has([data-plate]) p { margin-block: 6mm; font-size: 12pt; }
   .folder img { max-height: 80vh; object-fit: contain; }
 }
 .drafts { background: var(--sheet); color: var(--ink); border-radius: var(--radius-s); padding-inline: 1.2rem; }

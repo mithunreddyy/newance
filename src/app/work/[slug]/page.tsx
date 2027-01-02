@@ -2,16 +2,15 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs, Structured, studio } from '@/components/Structured';
 import { address, preview } from '@/data/site';
-import { archive, studies } from '@/data/work';
+import { studies } from '@/data/work';
 import { Preview } from '../Preview';
 import css from '../Study.module.css';
 
-const pages = [...studies, ...archive];
 export const dynamicParams = false;
-export const generateStaticParams = () => pages.map(({ slug }) => ({ slug }));
+export const generateStaticParams = () => studies.map(({ slug }) => ({ slug }));
 async function study(params: Promise<{ slug: string }>) {
   const { slug } = await params;
-  return pages.find(s => s.slug === slug) ?? notFound();
+  return studies.find(s => s.slug === slug) ?? notFound();
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {

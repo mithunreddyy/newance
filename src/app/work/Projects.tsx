@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { Adjust } from '@/components/Range';
-import { useChoice } from '../studio/table/session';
+import { useChoice } from '@/app/session';
 import { Spread, type Props } from './Spread';
 import s from './Projects.module.css';
 
@@ -41,7 +41,7 @@ export function Umbra(props:Props) {
     </svg>
     <strong>Umbra</strong>{!props.detail && <small>Solar eclipse &nbsp; / &nbsp; {String(frame).padStart(3,'0')}</small>}
   </div>;
-  return <Spread {...props} variant={frame} cover={cover} result={playing?'Playing the eclipse':frame===60?'Totality':frame<60?'Approaching totality':'Leaving totality'}>
+  return <Spread {...props} cover={cover} result={playing?'Playing the eclipse':frame===60?'Totality':frame<60?'Approaching totality':'Leaving totality'}>
     <Adjust label="Moon position" min={0} max={120} value={frame} display={'Frame '+frame} onValue={v=>{enter(false);play(null);seek(v);}} />
     <div className="picks">
       <button onClick={()=>{enter(false);play(playing?null:frame===120?0:frame);}}>{playing?'Pause eclipse':'Play eclipse'}</button>
@@ -75,7 +75,7 @@ export function Zest(props:Props) {
         <Fruit index={i} /><b>{name}</b><small>330 ml</small>
       </div>)}
   </div>;
-  return <Spread {...props} variant={flavor} mono={mono} cover={cover} result={flavors[flavor][0]+' · '+['Eight wedges','One stone','A cluster of berries'][flavor]}>
+  return <Spread {...props} cover={cover} result={flavors[flavor][0]+' · '+['Eight wedges','One stone','A cluster of berries'][flavor]}>
     <div className="picks">{flavors.map(([name],i)=>
       <button key={name} aria-pressed={i===flavor} onClick={()=>pick(i)}>{name}</button>)}
       {props.detail && <button aria-pressed={mono} onClick={()=>setMono(!mono)}>One ink</button>}
@@ -111,7 +111,7 @@ export function Fell(props:Props) {
       </div>
     </div>
   </div>;
-  return <Spread {...props} variant={walk} cover={cover} result={name+' · '+length+' · '+climb+' ascent'}>
+  return <Spread {...props} cover={cover} result={name+' · '+length+' · '+climb+' ascent'}>
     <div className="picks">{walks.map(([title],i)=>
       <button key={title} aria-pressed={i===walk} onClick={()=>choose(i)}>{title}</button>)}</div>
     <Adjust label="Page width" min={50} max={94} step={2} value={width} display={width+'%'} onValue={resize}/>

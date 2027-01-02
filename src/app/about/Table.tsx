@@ -1,6 +1,5 @@
 'use client';
 import { Book } from '@/components/Book';
-import { Signature } from '@/app/studio/table/session';
 import Link from 'next/link';
 import { keepNotes } from '@/app/start/notes';
 import { useRouter } from 'next/navigation';
@@ -72,7 +71,7 @@ export function Table() {
             <div className={css.photo} aria-hidden="true" />
             <figure className={css.note}>
               <blockquote>Our page looks like everyone else’s.</blockquote>
-              <figcaption><Signature /> Oak &amp; Brass, lamp shop</figcaption>
+              <figcaption>Oak &amp; Brass, lamp shop</figcaption>
             </figure>
           </div>
 

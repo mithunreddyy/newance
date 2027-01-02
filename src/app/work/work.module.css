@@ -6,7 +6,7 @@
 .gallery a:hover { text-decoration-thickness: 2px; }
 .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:clamp(3rem,5vw,6rem) clamp(1rem,1.7vw,2rem); }
 .cover { display: block; width:100%; aspect-ratio:1.12; text-decoration:none; border-radius: var(--radius-l); }
-.cinema,.dispatch {
+.cinema {
   position: relative; isolation: isolate; aspect-ratio: 1.12; overflow: hidden; container-type: inline-size;
   border-radius: var(--radius-l); background: #0c100e; color: #fff6db;
 }
@@ -54,19 +54,6 @@
 }
 
 /* The study opens the cover to show the decisions inside. */
-.dispatch { background:#c9c1ac; color:var(--ink); }
-.dispatch strong { position:absolute; top:4%; left:6%; font-size:6cqw; letter-spacing:-.045em; }
-.dispatch > span,.dispatch > b { position:absolute; bottom:5%; font-size:3.5cqw; }
-.dispatch > span { left:6%; }
-.dispatch > b { right:6%; }
-.cartons { display:grid; grid-template-columns:repeat(4,1fr); gap:2.2cqw; position:absolute; inset:19% 11% 18% 9%; }
-.cartons > div { position:relative; border:1px dashed #625d53; }
-.cartons span { position:absolute; inset:0; padding:1.8cqw; }
-.cartons svg { width:100%; height:auto; display:block; }
-.cartons [data-packed=true] { background:#f0debb; box-shadow: -1cqw 1.5cqw 1.6cqw #35220855; border:0; --pleat:#f0debb; }
-.cartons [data-packed=true]::before,.cartons [data-packed=true]::after { content:''; position:absolute; transform-origin:bottom left; }
-.cartons [data-packed=true]::before { bottom:100%; width:100%; height:1.6cqw; background:#ffeed0; transform:skewX(-42deg); }
-.cartons [data-packed=true]::after { left:100%; width:1.45cqw; height:100%; background:#9b7954; transform:skewY(-48deg); }
 .booking { position:absolute; top:32%; left:5%; display:grid; gap:1.5cqw; justify-items:start; font-size:3.5cqw; font-weight:600; }
 .booking div { padding:.6cqw 1.2cqw; line-height:1.18; background:#102c24; border:2px solid transparent; }
 .booking div:first-child { font-size:6cqw; }
@@ -77,26 +64,4 @@
   @keyframes project { from { rotate:-95deg; scale:.15; } }
   :global([data-project]) .ticket { animation:issue 430ms var(--ease); }
   @keyframes issue { from { translate:0 140%; rotate:0deg; } }
-  .cartons [data-packed=true] { animation:stack 480ms var(--ease) backwards; }
-  .cartons > div:nth-child(even) { animation-delay:75ms; }
-  @keyframes stack { from { translate:0 -25%; opacity:0; } }
-}
-
-.switcher { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.8rem; margin-bottom:1.5rem; }
-.switcher > div { align-items:center; }
-.gallery .exhibit { margin-inline:calc(-1 * var(--gutter)); padding-block:1rem; overflow:clip; }
-.exhibit h2 { font-size:clamp(3rem,8vw,8rem); letter-spacing:-.045em; }
-@media(prefers-reduced-motion:no-preference) {
-  .exhibit [data-arrival] { animation:unfold .66s var(--ease) both; transform-origin:left; }
-  .exhibit[data-project=umbra] [data-arrival] { animation-name:eclipse; }
-  .exhibit[data-project=nightline] [data-arrival] { animation-name:rail; }
-  .exhibit[data-project=weft] [data-arrival] { animation-name:loom; }
-  .exhibit[data-project=fell] [data-arrival] { animation-name:rise; }
-  .exhibit[data-project=your-page] [data-arrival] { animation-name:ticketIn; }
-  @keyframes eclipse { from { clip-path:circle(0 at 50% 52%); } to { clip-path:circle(75% at 50% 52%); } }
-  @keyframes unfold { from { transform:perspective(60rem) rotateY(-74deg); opacity:.25; } }
-  @keyframes rail { from { transform:translateX(-50%); opacity:0; } }
-  @keyframes loom { from { clip-path:polygon(0 0,100% 0,100% 0,75% 20%,50% 0,25% 20%,0 0); } to { clip-path:polygon(0 0,100% 0,100% 100%,75% 100%,50% 100%,25% 100%,0 100%); } }
-  @keyframes rise { from { clip-path:inset(100% 0 0); transform:translateY(10%); } }
-  @keyframes ticketIn { from { transform:translateY(25%) rotate(-12deg); opacity:0; } }
 }

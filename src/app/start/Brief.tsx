@@ -1,12 +1,7 @@
 'use client';
-import Link from 'next/link';
 import { track } from '@/data/events';
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
-import { liftPrint } from '../editions/Travel';
-import { Enclosure } from '../editions/Visit';
-import { Signature, remember, useChoice, usePlan, useStudio } from '@/app/studio/table/session';
-import { initial, summary } from '@/app/studio/table/project';
-import { presentation } from '@/app/studio/table/Proof';
+import { remember, useChoice, useStudio } from '@/app/session';
 import { Enquiry } from '../contact/Enquiry';
 import { booking } from '@/data/booking';
 import { groups, services } from '@/data/services';
@@ -28,11 +23,9 @@ const questions = [['brief', 'What is it?'], ['who', 'Who will use it?'], ['now'
 
 /** Three sheets, one for each question. The one you are answering opens wide and the others wait, with your words on them. `first` is a service or a group. */
 export default function Brief({ first, canSend }: { first: string; canSend: boolean }) {
-  const { line, picture, job, enclosure } = useStudio();
+  const { picture } = useStudio();
   const [word, rename] = useChoice('own'), called = given(word), Drawing = useDrawings(!!called)?.default;
-  const choices = summary(job, usePlan(job));
   const [folder, setFolder] = useState<string[]>([]);
-  const [art, setArt] = useState('');
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(false), [done, setDone] = useState<'' | 'saved' | 'stuck' | 'linked' | 'copied' | 'nolink'>(''), [chosen, setChosen] = useState(first), [kept, setKept] = useState<string | undefined>(), [shared, setShared] = useState(false), [open, setOpen] = useState(0);
   const service = services.find((s) => s.slug === chosen), group = groups.find((g) => g.id === chosen || g.slugs.includes(chosen));
@@ -60,7 +53,7 @@ export default function Brief({ first, canSend }: { first: string; canSend: bool
         const copy = unfold(localStorage.getItem(draftKey) || '');
         if (!copy) return inform('No readable draft on this device.');
         if (written().length && !confirm('Replace the open sheets with your saved text?')) return;
-        priced = undefined; remember({enclosure:null}); load(copy); setShared(false); inform('Saved text restored.');
+        priced = undefined; load(copy); setShared(false); inform('Saved text restored.');
       }
     } catch { inform('Storage unavailable. Save a file instead.'); }
   }
@@ -116,9 +109,7 @@ export default function Brief({ first, canSend }: { first: string; canSend: bool
     const missing = questions.filter(([id]) => !sheet.current!.querySelector<HTMLTextAreaElement>('#' + id)!.value.trim());
     if (missing.length) pages.push('Still to discuss\n' + missing.map(([, ask]) => ask).join('\n'));
     if (service) pages.push('Scope to review\n' + service.gives.join('\n') + '\nStarting at ' + service.from + ' USD. This isn’t a quote.\n\nQuestions for our call\n' + service.price.join('\n'));
-    if(enclosure&&!shared)liftPrint();
     setFolder(pages);
-    setArt(!shared && (line || job !== initial) ? presentation(job, line).toDataURL() : '');
     requestAnimationFrame(() => document.getElementById('folder')?.focus());
   };
   async function share() {
@@ -194,19 +185,14 @@ export default function Brief({ first, canSend }: { first: string; canSend: bool
             <button type="button" className="btn" onClick={() => local('erase')}>Delete saved draft</button>
             <button type="button" className="btn" onClick={() => {
               if (written().length && !confirm('Clear the open sheets? A saved copy stays on this device.')) return;
-              priced = undefined; remember({enclosure:null,scope:{},topics:[]}); load({ service: '', answers: {} }); setShared(false); inform('Open sheets cleared.');
+              priced = undefined; remember({scope:{},topics:[]}); load({ service: '', answers: {} }); setShared(false); inform('Open sheets cleared.');
             }}>Clear open sheets</button>
           </div>
           <p role="status">{notice}</p>
         </details>
-        {!shared && (picture || line || enclosure || job !== initial) && <div className={css.extras}>
-          <Signature width={78} />
-          {enclosure && service && <Link href={'/pricing?service='+service.slug+'#pricing-brief'}>Edit scope</Link>}
-          {enclosure && <><Enclosure value={enclosure}/><button className="btn" type="button" onClick={()=>{remember({enclosure:null});setFolder([]);}}>Remove artwork</button></>}
-          <p>Artwork stays in this tab. Open the folder to print it. Links and text files only include your words.</p>
-          {line && <button type="button" className="btn" onClick={() => { remember({ line: null }); setFolder([]); }}>Remove line</button>}
-          {picture && <button type="button" className="btn" onClick={() => remember({ picture: '' })}>Remove picture</button>}
-          {job !== initial && ![kept, ...more].some(text => text?.includes(choices)) && <button type="button" className="btn" onClick={() => { if (kept === undefined) setKept(choices); else setMore([...more, choices]); setFolder([]); setDone(''); setError(false); }}>Include studio choices</button>}
+        {!shared && picture && <div className={css.extras}>
+          <p>Your marked page stays in this tab. Open the folder to print it. Links and text files only include your words.</p>
+          <button type="button" className="btn" onClick={() => remember({ picture: '' })}>Remove picture</button>
         </div>}
         <div className={css.sheets}>
           {called && !shared && <div className={css.cover} data-solid>
@@ -243,12 +229,9 @@ export default function Brief({ first, canSend }: { first: string; canSend: bool
         </div>
       </form>
       {folder.length > 0 && <article className={css.folder} id="folder" tabIndex={-1}>
-        {!shared && <Signature width={140} />}
         <h2>{service?.name ?? group?.name ?? 'Project brief'}</h2>
         {called && Drawing && !shared && <Drawing className={css.seal} slug="brand-identity" word={called} W={600} H={600} role="img" aria-label={`A seal made from ${called}`} />}
-        {!shared && enclosure && <Enclosure value={enclosure} full/>}
         {folder.map((page, i) => <p key={i}>{page}</p>)}
-        {art && <img src={art} alt="The twelve pieces from your worktable" />}
         {!shared && picture && <img src={picture} alt="Your page with your marks and notes" />}
         <div className={css.extras}>
           <button className="btn decide" onClick={() => print()}>Print or save as PDF</button>

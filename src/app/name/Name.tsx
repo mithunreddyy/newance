@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { useChoice } from '@/app/studio/table/session';
+import { useChoice } from '@/app/session';
 import { useDrawings, useSettled } from '@/samples/useDrawings';
 import { given, long, ours, span } from '@/samples/word';
 import css from './Name.module.css';

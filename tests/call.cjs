@@ -70,7 +70,7 @@ const baseURL = 'http://127.0.0.1:3381';
       }
       await p.locator("#call-brief button").focus();
       const links = p.locator('main nav a, footer nav[aria-label="Studio index"] a');
-      assert.equal(await links.count(),11);
+      assert.equal(await links.count(),8);
       for (const link of await links.all()) {
         const before = await link.boundingBox();
         await p.keyboard.press("Tab");

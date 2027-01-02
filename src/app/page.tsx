@@ -1,4 +1,3 @@
-import { Fan } from './editions/Visit';
 import paper from '@/components/PaperLinks.module.css';
 import { booking } from '@/data/booking';
 import { ProjectActions } from '@/components/Book';
@@ -10,7 +9,6 @@ import { Three } from '@/apps/Shelf';
 import { Lamp } from './lamp/Lamp';
 import { Name } from './name/Name';
 import { Odd } from './odd/Odd';
-import { OneLine } from './OneLine';
 import css from './page.module.css';
 
 export default function Home() {
@@ -29,8 +27,6 @@ export default function Home() {
       </section>
       <Name />
       <Three />
-      <Fan />
-      <OneLine />
       <Rooms />
       <Odd />
       <Lamp />

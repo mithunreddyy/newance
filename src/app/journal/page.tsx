@@ -3,7 +3,7 @@ import { articles } from '@/data/journal';
 import { preview } from '@/data/site';
 import { Paper } from '../Paper';
 
-export const metadata = { title: 'Studio journal', description: 'Working notes on project scope, design systems, AI agents and automation, with a studio exercise for each.', ...preview('worktable', 'The worktable', '/journal') };
+export const metadata = { title: 'Studio journal', description: 'Working notes on project scope, design systems, AI agents and automation, with a studio exercise for each.', ...preview('studio', 'Newance studio journal', '/journal') };
 
 export default function Journal() {
   return <Paper edition="journal" title="Studio journal">

@@ -20,7 +20,7 @@ const baseURL = 'http://127.0.0.1:3381';
         assert(body.includes('Private notes') && !body.includes('data:image'));
         return route.fulfill({ status: sends === 1 ? 502 : 200, json:{receipt:false,ref:'test'} });
       });
-      for (const path of ['/work','/work/lamp-shop','/work/your-page','/faq','/journal','/terms','/privacy','/services/website','/about','/pricing','/contact','/start?service=website']) {
+      for (const path of ['/work','/work/your-page','/faq','/journal','/terms','/privacy','/services/website','/about','/pricing','/contact','/start?service=website']) {
         const response = await page.goto(path);
         assert.equal(response.status(),200);
         await page.evaluate(() => document.fonts.ready);

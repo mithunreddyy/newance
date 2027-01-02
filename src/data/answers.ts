@@ -10,7 +10,7 @@ export const questions = [
   ['What changes the price?', 'A single page with a contact link and a shop connected to live stock need different amounts of work. Pick a service on the price sheet to see what changes the cost.', '/pricing', 'Compare starting prices'],
   ['Can I see examples?', 'Try ten fictional projects. Play an eclipse, plan a courier’s round or find adjacent berths on a night train.', '/work', 'See selected work'],
   ['Can I show you a page in progress?', 'Mark a screenshot in Your page. Take your notes to the brief and print the folder to share the picture yourself.', '/your-page', 'Mark a page'],
-  ['Who can read my brief?', 'Anyone who has a copied link can read the words. The link leaves out your artwork.', '/privacy', 'See where your details go'],
+  ['Who can read my brief?', 'Anyone who has a copied link can read the words. The link leaves out your picture.', '/privacy', 'See where your details go'],
   booking ? ['How do I book a call with Newance?', 'Choose a time on the scheduling page and finish the booking there. You can prepare a question first and paste it into the booking notes.', '/book', 'Book a call'] :
     ['What should I bring to a first call?', 'Bring one decision you need to make. For example, can you change the checkout without rebuilding the shop? Add a preferred time and time zone to your call sheet.', '/book', 'Plan a call'],
 ];

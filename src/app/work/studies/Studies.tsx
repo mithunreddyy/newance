@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Adjust } from '@/components/Range';
-import { useChoice } from '../../studio/table/session';
+import { useChoice } from '@/app/session';
 import { Spread, type Props } from '../Spread';
 import { crossesRiver, deliveries, depot, letters, planRun, reconcile, sortMail, type Evidence } from './logic';
 import css from './Studies.module.css';

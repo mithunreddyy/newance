@@ -1,12 +1,3 @@
-export const archive = [
-  {
-    slug: 'lamp-shop', name: 'Oak & Brass', image: 'worktable', href: '/studio/table', action: 'Open the worktable',
-    niche: 'Lighting design', discipline: 'Identity and commerce',
-    question: 'Can a lamp shop take a hotel order without promising more than it has?',
-    decision: 'One lamp for a reading chair. Twelve for a floor of hotel rooms. The same shade appears on the box, on the shop page and on the order slip. An empty outline means a lamp is missing.',
-  },
-] as const;
-
 export const studies = [
   {
     slug: 'umbra', name: 'Umbra', image: 'animation', href: '/services/animation', action: 'Explore animation',

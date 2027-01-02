@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { useChoice } from '@/app/studio/table/session';
+import { useChoice } from '@/app/session';
 import { Sheet, file, filename, keep, raster, type Star } from '@/samples/Drawing';
 import { useSettled } from '@/samples/useDrawings';
 import { fold, given, long, ours, unfold } from '@/samples/word';

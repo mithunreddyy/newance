@@ -99,7 +99,7 @@ export function Notice() {
   }, []);
 
   return (
-    <Wall form="wall-clay" first box={box} foot={<><h1>Notice what others&nbsp;miss.</h1><Link className="btn" href="/studio/table">Open the worktable</Link><p ref={said} role="status" className="sr" /></>}>
+    <Wall form="wall-clay" first box={box} foot={<><h1>Notice what others&nbsp;miss.</h1><Link className="btn" href="/studio/lab">Open the studio tools</Link><p ref={said} role="status" className="sr" /></>}>
       <canvas ref={canvas} className={css.canvas} aria-hidden="true" />
       <div role="group" aria-label="The letters of the word notice. Press one to make it matter.">{word.map((ch, i) => <button key={i} type="button" className={css.letter} aria-label={ch} aria-pressed={big === i} onClick={() => choose.current?.(i)} />)}</div>
     </Wall>

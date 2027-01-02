@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useChoice } from '../studio/table/session';
+import { useChoice } from '@/app/session';
 import { Spread, type Props } from './Spread';
 import type { findBerths } from './berths/logic';
 import s from './Projects.module.css';

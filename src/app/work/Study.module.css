@@ -26,7 +26,7 @@
 .title { align-self:end; }
 .title p { font-size:clamp(1rem,1.3vw,1.35rem); font-weight:500; }
 .title h1 { font-size:min(9vw,10rem); margin:.65rem 0 0; letter-spacing:-.055em; }
-.study:is([data-project=nightline],[data-project=lamp-shop]) h1 { font-size:min(8vw,8rem); }
+.study[data-project=nightline] h1 { font-size:min(8vw,8rem); }
 .study[data-project=nightline] h1 { font-style:italic; }
 .study[data-project=zest] h1 { font-weight:800; font-stretch:75%; }
 .desk { min-width:0; }
@@ -43,7 +43,7 @@
 @media(max-width:900px) {
   .stage { grid-template-columns:minmax(0,1fr); max-width:38rem; margin:auto; min-height:auto; gap:1.125rem; padding-top:.25rem; }
   .art { grid-row:2; max-width:min(100%,55svh); }
-  .study .title h1,.study:is([data-project=nightline],[data-project=lamp-shop]) h1 { font-size:min(15vw,6rem); }
+  .study .title h1,.study[data-project=nightline] h1 { font-size:min(15vw,6rem); }
   .title h1 { margin-top:.35rem; }
   .desk > p { margin:1.25rem 0 .4rem; }
   .index { font-size:1rem; }

@@ -1,13 +1,11 @@
 import { articles } from '@/data/journal';
 import { ProjectActions } from '@/components/Book';
-import { Related } from '@/app/editions/Visit';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { formOf } from '@/stage/forms';
 import { Replay } from './Replay';
 import { Frame } from '@/apps/Frame';
-import { Decision } from './Decision';
 import { Price } from '@/components/Price';
 import { decisions } from '@/data/answers';
 import { Breadcrumbs, Structured, offer, studio } from '@/components/Structured';
@@ -57,7 +55,6 @@ export default async function ServicePage({ params }: Props) {
       <Frame key={slug} slug={slug} />
       <div className="sheet" data-solid>
         <div className="inner">
-          <Decision key={slug} slug={slug}/>
           <section className={css.lists} aria-label="About this service">
             {([['What you get', s.gives], ['What changes the price', s.price]] as const).map(([title, items]) => (
               <div key={title} className="rise">
@@ -73,7 +70,6 @@ export default async function ServicePage({ params }: Props) {
           </details>
         </div>
       </div>
-      <Related slug={slug} />
       <nav className={css.next} data-entry data-form="wall" data-solid aria-label="Service navigation">
         <Link href="/services">All services</Link>
         <Link href={'/services/' + next.slug}>Next · {next.title.join(' ')}</Link>

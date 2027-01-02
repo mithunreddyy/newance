@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { arrow, drag } from '@/components/drag';
-import { useChoice } from '@/app/studio/table/session';
+import { useChoice } from '@/app/session';
 import { glide } from '@/scenes/glide';
 import { cast, cut, hang, type Point } from './light';
 import css from './Lamp.module.css';

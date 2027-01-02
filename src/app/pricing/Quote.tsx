@@ -1,13 +1,7 @@
 'use client';
 import { Book } from '@/components/Book';
 import Link from 'next/link';
-import { Scope } from '@/app/studio/table/Controls';
-import { scopeText } from '@/app/studio/table/project';
-import { liftPrint } from '../editions/Travel';
-import { useEdition } from '../editions/Finish';
-import { Enclosure } from '../editions/Visit';
-import { caption } from '../editions/model';
-import { remember, useStudio } from '@/app/studio/table/session';
+import { remember, useStudio } from '@/app/session';
 import { keepNotes } from '@/app/start/notes';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
@@ -30,12 +24,9 @@ const grow = (n: number, extra = {}) => ({ '--grow': n, ...extra }) as CSSProper
 
 /** One sheet cut into twelve. A piece takes as much of it as it costs. Lift one out and the work stands in the gap. */
 export default function Quote({ first }: { first?: string }) {
-  const { job, active, topics, scope: notes } = useStudio();
+  const { topics, scope: notes } = useStudio();
   const [open, setOpen] = useState(first);
   const [combine,bundle]=useState(false);
-  const [attach, setAttach] = useState(true);
-  const edition=useEdition(active??'fell');
-  const print=active?edition:null;
   const picture = open ? formOf(open) : null;
   const router = useRouter(), spot = useRef<HTMLDivElement>(null);
 
@@ -65,11 +56,7 @@ export default function Quote({ first }: { first?: string }) {
     }).filter(Boolean).join('\n');
     const text=[answers(slug,asks),...kept.filter(s=>combine&&s.slug!==slug)
       .map(s=>s.name+' · from '+s.from+' USD\n'+answers(s.slug,s.price))].filter(Boolean).join('\n\n');
-    const include = slug === 'website' && (job.pages > 1 || job.features.length > 0);
-    const enclosure = attach ? print : null;
-    if (enclosure) liftPrint();
-    remember({enclosure});
-    keepNotes([enclosure && caption(enclosure), include && scopeText(job), text].filter(Boolean).join('\n'), slug);
+    keepNotes(text, slug);
     router.push(`/start?service=${slug}`);
   }
 
@@ -88,12 +75,6 @@ export default function Quote({ first }: { first?: string }) {
             <div className={css.spot} data-spot ref={spot} style={{ '--picture': picture && picture.w / picture.h } as CSSProperties} />
             <form id="pricing-brief" className={css.paper} action="/start" onSubmit={(e) => carry(e, slug, s.price)} data-solid>
               <p>{s.name} starts at {s.from} USD. Mark a question to discuss or write your answer.</p>
-              {print && <div>
-                <Enclosure value={print}/>
-                <label><input type="checkbox" checked={attach} onChange={e=>setAttach(e.target.checked)}/> Include {print.title.trim()||'Untitled'} and its note</label>
-                <Link href="/studio#editions">Edit print</Link>
-              </div>}
-              {slug === 'website' && <details><summary>Build a picture of the site</summary><Scope preview /></details>}
               {s.price.map(p => {
                 const id = slug+p;
                 return <section key={id}>
@@ -134,7 +115,7 @@ export default function Quote({ first }: { first?: string }) {
           </div>
         ))}
       </div>
-      <p className={css.foot}><Link href="/studio/table/order#scope">Plan a first release</Link>. Prices are in US dollars. Hosting and other companies’ fees are separate. Growth and Evolution have no set price yet. <Link href="/start">Tell us what you&nbsp;need</Link>. <Book /></p>
+      <p className={css.foot}>Prices are in US dollars. Hosting and other companies’ fees are separate. Growth and Evolution have no set price yet. <Link href="/start">Tell us what you&nbsp;need</Link>. <Book /></p>
     </div>
   );
 }

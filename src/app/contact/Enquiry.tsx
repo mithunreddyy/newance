@@ -74,7 +74,7 @@ export function Enquiry({ brief, label }: { brief?: () => string; label?: string
             </label>;
           })}
           <label>Reference image (optional, PNG or JPEG up to 2 MB)<input name="attachment" type="file" accept="image/png,image/jpeg" /></label>
-          <p>Only attach a file you have permission to share. Studio artwork stays in this tab.</p>
+          <p>Only attach a file you have permission to share. A marked page stays in this tab.</p>
           <div><button className="btn decide">Review enquiry</button></div>
         </form>
         {review && <>

@@ -12,4 +12,4 @@ Done when: [what a visitor can see or do]
 Before you write code, tell me in three lines what the visitor will do, what the odd case is, and which files you will touch. Then build it completely. Use only facts from the project. If a fact is missing, leave it out and list it at the end. Check your work the way AGENTS.md describes, and tell me honestly what you could not check.
 ```
 
-If the tool can't open folders, paste `AGENTS.md`, `PRODUCT.md`, `DESIGN.md` and that folder's Dispatch.tsx, logic.ts and logic.test.ts above the task.
+If the tool can't open folders, paste `AGENTS.md`, `PRODUCT.md`, `DESIGN.md` and that folder's main component, logic.ts and logic.test.ts above the task.

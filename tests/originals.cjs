@@ -52,7 +52,7 @@ async function check(browser, width) {
   await wall.getByRole('heading', { name: 'Interval', exact: true }).waitFor();
   await wall.getByRole('button', { name: 'Back to the start' }).click();
   await wall.getByRole('heading', { name: 'Umbra', exact: true }).waitFor();
-  assert(await wall.getByRole('button', { name: 'Walk back' }).isDisabled());
+  await wall.locator('button:disabled', { hasText: 'Walk back' }).waitFor(); // once the wall has stopped
   const sign = wall.locator('> [aria-hidden=true]');
   await sign.scrollIntoViewIfNeeded();
   await pull(sign, -(await sign.boundingBox()).width * 0.45);

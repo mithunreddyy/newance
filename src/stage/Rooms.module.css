@@ -69,6 +69,6 @@
 /* A phone on its side has room for the name, the picture and a line. */
 @media (max-height: 560px) and (orientation: landscape) {
   .about, .list { bottom: 4rem; }
-  .about p:not(.price), .list { display: none; }
+  .about p, .list { display: none; }
 }
 @media (forced-colors: active) { .rail a { border: 1px solid; } .rail a[aria-current] { text-decoration: underline; } }

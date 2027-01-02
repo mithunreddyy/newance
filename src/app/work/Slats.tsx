@@ -5,7 +5,7 @@ import { arrow, drag } from '@/components/drag';
 import { studies } from '@/data/work';
 import { useDrawings } from '@/samples/useDrawings';
 import { given } from '@/samples/word';
-import { useChoice } from '../studio/table/session';
+import { useChoice } from '@/app/session';
 import { glide } from '@/scenes/glide';
 import css from './Slats.module.css';
 

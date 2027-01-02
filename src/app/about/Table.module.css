@@ -145,16 +145,3 @@
 }
 @media (prefers-reduced-motion: reduce) { .turner, .night, .glass, .big, .switch i, .switch i::before { transition: none; } }
 @media (forced-colors: active) { .front, .back, .page, .note, .yours, .switch { border: 1px solid; } .tag, .switch i { forced-color-adjust: none; } }
-
-.archive { display:grid; gap:1.5rem; background:var(--honey); padding:6vw var(--gutter); justify-items:center; }
-.archive h2 { font-size:clamp(3rem,7vw,8rem); }
-.archive p { max-width:42ch; font-size:clamp(1.2rem,2vw,2rem); min-height:4.5em; }
-.archive label { display:grid; width:min(100%,50rem); gap:.75rem; }
-.archive input { width:100%; margin:0; min-height:2rem; }
-.compare { touch-action:pan-y; cursor:ew-resize; user-select:none; position:relative; container-type:inline-size; width:min(100%,50rem); aspect-ratio:4/3; overflow:hidden; box-shadow:0 20px 36px -18px #18211d66; }
-.compare .front { border-radius:0; }
-.compare > i { position:absolute; inset-block:0; width:3px; background:var(--flame); }
-@media (prefers-reduced-motion:no-preference) {
-  .compare .front { animation:replace .55s var(--ease); }
-  @keyframes replace { from { transform:translateX(-55%); } }
-}

@@ -1,5 +1,4 @@
 import { deck } from '@/components/cards';
-import type { Line } from './line';
 import { CARD as NOTE, onLeft, settle, type Note } from './notes';
 
 // Each form is a picture cut into boards. A board has a place in the picture, a depth in the room, and its own drawing.
@@ -255,15 +254,12 @@ export const forms = {
     { x: 0, y: 430, w: 940, h: 420, z: 24, fill: PAPER, edge: 1, draw: (p) => { p.say('Screen', 40, 72, { size: 40, weight: 600 }); p.box(300, 40, 600, 340, BONE, 18).say('Your membership', 334, 98, { size: 34, weight: 600 }).say('Renews on 1 June', 334, 136, { col: SOFT }).button('Pause it', 334, 172, 150).button('Change plan', 500, 172, 170, false); } },
     { x: 610, y: 672, w: 480, h: 250, z: 42, fill: FLAME, lean: [-0.05, 0.03], draw: (p) => p.say(['The card was', 'refused twice'], 34, 76, { size: 46, weight: 600, gap: 50 }).say('Wait, or write to them?', 34, 164, { size: 24 }).button('Write', 34, 182, 120) },
   ] },
-  // The empty sheet you draw on.
-  sheet: { ...CHALK, w: 1830, h: 770, boards: [{ x: 0, y: 0, w: 1820, h: 770, z: 6, r: 44, fill: PAPER }] },
-  'tall:sheet': { ...CHALK, w: 770, h: 1000, boards: [{ x: 0, y: 0, w: 770, h: 1000, z: 6, r: 44, fill: PAPER }] },
   turn: { ...FOG, w: 1000, h: 860, boards: [
     { x: 260, y: 0, w: 640, h: 700, z: -6, fill: SAND }, { x: 130, y: 60, w: 680, h: 700, z: 8, fill: PINE },
     { x: 0, y: 130, w: 740, h: 680, z: 24, fill: PAPER, edge: 1, lean: [0.03, 0], draw: (p) => { p.say(['I’m picturing'], 56, 130, { size: 68, weight: 600 }); p.box(58, 176, 5, 68, FLAME); for (let i = 0; i < 5; i++) p.line([[56, 330 + i * 70], [684, 330 + i * 70]]); } },
   ] },
   // Nothing standing on the ground yet: pricing, before you lift a piece out.
-  wall: bare(STONE.ground), 'wall-clay': bare(CLAY.ground), 'wall-fog': bare(FOG.ground), 'wall-tan': bare('#cdb89c'),
+  wall: bare(STONE.ground), 'wall-clay': bare(CLAY.ground), 'wall-fog': bare(FOG.ground),
   // Waiting for a page of your own.
   'blank-page': { ...STONE, w: 1200, h: 860, boards: [
     { x: 60, y: 40, w: 1000, h: 660, z: 4, fill: PAPER, edge: 1, draw: (p) => { p.box(0, 0, 1000, 78, BONE); p.box(36, 28, 330, 22, LINE, 11); p.say(['Your page', 'stands here'], 64, 250, { size: 118, weight: 600, gap: 112 }); [0, 1, 2].forEach((i) => p.box(64 + i * 296, 470, 280, 130, BONE, 22)); } },
@@ -274,29 +270,8 @@ export const forms = {
   }))) },
 } satisfies Record<string, Form>;
 
-// One line, made into pieces. Prints are kept by name, so every line gets a new one.
-const lines = new Map<string, Form>(); let drawn = 0;
-/** Draws the line as large as it fits in a box, in the middle. */
-const fit = (p: Pen, l: Line, x: number, y: number, w: number, h: number, col: string, wide: number) => {
-  const k = Math.min(w / Math.max(l.w, 1), h / Math.max(l.h, 1)); p.g.lineJoin = 'round';
-  p.path(l.d, x + (w - l.w * k) / 2, y + (h - l.h * k) / 2, k, col, wide);
-};
-type Piece = (l: Line) => { fill: string; r?: number; draw: (p: Pen) => void };
-const site: Piece = (l) => ({ fill: PAPER, draw: (p) => { p.say('Studio line', 36, 56, { size: 26, weight: 700 }).say('Work', p.w - 210, 55).say('Visit', p.w - 90, 55); fit(p, l, p.w * 0.46, 104, p.w * 0.48, p.h - 150, INK, 22); p.say(['It started', 'with a line'], 36, p.h * 0.46, { size: p.w * 0.075, weight: 600, gap: p.w * 0.073 }).button('See the work', 36, p.h - 92, 180); } });
-const poster: Piece = (l) => ({ fill: FLAME, draw: (p) => { fit(p, l, -p.w * 0.12, p.w * 0.12, p.w * 1.24, p.h - p.w * 0.45 - 40, INK, p.w * 0.075); p.say('One line', 34, p.h - 40, { size: p.w * 0.13, weight: 600 }); } });
-const icon: Piece = (l) => ({ fill: PINE, r: 110, draw: (p) => fit(p, l, p.w * 0.2, p.h * 0.2, p.w * 0.6, p.h * 0.6, PAPER, p.w * 0.075) });
-const film: Piece = (l) => ({ fill: INK, draw: (p) => { [0.16, 0.34, 1].forEach((a, i) => { p.g.globalAlpha = a; fit(p, l, p.w * 0.1 + i * p.w * 0.07, p.h * 0.18, p.w * 0.62, p.h * 0.5, BONE, 12); }); p.g.globalAlpha = 1; p.box(34, p.h - 44, p.w - 68, 6, '#4c5751', 3).box(34, p.h - 44, (p.w - 68) * 0.6, 6, BONE, 3); } });
-const card: Piece = (l) => ({ fill: SAND, draw: (p) => { fit(p, l, 34, 34, p.w * 0.4, p.h * 0.36, INK, 8); p.say(['Drawn by hand,', 'finished here'], 34, p.h - 70, { size: 28, weight: 600 }); } });
-const pattern: Piece = (l) => ({ fill: MIST, draw: (p) => { for (let y = 0; y < 3; y++) for (let x = 0; x < 4; x++) fit(p, l, (x + (y % 2 ? 0 : 0.5) - 0.32) * p.w / 3.5, y * p.h / 3 + p.h * 0.06, p.w / 4.6, p.h / 4.6, y === 1 && x === 2 ? FLAME : PINE, 9); } });
-const cut = (l: Line, w: number, h: number, pieces: [Piece, number, number, number, number, number][]): Form => ({ ...CHALK, w, h, boards: pieces.map(([make, x, y, bw, bh, z]) => ({ x, y, w: bw - 10, h: bh - 10, z, r: 44, ...make(l) })) });
-/** Makes the pieces and says what the new picture is called. Phones get `tall:` before the name. */
-export function draw(l: Line) {
-  const name = `line:${++drawn}`;
-  if (drawn > 2) [`line:${drawn - 2}`, `tall:line:${drawn - 2}`].forEach((n) => lines.delete(n));
-  lines.set(name, cut(l, 1830, 770, [[site, 0, 0, 900, 440, 6], [film, 0, 440, 560, 340, 22], [card, 560, 440, 340, 340, 0], [poster, 900, 0, 500, 780, 34], [icon, 1400, 0, 440, 440, 14], [pattern, 1400, 440, 440, 340, -4]]));
-  lines.set(`tall:${name}`, cut(l, 770, 1000, [[site, 0, 0, 780, 370, 6], [poster, 0, 370, 430, 400, 34], [icon, 430, 370, 350, 400, 14], [film, 0, 770, 430, 240, 20], [pattern, 430, 770, 350, 240, -4]]));
-  return name;
-}
+// Pages a visitor brought, kept by name.
+const stands = new Map<string, Form>();
 
 /** A form painted flat on a canvas of its own, back to front. `page` leaves out the ground and keeps only what lies on the first board. */
 export function flatten(name: string, page = false) {
@@ -310,8 +285,8 @@ let stood = 0;
 export function stand(shot: HTMLCanvasElement, notes: Note[], used: string[]) {
   const left = onLeft(notes), page = { x: left ? 140 : 40, y: 40, w: 1000, h: Math.round((1000 * shot.height) / shot.width) }, w = 1180, h = Math.max(page.y + page.h + 84, notes.length * (NOTE.h + NOTE.gap));
   const at = settle(notes, page.y, page.h, h), name = `page:${++stood}`;
-  lines.delete(`page:${stood - 1}`);
-  lines.set(name, { ...STONE, w, h, boards: [
+  stands.delete(`page:${stood - 1}`);
+  stands.set(name, { ...STONE, w, h, boards: [
     { ...page, z: 2, fill: PAPER, draw: (p) => { p.g.drawImage(shot, 0, 0, page.w, page.h); notes.forEach((n, i) => p.dot(n.x * page.w, n.y * page.h, 31, PAPER).dot(n.x * page.w, n.y * page.h, 26, FLAME).say(`${i + 1}`, n.x * page.w, n.y * page.h + 11, { size: 30, weight: 700, align: 'center' })); } },
     ...used.map((fill, i): Board => ({ x: (left ? w - used.length * 112 : 0) + i * 112, y: page.y + page.h - 34, w: 104, h: 104, z: 16 + (i % 2) * 5, fill, edge: 1 })),
     ...notes.map((n, i): Board => ({ x: left ? 0 : w - NOTE.w, y: at[i], w: NOTE.w, h: NOTE.h, z: 32 + i * 3, fill: FLAME, r: 28, lean: [-0.04, 0.02], draw: (p) => p.say(`${i + 1}`, 26, 46, { size: 30, weight: 700 }).say(p.wrap(n.text.trim(), 288, 26, 3), 26, 86, { size: 26, weight: 600, gap: 32 }) })),
@@ -349,4 +324,4 @@ const empty = (name: string) => { const r = rooms[name.slice(5)]; return r && ba
 function lost(offset: number): Form {
   return { ...forms.lost, view: [0, 0], boards: forms.lost.boards.map((b, i) => ({ ...b, x: b.x + (i % 2 ? 1 : -1) * offset * 7 })) };
 }
-export const formOf = (name: string): Form => name.startsWith('call-') ? telephone(Number(name.split('-')[1]), name.endsWith('-up')) : name.startsWith('lost-') ? lost(Number(name.slice(5))) : name.includes('/') ? hang(name) : name.startsWith('wall-') && empty(name) ? empty(name)! : name.startsWith('price-') ? { ...formOf(name.slice(6)), ...STONE, dark: false } : (forms as Record<string, Form>)[name] ?? lines.get(name) ?? forms.home;
+export const formOf = (name: string): Form => name.startsWith('call-') ? telephone(Number(name.split('-')[1]), name.endsWith('-up')) : name.startsWith('lost-') ? lost(Number(name.slice(5))) : name.includes('/') ? hang(name) : name.startsWith('wall-') && empty(name) ? empty(name)! : name.startsWith('price-') ? { ...formOf(name.slice(6)), ...STONE, dark: false } : (forms as Record<string, Form>)[name] ?? stands.get(name) ?? forms.home;

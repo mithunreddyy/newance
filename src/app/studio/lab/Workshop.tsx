@@ -1,6 +1,5 @@
 'use client';
-import Link from 'next/link';
-import { useChoice } from '../table/session';
+import { useChoice } from '@/app/session';
 import { Activity, useRef, useState } from 'react';
 import { Adjust } from '@/components/Range';
 import { contrast } from './logic';
@@ -24,7 +23,6 @@ function Mark({design}: {design:Identity}) {
 export function Workshop() {
   const [station, choose] = useState<typeof stations[number]>('Mark');
   const [design, set] = useChoice('design');
-  const [,stamp]=useChoice('stamp');
   const [past, remember] = useState<Identity[]>([]);
   const [message, report] = useState('');
   const proof = useRef<HTMLDivElement>(null);
@@ -55,7 +53,6 @@ export function Workshop() {
   return <section className={s.lab} data-solid data-first data-form="wall-clay">
     <header className={s.header}>
       <h1>Studio tools</h1>
-      <Link href="/studio#editions" onNavigate={()=>stamp(true)}>Print this mark and palette</Link>
       <div className={s.stations} role="group" aria-label="Choose a tool">
         {stations.map(name => <button key={name} aria-pressed={name===station} onClick={() => {choose(name);report('');}}>{name}</button>)}
       </div>

@@ -7,7 +7,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { booking } from '@/data/booking';
 import { Enquiry } from '../contact/Enquiry';
-import { useChoice } from '../studio/table/session';
+import { useChoice } from '@/app/session';
 import { keepNotes } from '../start/notes';
 
 export function CallSheet({ first, children, email, canSend }: { first?: string; children: ReactNode; email?: string; canSend: boolean }) {
